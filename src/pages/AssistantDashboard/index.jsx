@@ -1,0 +1,348 @@
+import { useState } from 'react'
+import Sidebar from '../../components/Sidebar'
+import "./style.css"
+
+const sidebarItems = [
+  { id: 'overview',    icon: '🏠', label: 'Overview' },
+  { id: 'calendar',    icon: '📅', label: 'Calendar' },
+  { id: 'tasks',       icon: '✅', label: 'Task Monitoring' },
+  { id: 'attendance',  icon: '📋', label: 'Teacher Attendance' },
+  { id: 'performance', icon: '📈', label: 'Performance Report' },
+]
+
+const teachers = [
+  { name: 'Mr. Ali',    subject: 'Math',    tasks: 8, done: 7, att: 95, img: 'https://i.pravatar.cc/80?img=13' },
+  { name: 'Ms. Sara',   subject: 'Science', tasks: 6, done: 6, att: 100, img: 'https://i.pravatar.cc/80?img=44' },
+  { name: 'Mr. Omar',   subject: 'English', tasks: 9, done: 5, att: 88, img: 'https://i.pravatar.cc/80?img=59' },
+  { name: 'Ms. Fatima', subject: 'History', tasks: 7, done: 7, att: 92, img: 'https://i.pravatar.cc/80?img=47' },
+]
+
+const schedule = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
+const periods  = ['8:00', '9:00', '10:00', '11:00', '12:00']
+const timetableData = {
+  'Mr. Ali':    { color: '#7c3aed', bg: '#ede9fe' },
+  'Ms. Sara':   { color: '#0891b2', bg: '#e0f2fe' },
+  'Mr. Omar':   { color: '#d97706', bg: '#fef3c7' },
+  'Ms. Fatima': { color: '#16a34a', bg: '#dcfce7' },
+}
+const subjectMap = [
+  ['Math','Science','English','History','PE'],
+  ['Arabic','Math','Science','PE','History'],
+  ['English','History','Math','Science','Arabic'],
+  ['PE','Arabic','History','Math','Science'],
+  ['Science','English','PE','Arabic','Math'],
+]
+const teacherMap = [
+  ['Mr. Ali','Ms. Sara','Mr. Omar','Ms. Fatima','Mr. Ali'],
+  ['Ms. Fatima','Mr. Ali','Ms. Sara','Mr. Omar','Ms. Sara'],
+  ['Mr. Omar','Ms. Fatima','Mr. Ali','Ms. Sara','Ms. Fatima'],
+  ['Ms. Sara','Mr. Omar','Ms. Fatima','Mr. Ali','Mr. Omar'],
+  ['Mr. Ali','Ms. Sara','Mr. Omar','Ms. Fatima','Mr. Ali'],
+]
+
+export default function AssistantDashboard() {
+  const [active, setActive] = useState('overview')
+  const [editMode, setEditMode] = useState(false)
+  const [selectedSlot, setSelectedSlot] = useState(null)
+
+  const renderContent = () => {
+    switch (active) {
+
+      case 'overview': return (
+        <div className="dash-content page-enter">
+          {/* Hero */}
+          <div className="ast-hero">
+            <div className="ast-hero-pattern" />
+            <div className="ast-hero-inner">
+              <div className="ast-hero-left">
+                <div className="ast-hero-badge">👨‍💼 Assistant Portal</div>
+                <h1>Assistant Dashboard</h1>
+                <p>Monitor teachers, manage schedules and track performance</p>
+                <div className="ast-hero-date">
+                  📅 {new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
+                </div>
+              </div>
+              <div className="ast-hero-stats">
+                <div className="ast-hero-stat"><span>12</span>Teachers</div>
+                <div className="ast-hero-div" />
+                <div className="ast-hero-stat"><span>26/30</span>Tasks Done</div>
+                <div className="ast-hero-div" />
+                <div className="ast-hero-stat"><span>94%</span>Attendance</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Stat Cards */}
+          <div className="ast-stats-grid">
+            {[
+              { color:'#7c3aed', bg:'#ede9fe', icon:'👨‍🏫', value:'12',    label:'Total Teachers',   trend:null },
+              { color:'#0891b2', bg:'#e0f2fe', icon:'✅',   value:'26/30', label:'Tasks Completed',  trend:'+4 today' },
+              { color:'#16a34a', bg:'#dcfce7', icon:'📋',   value:'94%',   label:'Avg Attendance',   trend:'+1%' },
+              { color:'#d97706', bg:'#fef3c7', icon:'📅',   value:'5',     label:'Active Schedules', trend:null },
+            ].map(s => (
+              <div key={s.label} className="ast-stat-card" style={{'--sc':s.color,'--sbg':s.bg}}>
+                <div className="ast-stat-icon-box">{s.icon}</div>
+                <div className="ast-stat-body">
+                  <div className="ast-stat-value">{s.value}</div>
+                  <div className="ast-stat-label">{s.label}</div>
+                  {s.trend && <div className="ast-stat-trend">↑ {s.trend}</div>}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Quick Action Cards */}
+          <div className="ast-section-label">Quick Actions</div>
+          <div className="ast-actions-grid">
+            {[
+              { icon:'📅', title:'Calendar Management', desc:'Weekly schedule, timetables, teacher assignments', color:'#7c3aed', bg:'#ede9fe' },
+              { icon:'✅', title:'Task Monitoring',     desc:'View and confirm teacher task completion',         color:'#0891b2', bg:'#e0f2fe' },
+              { icon:'📋', title:'Teacher Attendance',  desc:'Compare schedule vs actual attendance',            color:'#16a34a', bg:'#dcfce7' },
+              { icon:'📈', title:'Performance Report',  desc:'Attendance rate, task rate, rankings',             color:'#d97706', bg:'#fef3c7', locked:true },
+            ].map(c => (
+              <div key={c.title} className={`ast-action-card${c.locked?' ast-locked':''}`} style={{'--ac':c.color,'--abg':c.bg}}>
+                <div className="ast-action-icon">{c.icon}</div>
+                <div className="ast-action-body">
+                  <div className="ast-action-title">{c.title}</div>
+                  <div className="ast-action-desc">{c.desc}</div>
+                </div>
+                {c.locked
+                  ? <span className="ast-lock-chip">🔒 Read-Only</span>
+                  : <span className="ast-action-arrow">→</span>
+                }
+              </div>
+            ))}
+          </div>
+        </div>
+      )
+
+      case 'calendar': return (
+        <div className="dash-content page-enter">
+          <div className="ast-page-header">
+            <h2 className="ast-page-title">📅 Weekly Schedule</h2>
+            <div className="ast-cal-actions">
+              <span className="ast-page-badge">Week of Apr 14 – 18</span>
+              <button className={`ast-edit-btn ${editMode ? 'active' : ''}`} onClick={() => setEditMode(!editMode)}>
+                <span className="ast-edit-icon">{editMode ? '✓' : '✏️'}</span>
+                <span>{editMode ? 'Done Editing' : 'Edit Schedule'}</span>
+              </button>
+            </div>
+          </div>
+          {editMode && (
+            <div className="ast-edit-banner">
+              <div className="ast-edit-banner-icon">✨</div>
+              <div>
+                <div className="ast-edit-banner-title">Edit Mode Active</div>
+                <div className="ast-edit-banner-text">Click any time slot to assign a teacher and subject</div>
+              </div>
+            </div>
+          )}
+          <div className="ast-timetable-wrap">
+            <div className="ast-tt">
+              <div className="ast-tt-head">
+                <div className="ast-tt-time-col">Time</div>
+                {schedule.map(d => <div key={d} className="ast-tt-day">{d}</div>)}
+              </div>
+              {periods.map((p, pi) => (
+                <div key={p} className="ast-tt-row">
+                  <div className="ast-tt-time">{p}</div>
+                  {schedule.map((d, di) => {
+                    const subj = subjectMap[pi][di]
+                    const teacher = teacherMap[pi][di]
+                    const style = timetableData[teacher]
+                    return (
+                      <div
+                        key={d}
+                        className={`ast-tt-slot ${editMode ? 'editable' : ''}`}
+                        style={{'--tc':style.color,'--tbg':style.bg}}
+                        onClick={() => editMode && setSelectedSlot({period:p,day:d,pi,di})}
+                      >
+                        <span className="ast-tt-subj">{subj}</span>
+                        <span className="ast-tt-teacher">{teacher.split(' ')[1]}</span>
+                      </div>
+                    )
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="ast-tt-legend">
+            {Object.entries(timetableData).map(([name, s]) => (
+              <div key={name} className="ast-legend-item">
+                <span className="ast-legend-dot" style={{background:s.color}} />
+                <span>{name}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* Edit Modal */}
+          {selectedSlot && (
+            <div className="ast-modal-overlay" onClick={() => setSelectedSlot(null)}>
+              <div className="ast-modal-card" onClick={e => e.stopPropagation()}>
+                <div className="ast-modal-header">
+                  <div className="ast-modal-icon">📝</div>
+                  <div>
+                    <h3 className="ast-modal-title">Edit Time Slot</h3>
+                    <div className="ast-modal-subtitle">
+                      {selectedSlot.day} at {selectedSlot.period}
+                    </div>
+                  </div>
+                  <button className="ast-modal-close" onClick={() => setSelectedSlot(null)}>✕</button>
+                </div>
+
+                <div className="ast-modal-body">
+                  <div className="ast-form-group">
+                    <label>📚 Subject</label>
+                    <select defaultValue={subjectMap[selectedSlot.pi][selectedSlot.di]}>
+                      <option>Mathematics</option>
+                      <option>Science</option>
+                      <option>English</option>
+                      <option>Arabic</option>
+                      <option>History</option>
+                      <option>PE</option>
+                    </select>
+                  </div>
+
+                  <div className="ast-form-group">
+                    <label>👨‍🏫 Assign Teacher</label>
+                    <select defaultValue={teacherMap[selectedSlot.pi][selectedSlot.di]}>
+                      {Object.keys(timetableData).map(t => (
+                        <option key={t}>{t}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="ast-modal-actions">
+                    <button className="ast-modal-cancel" onClick={() => setSelectedSlot(null)}>
+                      Cancel
+                    </button>
+                    <button className="ast-modal-save" onClick={() => setSelectedSlot(null)}>
+                      <span>💾</span>
+                      <span>Save Changes</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )
+
+      case 'tasks': return (
+        <div className="dash-content page-enter">
+          <div className="ast-page-header">
+            <h2 className="ast-page-title">✅ Task Monitoring</h2>
+            <span className="ast-page-badge">{teachers.filter(t=>t.done===t.tasks).length}/{teachers.length} Complete</span>
+          </div>
+          <div className="ast-task-list">
+            {teachers.map((t, i) => {
+              const pct = Math.round((t.done / t.tasks) * 100)
+              const complete = t.done === t.tasks
+              return (
+                <div key={t.name} className="ast-task-card">
+                  <img src={t.img} alt={t.name} className="ast-task-avatar" />
+                  <div className="ast-task-info">
+                    <div className="ast-task-name">{t.name}</div>
+                    <div className="ast-task-subject">{t.subject}</div>
+                  </div>
+                  <div className="ast-task-progress">
+                    <div className="ast-task-bar-wrap">
+                      <div className="ast-task-bar" style={{width:`${pct}%`, background: complete ? '#16a34a' : '#7c3aed'}} />
+                    </div>
+                    <div className="ast-task-nums">{t.done}/{t.tasks} tasks</div>
+                  </div>
+                  <span className={`ast-task-badge ${complete ? 'complete' : 'partial'}`}>
+                    {complete ? '✅ Complete' : '⏳ In Progress'}
+                  </span>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )
+
+      case 'attendance': return (
+        <div className="dash-content page-enter">
+          <div className="ast-page-header">
+            <h2 className="ast-page-title">📋 Teacher Attendance</h2>
+            <span className="ast-page-badge">Current Term</span>
+          </div>
+          <div className="ast-att-list">
+            {teachers.map(t => {
+              const actual = Math.round(t.att * 0.2)
+              const color = t.att >= 95 ? '#16a34a' : t.att >= 88 ? '#d97706' : '#dc2626'
+              return (
+                <div key={t.name} className="ast-att-card">
+                  <img src={t.img} alt={t.name} className="ast-task-avatar" />
+                  <div className="ast-task-info">
+                    <div className="ast-task-name">{t.name}</div>
+                    <div className="ast-task-subject">{t.subject}</div>
+                  </div>
+                  <div className="ast-att-meta">
+                    <div className="ast-att-row-item"><span>Scheduled</span><strong>20 days</strong></div>
+                    <div className="ast-att-row-item"><span>Attended</span><strong>{actual} days</strong></div>
+                  </div>
+                  <div className="ast-att-rate-wrap">
+                    <div className="ast-att-donut-wrap">
+                      <svg width="56" height="56" viewBox="0 0 56 56">
+                        <circle cx="28" cy="28" r="22" fill="none" stroke="#e2e8f0" strokeWidth="6"/>
+                        <circle cx="28" cy="28" r="22" fill="none" stroke={color} strokeWidth="6"
+                          strokeDasharray={`${(t.att/100)*138.2} 138.2`} strokeLinecap="round"
+                          transform="rotate(-90 28 28)"/>
+                        <text x="28" y="32" textAnchor="middle" fontSize="10" fontWeight="800" fill={color}>{t.att}%</text>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )
+
+      case 'performance': return (
+        <div className="dash-content page-enter">
+          <div className="ast-page-header">
+            <h2 className="ast-page-title">📈 Performance Report</h2>
+            <span className="ast-readonly-badge">🔒 Read-Only</span>
+          </div>
+          <div className="ast-perf-list">
+            {[...teachers]
+              .sort((a,b) => (b.att + (b.done/b.tasks)*100) - (a.att + (a.done/a.tasks)*100))
+              .map((t, i) => {
+                const score = Math.round((t.att + (t.done/t.tasks)*100) / 2)
+                const medals = ['🥇','🥈','🥉','4️⃣']
+                return (
+                  <div key={t.name} className="ast-perf-card">
+                    <div className="ast-perf-rank">{medals[i]}</div>
+                    <img src={t.img} alt={t.name} className="ast-task-avatar" />
+                    <div className="ast-task-info">
+                      <div className="ast-task-name">{t.name}</div>
+                      <div className="ast-task-subject">{t.subject}</div>
+                    </div>
+                    <div className="ast-perf-metrics">
+                      <div className="ast-perf-metric"><span>Attendance</span><strong style={{color:'#0891b2'}}>{t.att}%</strong></div>
+                      <div className="ast-perf-metric"><span>Tasks</span><strong style={{color:'#7c3aed'}}>{t.done}/{t.tasks}</strong></div>
+                      <div className="ast-perf-metric"><span>Score</span><strong style={{color:'#d97706'}}>{score}</strong></div>
+                    </div>
+                    <div className="ast-perf-bar-wrap">
+                      <div className="ast-perf-bar" style={{width:`${score}%`}} />
+                    </div>
+                  </div>
+                )
+              })}
+          </div>
+        </div>
+      )
+
+      default: return null
+    }
+  }
+
+  return (
+    <div className="dashboard-layout">
+      <Sidebar role="assistant" items={sidebarItems} active={active} onSelect={setActive} />
+      <main className="dashboard-main">{renderContent()}</main>
+    </div>
+  )
+}

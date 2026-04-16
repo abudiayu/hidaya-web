@@ -1,0 +1,27 @@
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import './App.css'
+import HomePage from './pages/Home'
+import RoleSelectPage from './pages/RoleSelect'
+import LoginPage from './pages/Login'
+import TeacherDashboard from './pages/TeacherDashboard'
+import AssistantDashboard from './pages/AssistantDashboard'
+import ManagerDashboard from './pages/ManagerDashboard'
+import OwnerDashboard from './pages/OwnerDashboard'
+import ParentPortal from './pages/ParentPortal'
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/role-select" element={<RoleSelectPage />} />
+        <Route path="/login/:role" element={<LoginPage />} />
+        <Route path="/dashboard/teacher" element={<TeacherDashboard />} />
+        <Route path="/dashboard/assistant" element={<AssistantDashboard />} />
+        <Route path="/dashboard/manager" element={<ManagerDashboard />} />
+        <Route path="/dashboard/owner" element={<OwnerDashboard />} />
+        <Route path="/parent-portal" element={<ParentPortal />} />
+      </Routes>
+    </BrowserRouter>
+  )
+}
