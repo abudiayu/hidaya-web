@@ -36,17 +36,41 @@ export default function Navbar() {
 
       {menuOpen && (
         <div className="mobile-menu">
-          <Link to="/#about"          onClick={() => setMenuOpen(false)}>About</Link>
-          <Link to="/#academics"      onClick={() => setMenuOpen(false)}>Academics</Link>
-          <Link to="/#announcements"  onClick={() => setMenuOpen(false)}>Announcements</Link>
-          <Link to="/#contact"        onClick={() => setMenuOpen(false)}>Contact</Link>
+          <div className="mobile-menu-header">
+            <div className="mobile-menu-brand">
+              <span className="mobile-menu-emblem">☪</span>
+              <div>
+                <div className="mobile-menu-arabic">هداية</div>
+                <div className="mobile-menu-academy">Hidaya Islamic Academy</div>
+              </div>
+            </div>
+          </div>
+          <nav className="mobile-menu-nav">
+            <Link to="/#about"         onClick={() => setMenuOpen(false)}>
+              <span className="mm-icon">🕌</span> About
+            </Link>
+            <Link to="/#academics"     onClick={() => setMenuOpen(false)}>
+              <span className="mm-icon">📚</span> Academics
+            </Link>
+            <Link to="/#announcements" onClick={() => setMenuOpen(false)}>
+              <span className="mm-icon">📢</span> Announcements
+            </Link>
+            <Link to="/#contact"       onClick={() => setMenuOpen(false)}>
+              <span className="mm-icon">📞</span> Contact
+            </Link>
+          </nav>
           <div className="mobile-menu-divider" />
-          <button className="mobile-menu-btn outline" onClick={() => { setMenuOpen(false); navigate('/parent-portal') }}>
-            👨‍👩‍👧 Parent Portal
-          </button>
-          <button className="mobile-menu-btn primary" onClick={() => { setMenuOpen(false); navigate('/role-select') }}>
-            👨‍🏫 Staff Login
-          </button>
+          <div className="mobile-menu-actions">
+            <button className="mm-btn-outline" onClick={() => { setMenuOpen(false); navigate('/parent-portal') }}>
+              <span>👨‍👩‍👧</span> Parent Portal
+            </button>
+            <button className="mm-btn-primary" onClick={() => { setMenuOpen(false); navigate('/role-select') }}>
+              <span>👨‍🏫</span> Staff Login
+            </button>
+          </div>
+          <div className="mobile-menu-hadith">
+            "Seeking knowledge is an obligation upon every Muslim." — Prophet Muhammad ﷺ
+          </div>
         </div>
       )}
     </nav>
