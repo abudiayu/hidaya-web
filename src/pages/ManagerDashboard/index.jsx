@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import Sidebar from '../../components/Sidebar'
+import { useFileStore } from '../../context/FileStore'
 import './style.css'
 
 const sidebarItems = [
@@ -54,6 +55,142 @@ const assistants = [
     responsibilities:['Student Records','Attendance Tracking','Parent Communication','Event Coordination'],
     history:[{term:'Term 1 2025',attendance:'97%',tasks:'91%'},{term:'Term 2 2025',attendance:'98%',tasks:'93%'},{term:'Term 1 2026',attendance:'98%',tasks:'95%'}] },
 ]
+
+function AttachModal({ target, onClose, onSend }) {
+  const fileRef = useRef()
+  const [file, setFile] = useState(null)
+  const [message, setMessage] = useState('')
+  const [permission, setPermission] = useState('view')
+  const [sent, setSent] = useState(false)
+
+  const handleSend = () => {
+    if (!file) return
+    onSend({ file, message, permission, target, status: 'pending', id: Date.now() })
+    setSent(true)
+    setTimeout(onClose, 1800)
+  }
+
+  return (
+    <div className="af-overlay" onClick={onClose}>
+      <div className="af-modal" onClick={e => e.stopPropagation()}>
+        {sent ? (
+          <div className="af-sent">
+            <div className="af-sent-icon">✅</div>
+            <div className="af-sent-title">File Sent!</div>
+            <div className="af-sent-sub">Pending acceptance by {target.name}</div>
+          </div>
+        ) : (
+          <>
+            <div className="af-modal-header">
+              <div className="af-modal-icon">📎</div>
+              <div>
+                <div className="af-modal-title">Attach File</div>
+                <div className="af-modal-sub">Sending to <strong>{target.name}</strong> · {target.role || target.subject}</div>
+              </div>
+              <button className="af-close" onClick={onClose}>✕</button>
+            </div>
+
+            <div className="af-modal-body">
+              {/* File Upload */}
+              <div className="af-field">
+                <label>📁 Select File</label>
+                <div
+                  className={`af-dropzone ${file ? 'has-file' : ''}`}
+                  onClick={() => fileRef.current.click()}
+                >
+                  {file ? (
+                    <div className="af-file-info">
+                      <span className="af-file-icon">📄</span>
+                      <div>
+                        <div className="af-file-name">{file.name}</div>
+                        <div className="af-file-size">{(file.size / 1024).toFixed(1)} KB</div>
+                      </div>
+                      <button className="af-file-remove" onClick={e => { e.stopPropagation(); setFile(null) }}>✕</button>
+                    </div>
+                  ) : (
+                    <div className="af-dropzone-empty">
+                      <span>📂</span>
+                      <span>Click to browse or drop file here</span>
+                      <span className="af-dropzone-hint">PDF, DOCX, XLSX, PNG, JPG</span>
+                    </div>
+                  )}
+                </div>
+                <input ref={fileRef} type="file" style={{display:'none'}} onChange={e => setFile(e.target.files[0])} />
+              </div>
+
+              {/* Message */}
+              <div className="af-field">
+                <label>💬 Message (optional)</label>
+                <textarea
+                  placeholder="Add a note for the receiver..."
+                  value={message}
+                  onChange={e => setMessage(e.target.value)}
+                  rows={3}
+                />
+              </div>
+
+              {/* Permission */}
+              <div className="af-field">
+                <label>🔐 Permission</label>
+                <div className="af-perm-row">
+                  <button
+                    className={`af-perm-btn ${permission === 'view' ? 'active' : ''}`}
+                    onClick={() => setPermission('view')}
+                  >
+                    👁️ View Only
+                  </button>
+                  <button
+                    className={`af-perm-btn ${permission === 'download' ? 'active' : ''}`}
+                    onClick={() => setPermission('download')}
+                  >
+                    ⬇️ Download Allowed
+                  </button>
+                </div>
+              </div>
+
+              <div className="af-modal-actions">
+                <button className="af-cancel" onClick={onClose}>Cancel</button>
+                <button className="af-send" onClick={handleSend} disabled={!file}>
+                  <span>📤</span> Send File
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function PendingFilesPanel({ files, onAction }) {
+  if (!files.length) return null
+  return (
+    <div className="af-pending-panel">
+      <div className="af-pending-title">📬 Pending File Requests</div>
+      {files.map(f => (
+        <div key={f.id} className={`af-pending-item ${f.status}`}>
+          <div className="af-pending-left">
+            <span className="af-pending-icon">📄</span>
+            <div>
+              <div className="af-pending-name">{f.file.name}</div>
+              <div className="af-pending-meta">
+                To: <strong>{f.target.name}</strong> · {f.permission === 'view' ? '👁️ View Only' : '⬇️ Download'} ·
+                <span className={`af-status-chip af-status-${f.status}`}> {f.status === 'pending' ? '⏳ Pending' : f.status === 'accepted' ? '✅ Accepted' : '❌ Rejected'}</span>
+              </div>
+              {f.message && <div className="af-pending-msg">"{f.message}"</div>}
+            </div>
+          </div>
+          {f.status === 'pending' && (
+            <div className="af-pending-actions">
+              <button className="af-accept" onClick={() => onAction(f.id, 'accepted')}>Accept</button>
+              <button className="af-reject" onClick={() => onAction(f.id, 'rejected')}>Reject</button>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  )
+}
 
 function Stars({ rating }) {
   return (
@@ -237,6 +374,12 @@ export default function ManagerDashboard() {
   const [selectedStudent, setSelectedStudent] = useState(null)
   const [selectedTeacher, setSelectedTeacher] = useState(null)
   const [selectedAssistant, setSelectedAssistant] = useState(null)
+  const [attachTarget, setAttachTarget] = useState(null)
+  const [roleFilter, setRoleFilter] = useState('all')
+  const { files: pendingFiles, sendFile, updateStatus } = useFileStore()
+
+  const handleSendFile = (fileData) => sendFile(fileData)
+  const handleFileAction = (id, status) => updateStatus(id, status)
   const [studentSearch, setStudentSearch] = useState('')
 
   const addTask = () => {
@@ -393,7 +536,17 @@ export default function ManagerDashboard() {
 
       case 'teachers': return (
         <div className="dash-content page-enter">
-          <h2 className="mgr-section-title">👨‍🏫 Teacher Management</h2>
+          <div className="mgr-list-header">
+            <h2 className="mgr-section-title">👨‍🏫 Teacher Management</h2>
+            <div className="af-role-filter">
+              {['all','teachers','assistants'].map(r => (
+                <button key={r} className={`af-filter-btn ${roleFilter===r?'active':''}`} onClick={() => setRoleFilter(r)}>
+                  {r === 'all' ? '🌐 All' : r === 'teachers' ? '👨‍🏫 Teachers' : '👨‍💼 Assistants'}
+                </button>
+              ))}
+            </div>
+          </div>
+          <PendingFilesPanel files={pendingFiles.filter(f=>f.target.id?.startsWith('T'))} onAction={handleFileAction} />
           <div className="mgr-list">
             {teachers.map(t=>(
               <div key={t.id} className="mgr-list-item">
@@ -403,7 +556,10 @@ export default function ManagerDashboard() {
                   <div className="mgr-item-meta">{t.id} • {t.subject}</div>
                 </div>
                 <span className={`mgr-status-badge ${t.status==='Active'?'active':'leave'}`}>{t.status}</span>
-                <button className="mgr-item-btn" onClick={()=>setSelectedTeacher(t)}>Manage</button>
+                <div className="mgr-item-btns">
+                  <button className="mgr-item-btn" onClick={()=>setSelectedTeacher(t)}>Manage</button>
+                  <button className="af-attach-btn" onClick={()=>setAttachTarget(t)}>📎 Attach</button>
+                </div>
               </div>
             ))}
           </div>
@@ -412,7 +568,17 @@ export default function ManagerDashboard() {
 
       case 'assistants': return (
         <div className="dash-content page-enter">
-          <h2 className="mgr-section-title">👨‍💼 Assistant Management</h2>
+          <div className="mgr-list-header">
+            <h2 className="mgr-section-title">👨‍💼 Assistant Management</h2>
+            <div className="af-role-filter">
+              {['all','teachers','assistants'].map(r => (
+                <button key={r} className={`af-filter-btn ${roleFilter===r?'active':''}`} onClick={() => setRoleFilter(r)}>
+                  {r === 'all' ? '🌐 All' : r === 'teachers' ? '👨‍🏫 Teachers' : '👨‍💼 Assistants'}
+                </button>
+              ))}
+            </div>
+          </div>
+          <PendingFilesPanel files={pendingFiles.filter(f=>f.target.id?.startsWith('A'))} onAction={handleFileAction} />
           <div className="mgr-list">
             {assistants.map(a=>(
               <div key={a.id} className="mgr-list-item">
@@ -422,7 +588,10 @@ export default function ManagerDashboard() {
                   <div className="mgr-item-meta">{a.id} • {a.role}</div>
                 </div>
                 <span className="mgr-status-badge active">{a.status}</span>
-                <button className="mgr-item-btn" onClick={()=>setSelectedAssistant(a)}>Manage</button>
+                <div className="mgr-item-btns">
+                  <button className="mgr-item-btn" onClick={()=>setSelectedAssistant(a)}>Manage</button>
+                  <button className="af-attach-btn" onClick={()=>setAttachTarget(a)}>📎 Attach</button>
+                </div>
               </div>
             ))}
           </div>
@@ -624,6 +793,7 @@ export default function ManagerDashboard() {
         {selectedStudent   && <StudentModal   student={selectedStudent}     onClose={()=>setSelectedStudent(null)} />}
         {selectedTeacher   && <TeacherModal   teacher={selectedTeacher}     onClose={()=>setSelectedTeacher(null)} />}
         {selectedAssistant && <AssistantModal assistant={selectedAssistant} onClose={()=>setSelectedAssistant(null)} />}
+        {attachTarget && <AttachModal target={attachTarget} onClose={()=>setAttachTarget(null)} onSend={handleSendFile} />}
       </main>
     </div>
   )

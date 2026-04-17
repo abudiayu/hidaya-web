@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Sidebar from '../../components/Sidebar'
+import { useFileStore } from '../../context/FileStore'
 import "./style.css"
 
 const sidebarItems = [
@@ -8,6 +9,7 @@ const sidebarItems = [
   { id: 'tasks',       icon: '✅', label: 'Task Monitoring' },
   { id: 'attendance',  icon: '📋', label: 'Teacher Attendance' },
   { id: 'performance', icon: '📈', label: 'Performance Report' },
+  { id: 'files',       icon: '📎', label: 'Received Files' },
 ]
 
 const teachers = [
@@ -44,6 +46,8 @@ export default function AssistantDashboard() {
   const [active, setActive] = useState('overview')
   const [editMode, setEditMode] = useState(false)
   const [selectedSlot, setSelectedSlot] = useState(null)
+  const { files, updateStatus } = useFileStore()
+  const myFiles = files.filter(f => f.target?.id?.startsWith('A'))
 
   const renderContent = () => {
     switch (active) {
@@ -332,6 +336,57 @@ export default function AssistantDashboard() {
                 )
               })}
           </div>
+        </div>
+      )
+
+      case 'files': return (
+        <div className="dash-content page-enter">
+          <div className="ast-page-header">
+            <h2 className="ast-page-title">📎 Received Files</h2>
+            <span className="ast-page-badge">{myFiles.length} file{myFiles.length !== 1 ? 's' : ''}</span>
+          </div>
+          {myFiles.length === 0 ? (
+            <div className="rf-empty">
+              <div className="rf-empty-icon">📭</div>
+              <div className="rf-empty-title">No files received yet</div>
+              <div className="rf-empty-sub">Files sent by the Manager will appear here</div>
+            </div>
+          ) : (
+            <div className="rf-list">
+              {myFiles.map(f => (
+                <div key={f.id} className={`rf-card rf-${f.status}`}>
+                  <div className="rf-card-left">
+                    <div className="rf-file-icon">📄</div>
+                    <div className="rf-file-info">
+                      <div className="rf-file-name">{f.file?.name || 'Unnamed file'}</div>
+                      <div className="rf-file-meta">
+                        From: <strong>Manager</strong> ·
+                        {f.permission === 'view' ? ' 👁️ View Only' : ' ⬇️ Download Allowed'} ·
+                        <span className={`rf-status rf-status-${f.status}`}>
+                          {f.status === 'pending' ? ' ⏳ Pending' : f.status === 'accepted' ? ' ✅ Accepted' : ' ❌ Rejected'}
+                        </span>
+                      </div>
+                      {f.message && <div className="rf-message">"{f.message}"</div>}
+                    </div>
+                  </div>
+                  <div className="rf-card-right">
+                    {f.status === 'pending' && (
+                      <div className="rf-actions">
+                        <button className="rf-accept" onClick={() => updateStatus(f.id, 'accepted')}>✓ Accept</button>
+                        <button className="rf-reject" onClick={() => updateStatus(f.id, 'rejected')}>✕ Reject</button>
+                      </div>
+                    )}
+                    {f.status === 'accepted' && f.permission === 'download' && (
+                      <button className="rf-download">⬇️ Download</button>
+                    )}
+                    {f.status === 'accepted' && f.permission === 'view' && (
+                      <span className="rf-view-only">👁️ View Only</span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )
 

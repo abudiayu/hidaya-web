@@ -280,3 +280,161 @@
 
   .att-buttons { width: 100%; justify-content: flex-start; }
 }
+
+/* ── Received Files ── */
+.rf-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.rf-count-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 14px;
+  border-radius: 20px;
+  background: #e0f2fe;
+  color: #0891b2;
+}
+
+.rf-empty {
+  text-align: center;
+  padding: 56px 20px;
+  background: var(--surface);
+  border-radius: 16px;
+  border: 2px dashed var(--border);
+}
+
+.rf-empty-icon { font-size: 3rem; margin-bottom: 12px; }
+
+.rf-empty-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.rf-empty-sub {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.rf-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rf-card {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 16px 20px;
+  border: 1.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  transition: all 0.2s;
+  flex-wrap: wrap;
+}
+
+.rf-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+
+.rf-card.rf-pending  { border-left: 4px solid #f59e0b; }
+.rf-card.rf-accepted { border-left: 4px solid #16a34a; background: #f0fdf4; }
+.rf-card.rf-rejected { border-left: 4px solid #dc2626; opacity: 0.65; }
+
+.rf-card-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+}
+
+.rf-file-icon { font-size: 2rem; flex-shrink: 0; }
+
+.rf-file-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rf-file-meta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.rf-status { font-weight: 700; }
+.rf-status-pending  { color: #d97706; }
+.rf-status-accepted { color: #16a34a; }
+.rf-status-rejected { color: #dc2626; }
+
+.rf-message {
+  font-size: 0.75rem;
+  color: #7c3aed;
+  font-style: italic;
+  margin-top: 4px;
+}
+
+.rf-card-right { flex-shrink: 0; }
+
+.rf-actions { display: flex; gap: 8px; }
+
+.rf-accept {
+  padding: 7px 16px;
+  border-radius: 8px;
+  border: none;
+  background: #16a34a;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.rf-accept:hover { opacity: 0.85; }
+
+.rf-reject {
+  padding: 7px 16px;
+  border-radius: 8px;
+  border: none;
+  background: #dc2626;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.rf-reject:hover { opacity: 0.85; }
+
+.rf-download {
+  padding: 7px 16px;
+  border-radius: 8px;
+  border: 1.5px solid #0891b2;
+  background: transparent;
+  color: #0891b2;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.rf-download:hover { background: #e0f2fe; }
+
+.rf-view-only {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 20px;
+  background: #ede9fe;
+  color: #7c3aed;
+}
