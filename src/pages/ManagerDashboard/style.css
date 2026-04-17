@@ -1829,3 +1829,11 @@
   .mgr-item-btns { flex-direction: column; gap: 6px; }
   .af-perm-row { flex-direction: column; }
 }
+
+/* Teacher Profile button */
+.tp-profile-btn {
+  border-color: #0891b2 !important;
+  color: #0891b2 !important;
+}
+
+.tp-profile-btn:hover { background: #e0f2fe !important; }

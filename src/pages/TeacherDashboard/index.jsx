@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Sidebar from '../../components/Sidebar'
 import DashboardCard from '../../components/DashboardCard'
 import { useFileStore } from '../../context/FileStore'
+import { useTeacherStore } from '../../context/TeacherStore'
 import './style.css'
 
 const sidebarItems = [
@@ -19,12 +20,40 @@ export default function TeacherDashboard() {
   const [active, setActive] = useState('overview')
   const { files, updateStatus } = useFileStore()
   const myFiles = files.filter(f => f.target?.id?.startsWith('T'))
+  const { addTopic } = useTeacherStore()
   const [attendance, setAttendance] = useState({})
   const [attendanceLocked, setAttendanceLocked] = useState(false)
   const [topic, setTopic] = useState({ title: '', desc: '' })
   const [topicLocked, setTopicLocked] = useState(false)
-  const [grades, setGrades] = useState({})
-  const [gradesLocked, setGradesLocked] = useState(false)
+  // CA state: { 'Ali Hassan': { parts: [10,10,10,10,10], locked: false } }
+  const [caData, setCaData] = useState(() =>
+    students.reduce((acc, s) => ({
+      ...acc,
+      [s]: { parts: [null, null, null, null, null], locked: false }
+    }), {})
+  )
+  const [caPartCount, setCaPartCount] = useState(5)   // 5×10% or 10×5%
+  const [caSubmitted, setCaSubmitted] = useState(false)
+  const TEACHER_SUBJECT = 'Mathematics'
+
+  const caTotal = (parts) => {
+    const filled = parts.filter(v => v !== null && v !== '')
+    if (!filled.length) return 0
+    const sum = filled.reduce((a, b) => a + Number(b), 0)
+    // scale to 50
+    return Math.min(50, Math.round((sum / (caPartCount * (100 / caPartCount))) * 50))
+  }
+
+  const updateCaPart = (student, idx, val) => {
+    const max = 100 / caPartCount
+    const clamped = Math.min(max, Math.max(0, Number(val)))
+    setCaData(prev => ({
+      ...prev,
+      [student]: { ...prev[student], parts: prev[student].parts.map((p, i) => i === idx ? clamped : p) }
+    }))
+  }
+
+  const handleSubmitCA = () => setCaSubmitted(true)
 
   const renderContent = () => {
     switch (active) {
@@ -107,7 +136,20 @@ export default function TeacherDashboard() {
                 />
               </div>
               {!topicLocked && (
-                <button className="submit-btn" onClick={() => setTopicLocked(true)}>
+                <button className="submit-btn" onClick={() => {
+                  if (topic.title) {
+                    addTopic({
+                      teacherId: 'T001',
+                      teacherName: 'Mr. Ali',
+                      subject: 'Math',
+                      date: new Date().toISOString().split('T')[0],
+                      title: topic.title,
+                      desc: topic.desc,
+                      submittedAt: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),
+                    })
+                  }
+                  setTopicLocked(true)
+                }}>
                   Submit Topic
                 </button>
               )}
@@ -118,34 +160,143 @@ export default function TeacherDashboard() {
       case 'results':
         return (
           <div className="dash-content page-enter">
-            <h2 className="section-heading">📊 Student Results</h2>
-            {gradesLocked && <div className="locked-banner">🔒 Results submitted — no further edits allowed</div>}
-            <div className="grades-table">
-              <div className="grades-header">
-                <span>Student</span><span>Math</span><span>Science</span><span>English</span>
+            <div className="gr-header">
+              <div>
+                <h2 className="section-heading">📊 Student Results — CA Entry</h2>
+                <p className="section-sub">Subject: <strong>{TEACHER_SUBJECT}</strong> · You are entering the <strong>Continuous Assessment (50%)</strong> portion only.</p>
               </div>
-              {students.map((s) => (
-                <div key={s} className="grades-row">
-                  <span className="student-name">{s}</span>
-                  {['math', 'science', 'english'].map((sub) => (
-                    <input
-                      key={sub}
-                      type="number"
-                      min="0" max="100"
-                      placeholder="—"
-                      disabled={gradesLocked}
-                      value={grades[`${s}-${sub}`] || ''}
-                      onChange={(e) => setGrades({ ...grades, [`${s}-${sub}`]: e.target.value })}
-                      className="grade-input"
-                    />
+              {!caSubmitted && (
+                <div className="gr-part-selector">
+                  <span>CA Parts:</span>
+                  {[5, 10].map(n => (
+                    <button
+                      key={n}
+                      className={`gr-part-btn ${caPartCount === n ? 'active' : ''}`}
+                      onClick={() => setCaPartCount(n)}
+                    >
+                      {n}×{100/n}%
+                    </button>
                   ))}
                 </div>
-              ))}
+              )}
             </div>
-            {!gradesLocked && (
-              <button className="submit-btn" onClick={() => setGradesLocked(true)}>
-                Submit Results
-              </button>
+
+            <div className="gr-legend">
+              <div className="gr-legend-item ca">📝 CA (50%) — Your entry</div>
+              <div className="gr-legend-item exam">📋 Final Exam (50%) — Locked / Added separately</div>
+              <div className="gr-legend-item total">🏆 Total (100%) — Auto-calculated</div>
+            </div>
+
+            {caSubmitted && (
+              <div className="locked-banner">🔒 CA marks submitted — no further edits allowed</div>
+            )}
+
+            <div className="gr-table-wrap">
+              {/* Header */}
+              <div className="gr-table-head">
+                <div className="gr-col-student">Student</div>
+                <div className="gr-col-parts">
+                  CA Parts ({caPartCount}×{100/caPartCount}% each = 50% total)
+                </div>
+                <div className="gr-col-ca">CA /50</div>
+                <div className="gr-col-exam">Exam /50</div>
+                <div className="gr-col-total">Total /100</div>
+              </div>
+
+              {students.map(s => {
+                const d = caData[s]
+                const ca = caTotal(d.parts)
+                const exam = 0  // locked — not entered by teacher
+                const total = ca + exam
+                const grade = total >= 90 ? 'A+' : total >= 80 ? 'A' : total >= 70 ? 'B+' : total >= 60 ? 'B' : total >= 50 ? 'C' : 'F'
+                const gradeColor = total >= 80 ? '#16a34a' : total >= 60 ? '#0891b2' : total >= 50 ? '#d97706' : '#dc2626'
+
+                return (
+                  <div key={s} className="gr-table-row">
+                    <div className="gr-col-student">
+                      <div className="gr-student-name">{s}</div>
+                    </div>
+
+                    <div className="gr-col-parts">
+                      <div className="gr-parts-grid" style={{ gridTemplateColumns: `repeat(${caPartCount}, 1fr)` }}>
+                        {Array.from({ length: caPartCount }).map((_, i) => (
+                          <div key={i} className="gr-part-cell">
+                            <div className="gr-part-label">{100/caPartCount}%</div>
+                            <input
+                              type="number"
+                              min="0"
+                              max={100/caPartCount}
+                              placeholder="—"
+                              disabled={caSubmitted}
+                              value={d.parts[i] ?? ''}
+                              onChange={e => updateCaPart(s, i, e.target.value)}
+                              className="gr-part-input"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="gr-col-ca">
+                      <div className="gr-ca-score" style={{ color: ca > 0 ? '#0891b2' : '#94a3b8' }}>
+                        {ca > 0 ? ca : '—'}
+                      </div>
+                      <div className="gr-ca-bar-wrap">
+                        <div className="gr-ca-bar" style={{ width: `${(ca/50)*100}%` }} />
+                      </div>
+                    </div>
+
+                    <div className="gr-col-exam">
+                      <div className="gr-exam-locked">
+                        <span>🔒</span>
+                        <span>—</span>
+                      </div>
+                      <div className="gr-exam-note">Pending</div>
+                    </div>
+
+                    <div className="gr-col-total">
+                      <div className="gr-total-score" style={{ color: gradeColor }}>
+                        {ca > 0 ? total : '—'}
+                      </div>
+                      {ca > 0 && (
+                        <span className="gr-grade-badge" style={{ background: `${gradeColor}18`, color: gradeColor }}>
+                          {grade}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+
+            {!caSubmitted && (
+              <div className="gr-submit-row">
+                <div className="gr-submit-note">
+                  ⚠️ Once submitted, CA marks cannot be edited. Final exam marks will be added separately.
+                </div>
+                <button className="submit-btn" onClick={handleSubmitCA}>
+                  Submit CA Marks
+                </button>
+              </div>
+            )}
+
+            {caSubmitted && (
+              <div className="gr-summary">
+                <div className="gr-summary-title">📊 CA Summary — {TEACHER_SUBJECT}</div>
+                <div className="gr-summary-grid">
+                  {students.map(s => {
+                    const ca = caTotal(caData[s].parts)
+                    const grade = ca >= 45 ? 'A+' : ca >= 40 ? 'A' : ca >= 35 ? 'B+' : ca >= 30 ? 'B' : ca >= 25 ? 'C' : 'F'
+                    return (
+                      <div key={s} className="gr-summary-card">
+                        <div className="gr-summary-name">{s}</div>
+                        <div className="gr-summary-ca">{ca}<span>/50</span></div>
+                        <div className="gr-summary-grade">{grade}</div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
             )}
           </div>
         )

@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react'
 import Sidebar from '../../components/Sidebar'
 import { useFileStore } from '../../context/FileStore'
+import TeacherProfile from '../../components/TeacherProfile'
 import './style.css'
 
 const sidebarItems = [
@@ -32,14 +33,17 @@ const students = [
 
 const teachers = [
   { id:'T001', name:'Mr. Ali',  subject:'Math',    status:'Active',   img:'https://i.pravatar.cc/120?img=13', age:34, gender:'Male',   phone:'+1 555-0201', email:'ali@hidaya.edu',  experience:'8 years',  department:'Mathematics', attendance:'95%', tasksCompleted:'87%', rating:4.7,
+    branch:'Main Campus', currentTopic:'Quadratic Equations — Chapter 5',
     classes:['Grade 7A','Grade 8B','Grade 9A'],
     subjects:[{name:'Algebra',score:92},{name:'Geometry',score:88},{name:'Calculus',score:85}],
     history:[{term:'Term 1 2025',attendance:'93%',tasks:'82%'},{term:'Term 2 2025',attendance:'94%',tasks:'85%'},{term:'Term 1 2026',attendance:'95%',tasks:'87%'}] },
   { id:'T002', name:'Ms. Sara', subject:'Science', status:'Active',   img:'https://i.pravatar.cc/120?img=44', age:29, gender:'Female', phone:'+1 555-0202', email:'sara@hidaya.edu', experience:'5 years',  department:'Sciences',    attendance:'100%',tasksCompleted:'100%',rating:4.9,
+    branch:'Main Campus', currentTopic:'Cell Division — Mitosis & Meiosis',
     classes:['Grade 8A','Grade 9B'],
     subjects:[{name:'Biology',score:96},{name:'Chemistry',score:94},{name:'Physics',score:90}],
     history:[{term:'Term 1 2025',attendance:'98%',tasks:'96%'},{term:'Term 2 2025',attendance:'100%',tasks:'98%'},{term:'Term 1 2026',attendance:'100%',tasks:'100%'}] },
   { id:'T003', name:'Mr. Omar', subject:'English', status:'On Leave', img:'https://i.pravatar.cc/120?img=59', age:41, gender:'Male',   phone:'+1 555-0203', email:'omar@hidaya.edu', experience:'14 years', department:'Languages',   attendance:'88%', tasksCompleted:'55%', rating:3.8,
+    branch:'North Branch', currentTopic:'Essay Writing — Argumentative Style',
     classes:['Grade 7B','Grade 8A'],
     subjects:[{name:'Grammar',score:80},{name:'Literature',score:75},{name:'Writing',score:72}],
     history:[{term:'Term 1 2025',attendance:'90%',tasks:'70%'},{term:'Term 2 2025',attendance:'89%',tasks:'62%'},{term:'Term 1 2026',attendance:'88%',tasks:'55%'}] },
@@ -373,6 +377,7 @@ export default function ManagerDashboard() {
   const [tasks, setTasks] = useState([])
   const [selectedStudent, setSelectedStudent] = useState(null)
   const [selectedTeacher, setSelectedTeacher] = useState(null)
+  const [profileTeacher, setProfileTeacher] = useState(null)
   const [selectedAssistant, setSelectedAssistant] = useState(null)
   const [attachTarget, setAttachTarget] = useState(null)
   const [roleFilter, setRoleFilter] = useState('all')
@@ -557,6 +562,7 @@ export default function ManagerDashboard() {
                 </div>
                 <span className={`mgr-status-badge ${t.status==='Active'?'active':'leave'}`}>{t.status}</span>
                 <div className="mgr-item-btns">
+                  <button className="mgr-item-btn tp-profile-btn" onClick={()=>setProfileTeacher(t)}>👤 Profile</button>
                   <button className="mgr-item-btn" onClick={()=>setSelectedTeacher(t)}>Manage</button>
                   <button className="af-attach-btn" onClick={()=>setAttachTarget(t)}>📎 Attach</button>
                 </div>
@@ -794,6 +800,7 @@ export default function ManagerDashboard() {
         {selectedTeacher   && <TeacherModal   teacher={selectedTeacher}     onClose={()=>setSelectedTeacher(null)} />}
         {selectedAssistant && <AssistantModal assistant={selectedAssistant} onClose={()=>setSelectedAssistant(null)} />}
         {attachTarget && <AttachModal target={attachTarget} onClose={()=>setAttachTarget(null)} onSend={handleSendFile} />}
+        {profileTeacher && <TeacherProfile teacher={profileTeacher} role="manager" onClose={()=>setProfileTeacher(null)} />}
       </main>
     </div>
   )

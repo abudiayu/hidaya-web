@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import './App.css'
 import { FileStoreProvider } from './context/FileStore'
+import { TeacherStoreProvider } from './context/TeacherStore'
 import HomePage from './pages/Home'
 import RoleSelectPage from './pages/RoleSelect'
 import LoginPage from './pages/Login'
@@ -13,6 +14,7 @@ import ParentPortal from './pages/ParentPortal'
 export default function App() {
   return (
     <FileStoreProvider>
+      <TeacherStoreProvider>
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<HomePage />} />
@@ -25,6 +27,7 @@ export default function App() {
           <Route path="/parent-portal" element={<ParentPortal />} />
         </Routes>
       </BrowserRouter>
+      </TeacherStoreProvider>
     </FileStoreProvider>
   )
 }
