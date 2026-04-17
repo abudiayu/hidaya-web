@@ -19,6 +19,7 @@ export function TeacherStoreProvider({ children }) {
   const [topics, setTopics] = useState(seedTopics)
   const [feedback, setFeedback] = useState(seedFeedback)
   const [actions, setActions] = useState([])
+  const [studentResults, setStudentResults] = useState([])
 
   const addTopic = (topic) => {
     setTopics(prev => [{ ...topic, id: Date.now() }, ...prev])
@@ -33,8 +34,15 @@ export function TeacherStoreProvider({ children }) {
     setActions(prev => [{ ...entry, id: Date.now(), date: new Date().toLocaleString() }, ...prev])
   }
 
+  const submitResults = (results) => {
+    setStudentResults(prev => {
+      const filtered = prev.filter(r => r.subject !== results.subject)
+      return [...filtered, results]
+    })
+  }
+
   return (
-    <TeacherStoreContext.Provider value={{ topics, feedback, actions, addTopic, addFeedback, logAction }}>
+    <TeacherStoreContext.Provider value={{ topics, feedback, actions, studentResults, addTopic, addFeedback, logAction, submitResults }}>
       {children}
     </TeacherStoreContext.Provider>
   )

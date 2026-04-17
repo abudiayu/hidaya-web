@@ -20,7 +20,7 @@ export default function TeacherDashboard() {
   const [active, setActive] = useState('overview')
   const { files, updateStatus } = useFileStore()
   const myFiles = files.filter(f => f.target?.id?.startsWith('T'))
-  const { addTopic } = useTeacherStore()
+  const { addTopic, submitResults } = useTeacherStore()
   const [attendance, setAttendance] = useState({})
   const [attendanceLocked, setAttendanceLocked] = useState(false)
   const [topic, setTopic] = useState({ title: '', desc: '' })
@@ -53,7 +53,21 @@ export default function TeacherDashboard() {
     }))
   }
 
-  const handleSubmitCA = () => setCaSubmitted(true)
+  const handleSubmitCA = () => {
+    const results = {
+      subject: TEACHER_SUBJECT,
+      teacherName: 'Mr. Ali',
+      submittedAt: new Date().toLocaleString(),
+      students: students.map(s => ({
+        name: s,
+        parts: caData[s].parts,
+        ca: caTotal(caData[s].parts),
+        exam: null,
+      }))
+    }
+    submitResults(results)
+    setCaSubmitted(true)
+  }
 
   const renderContent = () => {
     switch (active) {
