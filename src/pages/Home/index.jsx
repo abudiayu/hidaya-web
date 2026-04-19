@@ -3,11 +3,21 @@ import Navbar from '../../components/Navbar'
 import './style.css'
 
 const roles = [
-  { icon: '👨‍🏫', title: 'Teacher',   desc: 'Attendance, daily topics & result submission', color: '#c9a84c' },
-  { icon: '👨‍💼', title: 'Assistant',  desc: 'Calendar management & teacher monitoring',     color: '#4caf8c' },
-  { icon: '🏢',   title: 'Manager',   desc: 'Manage students, staff & academic data',        color: '#5b8dd9' },
-  { icon: '👑',   title: 'Owner',     desc: 'Full analytics, rankings & school overview',    color: '#9b6dff' },
-  { icon: '👨‍👩‍👧', title: 'Parent',    desc: 'View your child\'s grades & performance',       color: '#e87c4e' },
+  { title: 'Teacher',
+    desc: 'Attendance, daily topics & result submission',
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="16" r="10"/><path d="M12 56c0-11 9-20 20-20s20 9 20 20"/><path d="M44 28l8-4v10"/><path d="M44 38h8"/></svg>` },
+  { title: 'Assistant',
+    desc: 'Calendar management & teacher monitoring',
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="14" width="44" height="40" rx="4"/><path d="M22 10v8M42 10v8M10 28h44"/><path d="M22 38h6M36 38h6M22 46h6"/></svg>` },
+  { title: 'Manager',
+    desc: 'Manage students, staff & academic data',
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="16" r="10"/><path d="M14 56c0-10 8-18 18-18s18 8 18 18"/><path d="M42 30l6 6-6 6M48 36H36"/></svg>` },
+  { title: 'Owner',
+    desc: 'Full analytics, rankings & school overview',
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="18" r="10"/><path d="M18 14h-4l-2 6h40l-2-6h-4"/><path d="M14 20l4 8h28l4-8"/><path d="M14 56c0-11 8-20 18-20s18 9 18 20"/><path d="M24 38l8-6 8 6"/></svg>` },
+  { title: 'Parent',
+    desc: "View your child's grades & performance",
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="16" r="8"/><circle cx="44" cy="20" r="6"/><path d="M6 52c0-9 7-16 16-16s16 7 16 16"/><path d="M44 30c6 0 12 5 12 12"/><circle cx="32" cy="44" r="4"/></svg>` },
 ]
 
 const features = [
@@ -51,6 +61,17 @@ export default function HomePage() {
 
       {/* Hero */}
       <section className="hero">
+        <div className="hero-video-wrap">
+          <iframe
+            className="hero-yt-iframe"
+            src="https://www.youtube.com/embed/neNawHf9bDg?autoplay=1&mute=1&loop=1&playlist=neNawHf9bDg&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&enablejsapi=1"
+            title="Hidaya Background"
+            frameBorder="0"
+            allow="autoplay; encrypted-media"
+            allowFullScreen
+          />
+          <div className="hero-video-overlay" />
+        </div>
         <div className="hero-pattern" />
         <div className="hero-inner">
           <div className="hero-bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
@@ -98,79 +119,147 @@ export default function HomePage() {
 
       {/* About */}
       <section className="about-section" id="about">
-        <div className="section-container">
+        <div className="about-bg-pattern" />
+        <div className="section-container" style={{position:'relative',zIndex:1}}>
+
+          {/* Top label */}
+          <div className="about-top-label">Our History</div>
+          <h2 className="about-main-title">About Hidaya Islamic Academy</h2>
+          <div className="about-ornament">❖</div>
+
+          {/* Main grid */}
           <div className="about-grid">
-            <div className="about-text">
-              <div className="section-label-gold">About Hidaya</div>
-              <h2 className="section-title-light">Rooted in Faith,<br />Built for Excellence</h2>
-              <p>Hidaya Islamic Academy has been a beacon of Islamic education since 2010. We combine rigorous academic curriculum with deep-rooted Islamic values, preparing students to be confident, knowledgeable and God-conscious individuals.</p>
-              <p>Our school management system ensures full transparency for parents, accountability for teachers, and seamless administration for management.</p>
+            {/* Left — framed image */}
+            <div className="about-img-side">
+              <div className="about-img-frame">
+                <div className="about-img-badge">Est. 2010</div>
+                <img
+                  src="https://images.unsplash.com/photo-1519817650390-64a93db51149?w=700&h=520&fit=crop&auto=format"
+                  alt="Hidaya Islamic Academy"
+                  className="about-img"
+                />
+                <div className="about-img-overlay" />
+              </div>
+              {/* Floating stat */}
+              <div className="about-float-stat">
+                <div className="about-float-val">500+</div>
+                <div className="about-float-lbl">Students Enrolled</div>
+              </div>
+            </div>
+
+            {/* Right — text */}
+            <div className="about-text-side">
+              <p className="about-para">
+                Hidaya Islamic Academy has been a beacon of Islamic education since 2010. We combine
+                rigorous academic curriculum with deep-rooted Islamic values, preparing students to be
+                confident, knowledgeable and God-conscious individuals.
+              </p>
+              <p className="about-para">
+                Our school management system ensures full transparency for parents, accountability for
+                teachers, and seamless administration for management — all in one unified platform.
+              </p>
+
+              {/* Feature list */}
+              <div className="about-features">
+                {[
+                  {
+                    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
+                    text: 'Quran & Islamic Studies integrated into curriculum',
+                  },
+                  {
+                    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>`,
+                    text: '98% pass rate with consistent academic excellence',
+                  },
+                  {
+                    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+                    text: 'Parent portal for real-time progress tracking',
+                  },
+                  {
+                    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+                    text: 'Secure role-based management system',
+                  },
+                ].map((f, i) => (
+                  <div key={i} className="about-feature-item">
+                    <span className="about-feature-icon" dangerouslySetInnerHTML={{__html: f.svg}} />
+                    <span className="about-feature-text">{f.text}</span>
+                  </div>
+                ))}
+              </div>
+
               <div className="about-values">
-                {['Taqwa (God-consciousness)', 'Academic Excellence', 'Character Building', 'Community Service'].map(v => (
+                {['Taqwa', 'Excellence', 'Character', 'Community'].map(v => (
                   <div key={v} className="value-chip">✦ {v}</div>
                 ))}
               </div>
-            </div>
-            <div className="about-visual">
-              <div className="about-card-stack">
-                <div className="about-stat-card">
-                  <div className="asc-img-wrap">
-                    <img src="https://images.unsplash.com/photo-1564769662533-4f00a87b4056?w=120&h=80&fit=crop&auto=format" alt="Mosque" />
-                  </div>
-                  <div className="asc-value">15+</div>
-                  <div className="asc-label">Years of Excellence</div>
-                </div>
-                <div className="about-stat-card">
-                  <div className="asc-img-wrap">
-                    <img src="https://images.unsplash.com/photo-1567427017947-545c5f8d16ad?w=120&h=80&fit=crop&auto=format" alt="Trophy" />
-                  </div>
-                  <div className="asc-value">98%</div>
-                  <div className="asc-label">Pass Rate</div>
-                </div>
-                <div className="about-stat-card">
-                  <div className="asc-img-wrap">
-                    <img src="https://images.unsplash.com/photo-1609599006353-e629aaabfeae?w=120&h=80&fit=crop&auto=format" alt="Quran" />
-                  </div>
-                  <div className="asc-value">200+</div>
-                  <div className="asc-label">Quran Graduates</div>
-                </div>
-                <div className="about-stat-card">
-                  <div className="asc-img-wrap">
-                    <img src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=120&h=80&fit=crop&auto=format" alt="Alumni" />
-                  </div>
-                  <div className="asc-value">1200+</div>
-                  <div className="asc-label">Alumni</div>
-                </div>
-              </div>
+              <button className="about-read-more">Explore More →</button>
             </div>
           </div>
+
         </div>
       </section>
 
       {/* Academics */}
       <section className="academics-section" id="academics">
-        <div className="section-container">
+        <div className="academics-bg" />
+        <div className="section-container" style={{position:'relative',zIndex:1}}>
           <div className="section-label-gold center">Curriculum</div>
-          <h2 className="section-title-dark center">Academic Programmes</h2>
+          <h2 className="academics-title">Academic Programmes</h2>
+          <div className="academics-ornament">❖</div>
           <div className="academics-grid">
             {[
-              { icon: '📖', title: 'Islamic Studies',  desc: 'Quran, Hadith, Fiqh & Seerah',       img: 'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?w=400&h=220&fit=crop&auto=format' },
-              { icon: '🔢', title: 'Mathematics',      desc: 'Core numeracy and advanced maths',    img: 'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=400&h=220&fit=crop&auto=format' },
-              { icon: '🔬', title: 'Sciences',         desc: 'Physics, Chemistry & Biology',        img: 'https://images.unsplash.com/photo-1532094349884-543559059a6b?w=400&h=220&fit=crop&auto=format' },
-              { icon: '✍️', title: 'Arabic Language',  desc: 'Classical and modern Arabic',         img: 'https://images.unsplash.com/photo-1585036156171-384164a8c675?w=400&h=220&fit=crop&auto=format' },
-              { icon: '🌍', title: 'Social Studies',   desc: 'History, geography & civics',         img: 'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=400&h=220&fit=crop&auto=format' },
-              { icon: '💻', title: 'ICT & Technology', desc: 'Digital literacy and computing',      img: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=400&h=220&fit=crop&auto=format' },
-            ].map(a => (
-              <div key={a.title} className="academic-card">
+              {
+                img: 'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?w=500&h=300&fit=crop&auto=format',
+                color: '#c9a84c',
+                svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
+                title: 'Islamic Studies',
+                desc: 'Quran, Hadith, Fiqh & Seerah',
+              },
+              {
+                img: 'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=500&h=300&fit=crop&auto=format',
+                color: '#0891b2',
+                svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>`,
+                title: 'Mathematics',
+                desc: 'Core numeracy and advanced maths',
+              },
+              {
+                img: 'https://images.unsplash.com/photo-1532094349884-543559059a6b?w=500&h=300&fit=crop&auto=format',
+                color: '#16a34a',
+                svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>`,
+                title: 'Sciences',
+                desc: 'Physics, Chemistry & Biology',
+              },
+              {
+                img: 'https://images.unsplash.com/photo-1585036156171-384164a8c675?w=500&h=300&fit=crop&auto=format',
+                color: '#d97706',
+                svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 0 1 6.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>`,
+                title: 'Arabic Language',
+                desc: 'Classical and modern Arabic',
+              },
+              {
+                img: 'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=500&h=300&fit=crop&auto=format',
+                color: '#7c3aed',
+                svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+                title: 'Social Studies',
+                desc: 'History, geography & civics',
+              },
+              {
+                img: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=500&h=300&fit=crop&auto=format',
+                color: '#0891b2',
+                svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
+                title: 'ICT & Technology',
+                desc: 'Digital literacy and computing',
+              },
+            ].map((a, i) => (
+              <div key={a.title} className="ac-card" style={{'--acc': a.color}}>
                 <div className="ac-img-wrap">
-                  <img src={a.img} alt={a.title} />
+                  <img src={a.img} alt={a.title} className="ac-img" />
                   <div className="ac-img-overlay" />
+                  <div className="ac-icon-badge">
+                    <span dangerouslySetInnerHTML={{__html: a.svg}} />
+                  </div>
                 </div>
                 <div className="ac-body">
-                  <div className="ac-icon-row">
-                    <span className="ac-icon">{a.icon}</span>
-                    <span className="ac-title">{a.title}</span>
-                  </div>
+                  <div className="ac-title">{a.title}</div>
                   <div className="ac-desc">{a.desc}</div>
                 </div>
               </div>
@@ -179,27 +268,70 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* System Flow */}
-      <section className="flow-section">
-        <div className="section-container">
-          <div className="section-label-gold center">System Overview</div>
-          <h2 className="section-title-light center">How the Portal Works</h2>
-          <div className="flow-steps">
-            {flowSteps.map((step, i) => (
-              <div key={i} className="flow-step-wrapper">
-                <div className="flow-step">
-                  <div className="flow-step-num">{i + 1}</div>
-                  <span className="flow-step-icon">{step.icon}</span>
-                  <div className="flow-step-label">{step.label}</div>
-                  <div className="flow-step-sub">{step.sub}</div>
+      {/* Our Services */}
+      <section className="services-section">
+        <div className="services-bg-pattern" />
+        <div className="section-container" style={{position:'relative',zIndex:1}}>
+          <div className="services-label">What We Offer</div>
+          <h2 className="services-title">OUR SERVICES</h2>
+          <div className="services-ornament">❖</div>
+          <p className="services-sub">
+            Hidaya Islamic Academy provides a complete range of educational services,
+            combining Islamic values with modern academic excellence.
+          </p>
+          <div className="services-grid">
+            {[
+              {
+                color: '#c9a84c',
+                bg: 'rgba(201,168,76,0.1)',
+                svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="16" r="10"/><path d="M12 56c0-11 9-20 20-20s20 9 20 20"/><path d="M44 28l8-4v10M44 38h8"/></svg>`,
+                title: 'Teacher Management',
+                desc: 'Monitor teacher attendance, daily topics, task completion and performance ratings in real time.',
+              },
+              {
+                color: '#0891b2',
+                bg: 'rgba(8,145,178,0.1)',
+                svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="16" r="8"/><circle cx="44" cy="20" r="6"/><path d="M8 52c0-9 7-16 16-16s16 7 16 16"/><path d="M44 30c6 0 12 5 12 12"/></svg>`,
+                title: 'Student Records',
+                desc: 'Manage student profiles, grades, attendance history and performance analytics per term.',
+              },
+              {
+                color: '#16a34a',
+                bg: 'rgba(22,163,74,0.1)',
+                svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="10" width="44" height="44" rx="4"/><path d="M10 26h44M26 10v44M18 18h4M18 34h4M34 18h12M34 34h12M18 42h4M34 42h12"/></svg>`,
+                title: 'Result Management',
+                desc: 'CA and final exam grading system with automatic score calculation and grade assignment.',
+              },
+              {
+                color: '#e87c4e',
+                bg: 'rgba(232,124,78,0.1)',
+                svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8l4 12h12l-10 7 4 12-10-7-10 7 4-12-10-7h12z"/><circle cx="32" cy="32" r="22"/></svg>`,
+                title: 'Parent Portal',
+                desc: "Parents can view their child's grades, rank, attendance and performance history anytime.",
+              },
+              {
+                color: '#7c3aed',
+                bg: 'rgba(124,58,237,0.1)',
+                svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="14" width="44" height="40" rx="4"/><path d="M22 10v8M42 10v8M10 28h44M22 38h6M36 38h6M22 46h6"/></svg>`,
+                title: 'Schedule & Calendar',
+                desc: 'Weekly timetable management, teacher assignments and class scheduling by assistants.',
+              },
+              {
+                color: '#d97706',
+                bg: 'rgba(217,119,6,0.1)',
+                svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 50l12-20 10 12 8-14 14 22z"/><path d="M10 10h44M10 20h20"/></svg>`,
+                title: 'Reports & Analytics',
+                desc: 'Comprehensive reports on school performance, rankings and yearly academic comparisons.',
+              },
+            ].map((s, i) => (
+              <div key={i} className="service-card" style={{'--sc':s.color,'--sbg':s.bg}}>
+                <div className="service-icon-wrap">
+                  <span className="service-svg" style={{color:s.color}} dangerouslySetInnerHTML={{__html:s.svg}} />
                 </div>
-                {i < flowSteps.length - 1 && <div className="flow-arrow">→</div>}
+                <h3 className="service-title">{s.title}</h3>
+                <div className="service-divider" />
+                <p className="service-desc">{s.desc}</p>
               </div>
-            ))}
-          </div>
-          <div className="flow-roles">
-            {['Teacher → Teacher Dashboard', 'Parent → Parent Portal', 'Assistant → Assistant Dashboard', 'Manager → Manager Dashboard', 'Owner → Owner Dashboard'].map(r => (
-              <div key={r} className="flow-role-chip">{r}</div>
             ))}
           </div>
         </div>
@@ -207,17 +339,24 @@ export default function HomePage() {
 
       {/* Roles */}
       <section className="roles-section">
-        <div className="section-container">
+        <div className="roles-bg-overlay" />
+        <div className="section-container" style={{position:'relative',zIndex:1}}>
           <div className="section-label-gold center">Role-Based Access</div>
-          <h2 className="section-title-dark center">One Platform, Every Role</h2>
-          <div className="roles-grid">
-            {roles.map(role => (
-              <div key={role.title} className="role-card" style={{ '--role-color': role.color }}>
-                <div className="role-icon-wrap" style={{ '--role-color': role.color }}>
-                  <span>{role.icon}</span>
+          <h2 className="roles-title">One Platform, Every Role</h2>
+          <div className="roles-ornament">❖</div>
+          <div className="roles-connected">
+            {roles.map((role, i) => (
+              <div key={role.title} className="roles-node-wrap">
+                <div className="roles-node">
+                  <div className="roles-node-inner">
+                    <span
+                      className="roles-node-svg"
+                      dangerouslySetInnerHTML={{ __html: role.svg }}
+                    />
+                  </div>
                 </div>
-                <div className="role-title">{role.title}</div>
-                <div className="role-desc">{role.desc}</div>
+                <div className="roles-node-label">{role.title}</div>
+                <div className="roles-node-desc">{role.desc}</div>
               </div>
             ))}
           </div>
@@ -241,23 +380,63 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Announcements */}
-      <section className="announcements-section" id="announcements">
+      {/* Meet Our Team */}
+      <section className="team-section" id="announcements">
         <div className="section-container">
-          <div className="section-label-gold center">Latest</div>
-          <h2 className="section-title-light center">Announcements</h2>
-          <div className="ann-list">
-            {announcements.map(a => (
-              <div key={a.title} className="ann-item">
-                <div className="ann-date-box">
-                  <span>{a.date.split(' ')[0]}</span>
-                  <span>{a.date.split(' ')[1]}</span>
+          <div className="team-top-label">Meet The Experts</div>
+          <h2 className="team-title">Our Management Team</h2>
+          <div className="team-ornament">❖</div>
+          <p className="team-sub">
+            Dedicated professionals committed to nurturing the next generation with Islamic values and academic excellence.
+          </p>
+          <div className="team-grid">
+            {[
+              {
+                img: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=480&fit=crop&auto=format&facepad=3',
+                name: 'Dr. Ahmad Al-Rashid',
+                role: 'School Owner & Director',
+                color: '#c9a84c',
+              },
+              {
+                img: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=480&fit=crop&auto=format&facepad=3',
+                name: 'Ustaz Khalid Hassan',
+                role: 'Academic Manager',
+                color: '#0891b2',
+              },
+              {
+                img: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&h=480&fit=crop&auto=format&facepad=3',
+                name: 'Ustazah Noor Fatima',
+                role: 'Senior Assistant',
+                color: '#16a34a',
+              },
+              {
+                img: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=480&fit=crop&auto=format&facepad=3',
+                name: 'Mr. Yusuf Ibrahim',
+                role: 'Operations Manager',
+                color: '#7c3aed',
+              },
+            ].map((m, i) => (
+              <div key={m.name} className="team-card" style={{'--tc': m.color}}>
+                <div className="team-img-wrap">
+                  <img src={m.img} alt={m.name} className="team-img" />
+                  <div className="team-img-overlay" />
                 </div>
-                <div className="ann-body">
-                  <div className="ann-title">{a.title}</div>
-                  <span className="ann-tag">{a.tag}</span>
+                <div className="team-info">
+                  <div className="team-social">
+                    <a href="#" className="team-social-link" aria-label="Twitter">
+                      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.259 5.63zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                    </a>
+                    <a href="#" className="team-social-link" aria-label="Facebook">
+                      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                    </a>
+                    <a href="#" className="team-social-link" aria-label="LinkedIn">
+                      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                    </a>
+                  </div>
+                  <div className="team-name">{m.name}</div>
+                  <div className="team-divider" />
+                  <div className="team-role">{m.role}</div>
                 </div>
-                <div className="ann-arrow">→</div>
               </div>
             ))}
           </div>
