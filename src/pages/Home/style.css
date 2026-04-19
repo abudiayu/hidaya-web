@@ -21,6 +21,13 @@
   justify-content: center;
 }
 
+@media (max-width: 768px) {
+  .hero {
+    min-height: 100dvh;
+    padding: 100px 20px 80px;
+  }
+}
+
 .hero-video-wrap {
   position: absolute;
   inset: 0;
@@ -41,6 +48,29 @@
   pointer-events: none;
 }
 
+/* YouTube injects an <iframe> inside #yt-bg-player — target it too */
+.hero-yt-iframe iframe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100vw, 177.78vh);
+  height: max(100vh, 56.25vw);
+  transform: translate(-50%, -50%);
+  border: none;
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  /* On mobile, portrait videos need extra width to cover */
+  .hero-yt-iframe,
+  .hero-yt-iframe iframe {
+    width: max(100vw, 177.78vh);
+    height: max(56.25vw, 100vh);
+    min-width: 177.78vh;
+    min-height: 100vh;
+  }
+}
+
 .hero-video-overlay {
   position: absolute;
   inset: 0;
@@ -51,26 +81,33 @@
 /* ── Video Player Bar ── */
 .vid-player-bar {
   position: absolute;
-  bottom: 0; left: 0; right: 0;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 10;
   display: flex;
   align-items: center;
   gap: 0;
-  height: 52px;
-  background: linear-gradient(90deg, #0d1f14 0%, #122a1c 60%, #0d1f14 100%);
-  border-top: 1px solid rgba(201,168,76,0.25);
-  box-shadow: 0 -6px 32px rgba(0,0,0,0.45);
+  height: 48px;
+  width: min(680px, calc(100% - 32px));
+  background: rgba(13, 31, 20, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(201,168,76,0.3);
+  border-radius: 40px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(201,168,76,0.1);
+  overflow: hidden;
 }
 
 /* Left: icon + track */
 .vpb-info {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 16px;
+  gap: 8px;
+  padding: 0 14px;
   border-right: 1px solid rgba(201,168,76,0.15);
   height: 100%;
-  min-width: 180px;
+  min-width: 0;
   flex-shrink: 0;
 }
 
@@ -198,8 +235,8 @@
 }
 
 .vpb-vol-btn {
-  width: 52px; height: 52px;
-  border: none; border-radius: 0;
+  width: 48px; height: 48px;
+  border: none; border-radius: 0 40px 40px 0;
   background: linear-gradient(135deg, #c9a84c, #b8943e);
   color: #fff;
   display: flex; align-items: center; justify-content: center;
@@ -234,11 +271,20 @@
 }
 
 @media (max-width: 640px) {
-  .vpb-info { min-width: unset; padding: 0 10px; }
+  .vpb-info { padding: 0 10px; }
   .vpb-title { display: none; }
   .vpb-sub   { display: none; }
-  .vid-player-bar { gap: 0; }
-  .vpb-center { padding: 0 10px; gap: 8px; }
+  .vid-player-bar { gap: 0; height: 44px; bottom: 12px; }
+  .vpb-center { padding: 0 8px; gap: 6px; }
+  .vpb-btn { width: 26px; height: 26px; }
+  .vpb-play { width: 30px; height: 30px; }
+  .vpb-vol-btn { width: 44px; height: 44px; }
+  .vpb-time { display: none; }
+}
+
+@media (max-width: 400px) {
+  .vpb-info { display: none; }
+  .vid-player-bar { width: calc(100% - 24px); }
 }
 
 .hero-pattern {
@@ -2269,11 +2315,4 @@
 }
 
 /* Video player bar on mobile */
-@media (max-width: 640px) {
-  .vid-player-bar { height: auto; min-height: 48px; flex-wrap: wrap; padding: 8px 12px; gap: 8px; }
-  .vpb-info { min-width: unset; border-right: none; padding: 0 8px 0 0; }
-  .vpb-title { font-size: 0.72rem; }
-  .vpb-sub { display: none; }
-  .vpb-center { padding: 0 8px; gap: 8px; width: 100%; order: 3; }
-  .vpb-vol-btn { width: 40px; height: 40px; }
-}
+/* Video player bar on mobile — handled above */

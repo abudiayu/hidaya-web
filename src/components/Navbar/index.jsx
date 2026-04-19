@@ -52,10 +52,22 @@ export default function Navbar() {
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [activeHash, setActiveHash] = useState('')
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20)
-    window.addEventListener('scroll', onScroll)
+    const onScroll = () => {
+      setScrolled(window.scrollY > 20)
+      // highlight active section
+      const sections = ['about','academics','announcements','contact']
+      for (let i = sections.length - 1; i >= 0; i--) {
+        const el = document.getElementById(sections[i])
+        if (el && window.scrollY >= el.offsetTop - 120) {
+          setActiveHash('#' + sections[i]); return
+        }
+      }
+      setActiveHash('')
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
@@ -76,7 +88,11 @@ export default function Navbar() {
 
       <div className="navbar-links">
         {navLinks.map(l => (
-          <Link key={l.href} to={l.href}>{l.label}</Link>
+          <Link
+            key={l.href}
+            to={l.href}
+            className={activeHash === l.href.replace('/','') ? 'nav-active' : ''}
+          >{l.label}</Link>
         ))}
       </div>
 

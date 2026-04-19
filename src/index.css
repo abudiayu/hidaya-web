@@ -37,8 +37,10 @@ button { cursor: pointer; font-family: inherit; }
    ══════════════════════════════════════ */
 img, video, iframe { max-width: 100%; }
 
-/* Prevent horizontal overflow globally */
-html, body { overflow-x: hidden; }
+/* Prevent horizontal overflow globally — use clip so sticky still works */
+html { overflow-x: clip; }
+body { overflow-x: clip; }
+
 
 /* Dashboard layout shared mobile fix */
 @media (max-width: 768px) {
