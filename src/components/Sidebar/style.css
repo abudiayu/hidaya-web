@@ -74,6 +74,9 @@
 .sidebar-item-icon { font-size: 1.1rem; }
 
 .sidebar-logout {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   margin: 16px 12px 0;
   padding: 10px 14px;
   border-radius: var(--radius-sm);
@@ -87,18 +90,21 @@
   cursor: pointer;
 }
 
+.sidebar-logout svg { transition: transform 0.2s; }
+.sidebar-logout:hover svg { transform: translateX(-3px); }
+
 .sidebar-logout:hover {
   background: #fee2e2;
   color: #dc2626;
   border-color: #fca5a5;
 }
 
-/* ── Mobile top bar (hidden on desktop) ── */
+/* ── Mobile top bar — hidden on desktop ── */
 .mobile-dash-bar {
   display: none;
 }
 
-/* ── Mobile drawer overlay ── */
+/* ── Mobile drawer overlay — hidden on desktop ── */
 .mobile-drawer-overlay {
   display: none;
 }
@@ -131,7 +137,10 @@
   }
 
   .mobile-dash-menu-btn {
-    padding: 7px 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
     border-radius: 8px;
     border: 1.5px solid;
     background: transparent;
@@ -145,25 +154,26 @@
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.45);
-    z-index: 300;
-    animation: fadeSlideIn 0.2s ease both;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(2px);
+    z-index: 400;
+    animation: mmFadeIn 0.2s ease both;
   }
 
   .mobile-drawer {
     position: absolute;
-    top: 0;
-    left: 0;
+    top: 0; left: 0;
     width: 280px;
     height: 100%;
     background: var(--surface);
-    border-top: 4px solid;
+    border-right: 3px solid;
     display: flex;
     flex-direction: column;
     padding: 24px 16px;
     gap: 4px;
     overflow-y: auto;
-    animation: slideInLeft 0.25s ease both;
+    animation: slideInLeft 0.28s cubic-bezier(0.4,0,0.2,1) both;
+    box-shadow: 8px 0 32px rgba(0,0,0,0.2);
   }
 
   @keyframes slideInLeft {
@@ -208,6 +218,9 @@
   }
 
   .mobile-drawer-back {
+    display: flex;
+    align-items: center;
+    gap: 7px;
     margin-top: auto;
     padding: 11px 14px;
     border-radius: var(--radius-sm);
@@ -220,6 +233,9 @@
     cursor: pointer;
     transition: all 0.18s;
   }
+
+  .mobile-drawer-back svg { transition: transform 0.2s; }
+  .mobile-drawer-back:hover svg { transform: translateX(-3px); }
 
   .mobile-drawer-back:hover {
     background: #fee2e2;

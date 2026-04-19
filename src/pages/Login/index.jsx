@@ -3,10 +3,59 @@ import { useNavigate, useParams } from 'react-router-dom'
 import './style.css'
 
 const roleConfig = {
-  teacher:   { icon: '👨‍🏫', label: 'Teacher',   color: '#c9a84c', redirect: '/dashboard/teacher',   desc: 'Access attendance, topics & results' },
-  assistant: { icon: '👨‍💼', label: 'Assistant',  color: '#4caf8c', redirect: '/dashboard/assistant', desc: 'Manage calendar & monitor tasks' },
-  manager:   { icon: '🏢',   label: 'Manager',   color: '#5b8dd9', redirect: '/dashboard/manager',   desc: 'Manage students, staff & data' },
-  owner:     { icon: '👑',   label: 'Owner',     color: '#9b6dff', redirect: '/dashboard/owner',     desc: 'Full system analytics & control' },
+  teacher: {
+    label: 'Teacher',
+    color: '#c9a84c',
+    redirect: '/dashboard/teacher',
+    desc: 'Access attendance, topics & results',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="7" r="4"/>
+        <path d="M5.5 21a8.38 8.38 0 0 1 13 0"/>
+        <path d="M17 11l3-1.5v5"/><line x1="17" y1="14.5" x2="20" y2="14.5"/>
+      </svg>
+    ),
+  },
+  assistant: {
+    label: 'Assistant',
+    color: '#4caf8c',
+    redirect: '/dashboard/assistant',
+    desc: 'Manage calendar & monitor tasks',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2"/>
+        <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+        <line x1="3" y1="10" x2="21" y2="10"/>
+        <line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/>
+      </svg>
+    ),
+  },
+  manager: {
+    label: 'Manager',
+    color: '#5b8dd9',
+    redirect: '/dashboard/manager',
+    desc: 'Manage students, staff & data',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+    ),
+  },
+  owner: {
+    label: 'Owner',
+    color: '#9b6dff',
+    redirect: '/dashboard/owner',
+    desc: 'Full system analytics & control',
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="8" r="6"/>
+        <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>
+      </svg>
+    ),
+  },
 }
 
 export default function LoginPage() {
@@ -20,10 +69,7 @@ export default function LoginPage() {
   const handleSubmit = (e) => {
     e.preventDefault()
     setLoading(true)
-    setTimeout(() => {
-      setLoading(false)
-      navigate(config.redirect)
-    }, 900)
+    setTimeout(() => { setLoading(false); navigate(config.redirect) }, 900)
   }
 
   return (
@@ -33,19 +79,26 @@ export default function LoginPage() {
       <div className="login-ornament login-ornament-br">❋</div>
 
       <button className="login-back-btn" onClick={() => navigate('/role-select')}>
-        ← Back
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="13" height="13">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        Back
       </button>
 
       <div className="login-container">
         {/* Left panel */}
-        <div className="login-left" style={{ '--role-color': config.color }}>
+        <div className="login-left">
           <div className="login-left-pattern" />
           <div className="login-left-content">
-            <div className="login-emblem">☪</div>
+            <div className="login-emblem-wrap">
+              <span className="login-emblem">☪</span>
+            </div>
             <div className="login-arabic">هداية</div>
             <div className="login-academy-name">Hidaya Islamic Academy</div>
-            <div className="login-role-badge">
-              <span className="login-role-icon">{config.icon}</span>
+            <div className="login-role-badge" style={{ '--rc': config.color }}>
+              <span className="login-role-icon-svg" style={{ color: config.color }}>
+                {config.icon}
+              </span>
               <span>{config.label} Portal</span>
             </div>
             <p className="login-role-desc">{config.desc}</p>
@@ -58,8 +111,8 @@ export default function LoginPage() {
         {/* Right panel */}
         <div className="login-right">
           <div className="login-form-header">
-            <div className="login-form-icon" style={{ background: `linear-gradient(135deg, ${config.color}22, ${config.color}44)`, border: `2px solid ${config.color}44` }}>
-              {config.icon}
+            <div className="login-form-icon" style={{ '--rc': config.color }}>
+              <span style={{ color: config.color }}>{config.icon}</span>
             </div>
             <h2 style={{ color: config.color }}>{config.label} Login</h2>
             <p>Enter your credentials to access your dashboard</p>
@@ -69,7 +122,12 @@ export default function LoginPage() {
             <div className="login-form-group">
               <label>Staff ID / Username</label>
               <div className="login-input-wrap">
-                <span className="login-input-icon">👤</span>
+                <span className="login-input-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+                  </svg>
+                </span>
                 <input
                   type="text"
                   placeholder={`Enter your ${config.label.toLowerCase()} ID`}
@@ -83,7 +141,12 @@ export default function LoginPage() {
             <div className="login-form-group">
               <label>Password</label>
               <div className="login-input-wrap">
-                <span className="login-input-icon">🔒</span>
+                <span className="login-input-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16">
+                    <rect x="3" y="11" width="18" height="11" rx="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                  </svg>
+                </span>
                 <input
                   type={showPass ? 'text' : 'password'}
                   placeholder="Enter your password"
@@ -91,12 +154,19 @@ export default function LoginPage() {
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
                   required
                 />
-                <button
-                  type="button"
-                  className="login-toggle-pass"
-                  onClick={() => setShowPass(!showPass)}
-                >
-                  {showPass ? '🙈' : '👁️'}
+                <button type="button" className="login-toggle-pass" onClick={() => setShowPass(!showPass)}>
+                  {showPass ? (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                      <line x1="1" y1="1" x2="23" y2="23"/>
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                  )}
                 </button>
               </div>
             </div>
@@ -107,15 +177,31 @@ export default function LoginPage() {
               style={{ background: `linear-gradient(135deg, ${config.color}, ${config.color}cc)` }}
               disabled={loading}
             >
-              {loading
-                ? <span className="login-spinner">⏳ Signing in...</span>
-                : `Sign in as ${config.label} →`
-              }
+              {loading ? (
+                <span className="login-spinner-wrap">
+                  <svg className="login-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" width="16" height="16">
+                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                  </svg>
+                  Signing in...
+                </span>
+              ) : (
+                <span className="login-submit-inner">
+                  Sign in as {config.label}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="15" height="15">
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                    <polyline points="12 5 19 12 12 19"/>
+                  </svg>
+                </span>
+              )}
             </button>
           </form>
 
           <div className="login-demo-note">
-            <span>🧪</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="13" height="13" style={{color:'#c9a84c'}}>
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
             <span>Demo mode — any credentials will work</span>
           </div>
         </div>

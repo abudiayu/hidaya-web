@@ -963,3 +963,24 @@
   .svm-header-stats { width: 100%; justify-content: space-between; }
   .asl-stats { display: none; }
 }
+
+/* ══════════════════════════════════════
+   MOBILE RESPONSIVE — Assistant Dashboard
+   ══════════════════════════════════════ */
+@media (max-width: 768px) {
+  .dashboard-layout { flex-direction: column; }
+  .dashboard-main { padding: 16px; }
+  .ast-hero { padding: 24px 20px; }
+  .ast-hero-inner { flex-direction: column; align-items: flex-start; }
+  .ast-hero-stats { width: 100%; justify-content: space-between; }
+  .ast-stats-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ast-actions-grid { grid-template-columns: 1fr; }
+  .ast-timetable-wrap { border-radius: 10px; }
+}
+
+@media (max-width: 480px) {
+  .dashboard-main { padding: 12px; }
+  .ast-stats-grid { grid-template-columns: 1fr; }
+  .ast-hero-stats { flex-wrap: wrap; gap: 12px; }
+  .ast-hero-div { display: none; }
+}

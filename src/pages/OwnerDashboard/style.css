@@ -195,3 +195,28 @@
   .ranking-grid { grid-template-columns: 1fr; }
   .cards-grid { grid-template-columns: 1fr; }
 }
+
+/* ══════════════════════════════════════
+   MOBILE RESPONSIVE — Owner Dashboard
+   ══════════════════════════════════════ */
+@media (max-width: 768px) {
+  .dashboard-layout { flex-direction: column; }
+  .dashboard-main { padding: 16px; }
+  .stats-row { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cards-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .chart-section { grid-template-columns: 1fr; }
+  .yearly-compare { flex-direction: column; }
+  .compare-arrow { transform: rotate(90deg); text-align: center; }
+  .owner-teacher-row { padding: 12px 14px; }
+  .owner-metrics { gap: 10px; flex-wrap: wrap; }
+  .ranking-grid { grid-template-columns: 1fr 1fr; }
+  .strategic-actions { flex-direction: column; }
+  .strategic-btn { width: 100%; text-align: center; }
+}
+
+@media (max-width: 480px) {
+  .dashboard-main { padding: 12px; }
+  .stats-row { grid-template-columns: 1fr; }
+  .cards-grid { grid-template-columns: 1fr; }
+  .ranking-grid { grid-template-columns: 1fr; }
+}

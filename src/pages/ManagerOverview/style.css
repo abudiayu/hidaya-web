@@ -466,3 +466,17 @@
   .mo-header-left { flex-direction: column; align-items: flex-start; }
   .mo-donuts-row { flex-direction: column; }
 }
+
+/* ══════════════════════════════════════
+   MOBILE RESPONSIVE — Manager Overview
+   ══════════════════════════════════════ */
+@media (max-width: 480px) {
+  .mo-page { padding: 16px 12px; }
+  .mo-stats-grid { grid-template-columns: 1fr; }
+  .mo-features-grid { grid-template-columns: 1fr; }
+  .mo-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .mo-header-left { flex-direction: row; align-items: center; }
+  .mo-header-date { font-size: 0.78rem; padding: 6px 12px; }
+  .mo-donuts-row { flex-direction: column; }
+  .mo-sidebar { width: min(260px, 88vw); }
+}

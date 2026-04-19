@@ -722,3 +722,21 @@
   .gr-summary-grid { grid-template-columns: 1fr; }
   .gr-part-selector { gap: 6px; }
 }
+
+/* ══════════════════════════════════════
+   MOBILE RESPONSIVE — Teacher Dashboard
+   ══════════════════════════════════════ */
+@media (max-width: 768px) {
+  .dashboard-layout { flex-direction: column; }
+  .dashboard-main { padding: 16px; }
+  .dash-welcome h2 { font-size: 1.3rem; }
+  .cards-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .attendance-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .att-buttons { width: 100%; justify-content: flex-start; }
+}
+
+@media (max-width: 480px) {
+  .dashboard-main { padding: 12px; }
+  .cards-grid { grid-template-columns: 1fr; }
+  .section-heading { font-size: 1.1rem; }
+}

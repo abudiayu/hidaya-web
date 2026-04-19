@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { useRef, useState, useEffect, useCallback } from 'react'
 import Navbar from '../../components/Navbar'
 import './style.css'
 
@@ -21,12 +22,36 @@ const roles = [
 ]
 
 const features = [
-  { icon: '📋', title: 'Attendance Tracking',    desc: 'Daily attendance with lock-after-submit integrity' },
-  { icon: '📚', title: 'Lesson Topic Logs',      desc: 'Teachers submit daily topics — immutable records' },
-  { icon: '📊', title: 'Result Management',      desc: 'Secure grade entry with no post-submission edits' },
-  { icon: '📅', title: 'Timetable & Scheduling', desc: 'Weekly schedules and teacher assignments' },
-  { icon: '📈', title: 'Performance Analytics',  desc: 'Trends, rankings and yearly comparisons' },
-  { icon: '🔒', title: 'Role-Based Access',      desc: 'Scoped, secure access per user role' },
+  {
+    title: 'Attendance Tracking',
+    desc: 'Daily attendance with lock-after-submit integrity',
+    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>`,
+  },
+  {
+    title: 'Lesson Topic Logs',
+    desc: 'Teachers submit daily topics — immutable records',
+    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
+  },
+  {
+    title: 'Result Management',
+    desc: 'Secure grade entry with no post-submission edits',
+    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
+  },
+  {
+    title: 'Timetable & Scheduling',
+    desc: 'Weekly schedules and teacher assignments',
+    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+  },
+  {
+    title: 'Performance Analytics',
+    desc: 'Trends, rankings and yearly comparisons',
+    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
+  },
+  {
+    title: 'Role-Based Access',
+    desc: 'Scoped, secure access per user role',
+    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+  },
 ]
 
 const flowSteps = [
@@ -54,6 +79,110 @@ const academics = [
 
 export default function HomePage() {
   const navigate = useNavigate()
+  const iframeRef = useRef(null)
+  const playerRef = useRef(null)
+  const progressInterval = useRef(null)
+
+  const [ytReady, setYtReady] = useState(false)
+  const [playing, setPlaying] = useState(false)
+  const [muted, setMuted] = useState(true)
+  const [volume, setVolume] = useState(70)
+  const [showVolume, setShowVolume] = useState(false)
+  const [current, setCurrent] = useState(0)
+  const [duration, setDuration] = useState(0)
+
+  // Load YouTube IFrame API
+  useEffect(() => {
+    if (window.YT && window.YT.Player) { initPlayer(); return }
+    const tag = document.createElement('script')
+    tag.src = 'https://www.youtube.com/iframe_api'
+    document.head.appendChild(tag)
+    window.onYouTubeIframeAPIReady = initPlayer
+    return () => { window.onYouTubeIframeAPIReady = null }
+  }, [])
+
+  function initPlayer() {
+    playerRef.current = new window.YT.Player('yt-bg-player', {
+      videoId: 'neNawHf9bDg',
+      playerVars: {
+        autoplay: 1, mute: 1, loop: 1, playlist: 'neNawHf9bDg',
+        controls: 0, showinfo: 0, rel: 0, modestbranding: 1, playsinline: 1,
+      },
+      events: {
+        onReady(e) {
+          e.target.playVideo()
+          setYtReady(true)
+          setPlaying(true)
+          setDuration(e.target.getDuration())
+        },
+        onStateChange(e) {
+          const YT = window.YT.PlayerState
+          if (e.data === YT.PLAYING) {
+            setPlaying(true)
+            setDuration(playerRef.current.getDuration())
+            progressInterval.current = setInterval(() => {
+              setCurrent(playerRef.current.getCurrentTime())
+            }, 500)
+          } else {
+            setPlaying(false)
+            clearInterval(progressInterval.current)
+          }
+        },
+      },
+    })
+  }
+
+  function togglePlay() {
+    if (!playerRef.current) return
+    playing ? playerRef.current.pauseVideo() : playerRef.current.playVideo()
+  }
+
+  function stop() {
+    if (!playerRef.current) return
+    playerRef.current.stopVideo()
+    setCurrent(0)
+  }
+
+  function seek(delta) {
+    if (!playerRef.current) return
+    const t = Math.max(0, playerRef.current.getCurrentTime() + delta)
+    playerRef.current.seekTo(t, true)
+    setCurrent(t)
+  }
+
+  function onProgressClick(e) {
+    if (!playerRef.current || !duration) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    const pct = (e.clientX - rect.left) / rect.width
+    const t = pct * duration
+    playerRef.current.seekTo(t, true)
+    setCurrent(t)
+  }
+
+  function toggleMute() {
+    if (!playerRef.current) return
+    if (muted) { playerRef.current.unMute(); playerRef.current.setVolume(volume) }
+    else { playerRef.current.mute() }
+    setMuted(m => !m)
+  }
+
+  function onVolumeChange(e) {
+    const v = Number(e.target.value)
+    setVolume(v)
+    if (playerRef.current) {
+      playerRef.current.setVolume(v)
+      if (v === 0) { playerRef.current.mute(); setMuted(true) }
+      else { playerRef.current.unMute(); setMuted(false) }
+    }
+  }
+
+  function fmt(s) {
+    const m = Math.floor(s / 60)
+    const sec = Math.floor(s % 60)
+    return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`
+  }
+
+  const pct = duration ? (current / duration) * 100 : 0
 
   return (
     <div className="home">
@@ -62,14 +191,7 @@ export default function HomePage() {
       {/* Hero */}
       <section className="hero">
         <div className="hero-video-wrap">
-          <iframe
-            className="hero-yt-iframe"
-            src="https://www.youtube.com/embed/neNawHf9bDg?autoplay=1&mute=1&loop=1&playlist=neNawHf9bDg&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&enablejsapi=1"
-            title="Hidaya Background"
-            frameBorder="0"
-            allow="autoplay; encrypted-media"
-            allowFullScreen
-          />
+          <div id="yt-bg-player" className="hero-yt-iframe" />
           <div className="hero-video-overlay" />
         </div>
         <div className="hero-pattern" />
@@ -90,10 +212,20 @@ export default function HomePage() {
           </p>
           <div className="hero-actions">
             <button className="hero-btn-primary" onClick={() => navigate('/role-select')}>
-              👨‍🏫 Staff Login
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16">
+                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              Staff Login
             </button>
             <button className="hero-btn-secondary" onClick={() => navigate('/parent-portal')}>
-              👨‍👩‍👧 Parent Portal
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+              Parent Portal
             </button>
           </div>
           <div className="hero-stats">
@@ -108,6 +240,104 @@ export default function HomePage() {
         </div>
         <div className="hero-ornament hero-ornament-left">❋</div>
         <div className="hero-ornament hero-ornament-right">❋</div>
+
+        {/* ── Media Player Bar ── */}
+        <div className="vid-player-bar">
+          {/* Left: icon + track info */}
+          <div className="vpb-info">
+            <div className="vpb-icon">
+              <svg viewBox="0 0 28 28" fill="none">
+                <circle cx="14" cy="14" r="12" stroke="#c9a84c" strokeWidth="1.5"/>
+                <circle cx="14" cy="14" r="4" fill="#c9a84c"/>
+                <path d="M14 2 C9 2 6 7 6 14 C6 21 9 26 14 26" stroke="#c9a84c" strokeWidth="1.5" strokeLinecap="round"/>
+                <path d="M14 2 C19 2 22 7 22 14 C22 21 19 26 14 26" stroke="#c9a84c" strokeWidth="1.5" strokeLinecap="round"/>
+              </svg>
+            </div>
+            <div className="vpb-track">
+              <span className="vpb-title">Hidaya Academy</span>
+              <span className="vpb-sub">Background Video</span>
+            </div>
+          </div>
+
+          {/* Center: controls + progress inline */}
+          <div className="vpb-center">
+            <div className="vpb-controls">
+              <button className="vpb-btn" onClick={() => seek(-10)} title="Rewind 10s">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13">
+                  <path d="M11 5V1L6 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H3c0 4.97 4.03 9 9 9s9-4.03 9-9-4.03-9-9-9z"/>
+                </svg>
+              </button>
+              <button className="vpb-btn vpb-play" onClick={togglePlay} title={playing ? 'Pause' : 'Play'}>
+                {playing ? (
+                  <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14">
+                    <rect x="5" y="3" width="4" height="18" rx="1"/>
+                    <rect x="15" y="3" width="4" height="18" rx="1"/>
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14">
+                    <polygon points="5,3 19,12 5,21"/>
+                  </svg>
+                )}
+              </button>
+              <button className="vpb-btn" onClick={() => seek(10)} title="Forward 10s">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13">
+                  <path d="M13 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9z"/>
+                </svg>
+              </button>
+              <button className="vpb-btn" onClick={stop} title="Stop">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12">
+                  <rect x="4" y="4" width="16" height="16" rx="2"/>
+                </svg>
+              </button>
+            </div>
+
+            <div className="vpb-progress-row">
+              <span className="vpb-time">{fmt(current)}</span>
+              <div className="vpb-progress-track" onClick={onProgressClick}>
+                <div className="vpb-progress-fill" style={{width: `${pct}%`}} />
+                <div className="vpb-progress-thumb" style={{left: `${pct}%`}} />
+              </div>
+              <span className="vpb-time">{fmt(duration)}</span>
+            </div>
+          </div>
+
+          {/* Right: volume */}
+          <div className="vpb-vol-wrap">
+            <button
+              className={`vpb-vol-btn${muted ? ' vpb-vol-muted' : ''}`}
+              onClick={toggleMute}
+              onMouseEnter={() => setShowVolume(true)}
+              onMouseLeave={() => setShowVolume(false)}
+              title={muted ? 'Unmute' : 'Mute'}
+            >
+              {muted ? (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16">
+                  <polygon points="11,5 6,9 2,9 2,15 6,15 11,19"/>
+                  <line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16">
+                  <polygon points="11,5 6,9 2,9 2,15 6,15 11,19"/>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                </svg>
+              )}
+            </button>
+            {showVolume && (
+              <div
+                className="vpb-vol-slider-wrap"
+                onMouseEnter={() => setShowVolume(true)}
+                onMouseLeave={() => setShowVolume(false)}
+              >
+                <input
+                  type="range" min="0" max="100" value={muted ? 0 : volume}
+                  onChange={onVolumeChange}
+                  className="vpb-vol-slider"
+                />
+              </div>
+            )}
+          </div>
+        </div>
       </section>
 
       {/* Islamic Banner */}
@@ -371,7 +601,7 @@ export default function HomePage() {
           <div className="features-grid">
             {features.map(f => (
               <div key={f.title} className="feature-card">
-                <div className="feature-icon-wrap">{f.icon}</div>
+                <div className="feature-icon-wrap" dangerouslySetInnerHTML={{__html: f.svg}} />
                 <div className="feature-title">{f.title}</div>
                 <div className="feature-desc">{f.desc}</div>
               </div>

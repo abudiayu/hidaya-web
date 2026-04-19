@@ -5,12 +5,12 @@ import TeacherProfile from '../../components/TeacherProfile'
 import './style.css'
 
 const sidebarItems = [
-  { id: 'overview',   icon: '🏠', label: 'Overview' },
-  { id: 'students',   icon: '👨‍🎓', label: 'Students' },
-  { id: 'teachers',   icon: '👨‍🏫', label: 'Teachers' },
-  { id: 'assistants', icon: '👨‍💼', label: 'Assistants' },
-  { id: 'tasks',      icon: '📌', label: 'Assign Tasks' },
-  { id: 'reports',    icon: '📊', label: 'Reports' },
+  { id: 'overview',   icon: '⊞', label: 'Overview' },
+  { id: 'students',   icon: '◎', label: 'Students' },
+  { id: 'teachers',   icon: '◈', label: 'Teachers' },
+  { id: 'assistants', icon: '◇', label: 'Assistants' },
+  { id: 'tasks',      icon: '◆', label: 'Assign Tasks' },
+  { id: 'reports',    icon: '▦', label: 'Reports' },
 ]
 
 const students = [
@@ -79,41 +79,57 @@ function AttachModal({ target, onClose, onSend }) {
       <div className="af-modal" onClick={e => e.stopPropagation()}>
         {sent ? (
           <div className="af-sent">
-            <div className="af-sent-icon">✅</div>
+            <div className="af-sent-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="52" height="52">
+                <circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/>
+              </svg>
+            </div>
             <div className="af-sent-title">File Sent!</div>
             <div className="af-sent-sub">Pending acceptance by {target.name}</div>
           </div>
         ) : (
           <>
             <div className="af-modal-header">
-              <div className="af-modal-icon">📎</div>
+              <div className="af-modal-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="22" height="22">
+                  <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+                </svg>
+              </div>
               <div>
                 <div className="af-modal-title">Attach File</div>
                 <div className="af-modal-sub">Sending to <strong>{target.name}</strong> · {target.role || target.subject}</div>
               </div>
-              <button className="af-close" onClick={onClose}>✕</button>
+              <button className="af-close" onClick={onClose}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
             </div>
 
             <div className="af-modal-body">
               {/* File Upload */}
               <div className="af-field">
-                <label>📁 Select File</label>
+                <label>Select File</label>
                 <div
                   className={`af-dropzone ${file ? 'has-file' : ''}`}
                   onClick={() => fileRef.current.click()}
                 >
                   {file ? (
                     <div className="af-file-info">
-                      <span className="af-file-icon">📄</span>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="28" height="28" style={{color:'#7c3aed',flexShrink:0}}>
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+                      </svg>
                       <div>
                         <div className="af-file-name">{file.name}</div>
                         <div className="af-file-size">{(file.size / 1024).toFixed(1)} KB</div>
                       </div>
-                      <button className="af-file-remove" onClick={e => { e.stopPropagation(); setFile(null) }}>✕</button>
+                      <button className="af-file-remove" onClick={e => { e.stopPropagation(); setFile(null) }}>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" width="12" height="12"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                      </button>
                     </div>
                   ) : (
                     <div className="af-dropzone-empty">
-                      <span>📂</span>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" width="36" height="36" style={{color:'#a78bfa'}}>
+                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                      </svg>
                       <span>Click to browse or drop file here</span>
                       <span className="af-dropzone-hint">PDF, DOCX, XLSX, PNG, JPG</span>
                     </div>
@@ -122,9 +138,8 @@ function AttachModal({ target, onClose, onSend }) {
                 <input ref={fileRef} type="file" style={{display:'none'}} onChange={e => setFile(e.target.files[0])} />
               </div>
 
-              {/* Message */}
               <div className="af-field">
-                <label>💬 Message (optional)</label>
+                <label>Message (optional)</label>
                 <textarea
                   placeholder="Add a note for the receiver..."
                   value={message}
@@ -133,21 +148,16 @@ function AttachModal({ target, onClose, onSend }) {
                 />
               </div>
 
-              {/* Permission */}
               <div className="af-field">
-                <label>🔐 Permission</label>
+                <label>Permission</label>
                 <div className="af-perm-row">
-                  <button
-                    className={`af-perm-btn ${permission === 'view' ? 'active' : ''}`}
-                    onClick={() => setPermission('view')}
-                  >
-                    👁️ View Only
+                  <button className={`af-perm-btn ${permission === 'view' ? 'active' : ''}`} onClick={() => setPermission('view')}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    View Only
                   </button>
-                  <button
-                    className={`af-perm-btn ${permission === 'download' ? 'active' : ''}`}
-                    onClick={() => setPermission('download')}
-                  >
-                    ⬇️ Download Allowed
+                  <button className={`af-perm-btn ${permission === 'download' ? 'active' : ''}`} onClick={() => setPermission('download')}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Download Allowed
                   </button>
                 </div>
               </div>
@@ -155,7 +165,8 @@ function AttachModal({ target, onClose, onSend }) {
               <div className="af-modal-actions">
                 <button className="af-cancel" onClick={onClose}>Cancel</button>
                 <button className="af-send" onClick={handleSend} disabled={!file}>
-                  <span>📤</span> Send File
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="15" height="15"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                  Send File
                 </button>
               </div>
             </div>
@@ -170,16 +181,21 @@ function PendingFilesPanel({ files, onAction }) {
   if (!files.length) return null
   return (
     <div className="af-pending-panel">
-      <div className="af-pending-title">📬 Pending File Requests</div>
+      <div className="af-pending-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        Pending File Requests
+      </div>
       {files.map(f => (
         <div key={f.id} className={`af-pending-item ${f.status}`}>
           <div className="af-pending-left">
-            <span className="af-pending-icon">📄</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="24" height="24" style={{color:'#7c3aed',flexShrink:0}}>
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+            </svg>
             <div>
               <div className="af-pending-name">{f.file.name}</div>
               <div className="af-pending-meta">
-                To: <strong>{f.target.name}</strong> · {f.permission === 'view' ? '👁️ View Only' : '⬇️ Download'} ·
-                <span className={`af-status-chip af-status-${f.status}`}> {f.status === 'pending' ? '⏳ Pending' : f.status === 'accepted' ? '✅ Accepted' : '❌ Rejected'}</span>
+                To: <strong>{f.target.name}</strong> · {f.permission === 'view' ? 'View Only' : 'Download'} ·
+                <span className={`af-status-chip af-status-${f.status}`}> {f.status === 'pending' ? 'Pending' : f.status === 'accepted' ? 'Accepted' : 'Rejected'}</span>
               </div>
               {f.message && <div className="af-pending-msg">"{f.message}"</div>}
             </div>
@@ -209,7 +225,9 @@ function StudentModal({ student, onClose }) {
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-card" onClick={e=>e.stopPropagation()}>
-        <button className="modal-close" onClick={onClose}>✕</button>
+        <button className="modal-close" onClick={onClose}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
         <div className="modal-profile">
           <img src={student.img} alt={student.name} className="modal-avatar" style={{borderColor:'#0891b2'}} />
           <div className="modal-profile-info">
@@ -220,9 +238,9 @@ function StudentModal({ student, onClose }) {
               <span className={`modal-status ${student.status==='Active'?'active':''}`}>{student.status}</span>
             </div>
             <div className="modal-contact">
-              <span>📧 {student.email}</span>
-              <span>📞 {student.phone}</span>
-              <span>🎂 Age {student.age} • {student.gender}</span>
+              <span>{student.email}</span>
+              <span>{student.phone}</span>
+              <span>Age {student.age} · {student.gender}</span>
             </div>
           </div>
         </div>
@@ -232,7 +250,7 @@ function StudentModal({ student, onClose }) {
           <div className="modal-stat-box" style={{'--mc':'#16a34a'}}><div className="modal-stat-val">{student.attendance}</div><div className="modal-stat-lbl">Attendance</div></div>
         </div>
         <div className="modal-section">
-          <div className="modal-section-title">📊 Subject Grades</div>
+          <div className="modal-section-title">Subject Grades</div>
           <div className="modal-subjects">
             {student.subjects.map(s=>(
               <div key={s.name} className="modal-subject-row">
@@ -245,7 +263,7 @@ function StudentModal({ student, onClose }) {
           </div>
         </div>
         <div className="modal-section">
-          <div className="modal-section-title">📈 Performance History</div>
+          <div className="modal-section-title">Performance History</div>
           <div className="modal-history">
             {student.history.map(h=>(
               <div key={h.term} className="modal-history-row">
@@ -265,7 +283,9 @@ function TeacherModal({ teacher, onClose }) {
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-card" onClick={e=>e.stopPropagation()}>
-        <button className="modal-close" onClick={onClose}>✕</button>
+        <button className="modal-close" onClick={onClose}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
         <div className="modal-profile">
           <img src={teacher.img} alt={teacher.name} className="modal-avatar" style={{borderColor:'#1a73e8'}} />
           <div className="modal-profile-info">
@@ -276,10 +296,10 @@ function TeacherModal({ teacher, onClose }) {
               <span className={`modal-status ${teacher.status==='Active'?'active':''}`}>{teacher.status}</span>
             </div>
             <div className="modal-contact">
-              <span>📧 {teacher.email}</span>
-              <span>📞 {teacher.phone}</span>
-              <span>🎂 Age {teacher.age} • {teacher.gender} • {teacher.experience}</span>
-              <span>🏢 {teacher.department}</span>
+              <span>{teacher.email}</span>
+              <span>{teacher.phone}</span>
+              <span>Age {teacher.age} · {teacher.gender} · {teacher.experience}</span>
+              <span>{teacher.department}</span>
             </div>
             <Stars rating={teacher.rating} />
           </div>
@@ -290,11 +310,11 @@ function TeacherModal({ teacher, onClose }) {
           <div className="modal-stat-box" style={{'--mc':'#d97706'}}><div className="modal-stat-val">{teacher.classes.length}</div><div className="modal-stat-lbl">Classes</div></div>
         </div>
         <div className="modal-section">
-          <div className="modal-section-title">🏫 Assigned Classes</div>
+          <div className="modal-section-title">Assigned Classes</div>
           <div className="teacher-classes">{teacher.classes.map(c=><span key={c} className="teacher-class-chip">{c}</span>)}</div>
         </div>
         <div className="modal-section">
-          <div className="modal-section-title">📊 Subject Performance</div>
+          <div className="modal-section-title">Subject Performance</div>
           <div className="modal-subjects">
             {teacher.subjects.map(s=>(
               <div key={s.name} className="modal-subject-row">
@@ -306,7 +326,7 @@ function TeacherModal({ teacher, onClose }) {
           </div>
         </div>
         <div className="modal-section">
-          <div className="modal-section-title">📈 Term History</div>
+          <div className="modal-section-title">Term History</div>
           <div className="modal-history">
             {teacher.history.map(h=>(
               <div key={h.term} className="modal-history-row">
@@ -326,7 +346,9 @@ function AssistantModal({ assistant, onClose }) {
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-card" onClick={e=>e.stopPropagation()}>
-        <button className="modal-close" onClick={onClose}>✕</button>
+        <button className="modal-close" onClick={onClose}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
         <div className="modal-profile">
           <img src={assistant.img} alt={assistant.name} className="modal-avatar" style={{borderColor:'#7c3aed'}} />
           <div className="modal-profile-info">
@@ -337,10 +359,10 @@ function AssistantModal({ assistant, onClose }) {
               <span className="modal-status active">{assistant.status}</span>
             </div>
             <div className="modal-contact">
-              <span>📧 {assistant.email}</span>
-              <span>📞 {assistant.phone}</span>
-              <span>🎂 Age {assistant.age} • {assistant.gender} • {assistant.experience}</span>
-              <span>🏢 {assistant.department}</span>
+              <span>{assistant.email}</span>
+              <span>{assistant.phone}</span>
+              <span>Age {assistant.age} · {assistant.gender} · {assistant.experience}</span>
+              <span>{assistant.department}</span>
             </div>
             <Stars rating={assistant.rating} />
           </div>
@@ -351,11 +373,11 @@ function AssistantModal({ assistant, onClose }) {
           <div className="modal-stat-box" style={{'--mc':'#d97706'}}><div className="modal-stat-val">{assistant.responsibilities.length}</div><div className="modal-stat-lbl">Duties</div></div>
         </div>
         <div className="modal-section">
-          <div className="modal-section-title">📋 Responsibilities</div>
+          <div className="modal-section-title">Responsibilities</div>
           <div className="teacher-classes">{assistant.responsibilities.map(r=><span key={r} className="asst-duty-chip">{r}</span>)}</div>
         </div>
         <div className="modal-section">
-          <div className="modal-section-title">📈 Term History</div>
+          <div className="modal-section-title">Term History</div>
           <div className="modal-history">
             {assistant.history.map(h=>(
               <div key={h.term} className="modal-history-row">
@@ -401,14 +423,28 @@ export default function ManagerDashboard() {
 
           {/* Hero Banner */}
           <div className="ov-hero">
-            <div className="ov-hero-pattern" />
+            <div className="ov-hero-orbs">
+              <div className="ov-orb ov-orb-1" />
+              <div className="ov-orb ov-orb-2" />
+              <div className="ov-orb ov-orb-3" />
+            </div>
             <div className="ov-hero-content">
               <div className="ov-hero-left">
-                <div className="ov-hero-badge">🏢 Manager Portal</div>
+                <div className="ov-hero-badge">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="13" height="13">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                  </svg>
+                  Manager Portal
+                </div>
                 <h1 className="ov-hero-title">Manager Dashboard</h1>
                 <p className="ov-hero-sub">Manage students, staff and academic data</p>
                 <div className="ov-hero-date">
-                  📅 {new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="13" height="13">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+                    <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                  </svg>
+                  {new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
                 </div>
               </div>
               <div className="ov-hero-right">
@@ -424,33 +460,60 @@ export default function ManagerDashboard() {
           {/* Stat Cards */}
           <div className="ov-stats-grid">
             {[
-              { sc:'#0891b2', bg:'#e0f2fe', img:'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=100&h=100&fit=crop', label:'Total Students', value:'248', trend:'↑ +12 this term', pts:[200,215,220,230,240,248] },
-              { sc:'#7c3aed', bg:'#ede9fe', img:'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=100&h=100&fit=crop', label:'Teachers',        value:'18',  trend:null,             pts:[14,15,16,16,17,18] },
-              { sc:'#0d9488', bg:'#ccfbf1', img:'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=100&h=100&fit=crop', label:'Assistants',      value:'6',   trend:null,             pts:[4,4,5,5,6,6] },
-              { sc:'#d97706', bg:'#fef3c7', img:'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=100&h=100&fit=crop', label:'Avg Performance', value:'83%', trend:'↑ +2%',          pts:[72,75,78,80,83,87] },
+              {
+                sc:'#0891b2', g1:'#0891b2', g2:'#06b6d4', label:'Total Students', value:'248', trend:'+12 this term',
+                pts:[200,215,220,230,240,248],
+                icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              },
+              {
+                sc:'#7c3aed', g1:'#7c3aed', g2:'#a78bfa', label:'Teachers', value:'18', trend:null,
+                pts:[14,15,16,16,17,18],
+                icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a8.38 8.38 0 0 1 13 0"/><path d="M17 11l3-1.5v5"/><line x1="17" y1="14.5" x2="20" y2="14.5"/></svg>
+              },
+              {
+                sc:'#0d9488', g1:'#0d9488', g2:'#2dd4bf', label:'Assistants', value:'6', trend:null,
+                pts:[4,4,5,5,6,6],
+                icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/></svg>
+              },
+              {
+                sc:'#d97706', g1:'#d97706', g2:'#fbbf24', label:'Avg Performance', value:'83%', trend:'+2%',
+                pts:[72,75,78,80,83,87],
+                icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              },
             ].map(s => {
               const max = Math.max(...s.pts), min = Math.min(...s.pts)
-              const pts = s.pts.map((v,i) => `${(i/(s.pts.length-1))*100},${40-((v-min)/(max-min||1))*32}`)
               return (
-                <div key={s.label} className="ov-stat-card" style={{'--sc':s.sc,'--sbg':s.bg}}>
+                <div key={s.label} className="ov-stat-card" style={{'--sc':s.sc,'--g1':s.g1,'--g2':s.g2}}>
+                  <div className="ov-stat-glow" />
                   <div className="ov-stat-top">
-                    <div className="ov-stat-img"><img src={s.img} alt={s.label} /></div>
+                    <div className="ov-stat-icon-box" style={{background:`linear-gradient(135deg,${s.g1},${s.g2})`}}>{s.icon}</div>
                     <div className="ov-stat-info">
                       <div className="ov-stat-value">{s.value}</div>
                       <div className="ov-stat-label">{s.label}</div>
-                      {s.trend && <div className="ov-stat-trend">{s.trend}</div>}
+                      {s.trend && <div className="ov-stat-trend">↑ {s.trend}</div>}
                     </div>
                   </div>
-                  <svg viewBox="0 0 100 44" className="ov-mini-line" preserveAspectRatio="none">
-                    <defs>
-                      <linearGradient id={`mg-${s.sc.replace('#','')}`} x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor={s.sc} stopOpacity="0.2"/>
-                        <stop offset="100%" stopColor={s.sc} stopOpacity="0"/>
-                      </linearGradient>
-                    </defs>
-                    <polygon points={`0,44 ${pts.join(' ')} 100,44`} fill={`url(#mg-${s.sc.replace('#','')})`}/>
-                    <polyline points={pts.join(' ')} fill="none" stroke={s.sc} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-                  </svg>
+                  <div className="ov-stat-footer">
+                    <div className="ov-seg-track">
+                      {s.pts.map((v,i) => {
+                        const pct = Math.round(((v-min)/(max-min||1))*100)
+                        return (
+                          <div key={i} className="ov-seg-bar" style={{
+                            '--sh': s.sc,
+                            height: `${14 + pct * 0.22}px`,
+                            background: i === s.pts.length-1
+                              ? `linear-gradient(180deg,${s.g2},${s.g1})`
+                              : `linear-gradient(180deg,${s.sc}55,${s.sc}22)`,
+                            animationDelay: `${i * 0.07}s`
+                          }}/>
+                        )
+                      })}
+                    </div>
+                    <div className="ov-stat-change" style={{color: s.sc}}>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="11" height="11"><polyline points="18 15 12 9 6 15"/></svg>
+                      {Math.round(((s.pts[s.pts.length-1]-s.pts[0])/s.pts[0])*100)}%
+                    </div>
+                  </div>
                 </div>
               )
             })}
@@ -460,22 +523,31 @@ export default function ManagerDashboard() {
           <div className="ov-section-label">Quick Actions</div>
           <div className="ov-actions-grid">
             {[
-              { icon:'👨‍🎓', title:'Manage Students',      desc:'Add, edit, view student records',       ac:'#0891b2', bg:'#e0f2fe' },
-              { icon:'👨‍🏫', title:'Manage Teachers',      desc:'Teacher profiles and assignments',       ac:'#7c3aed', bg:'#ede9fe' },
-              { icon:'👨‍💼', title:'Manage Assistants',    desc:'Assistant roles and monitoring',         ac:'#0d9488', bg:'#ccfbf1' },
-              { icon:'📌',   title:'Assign Tasks',         desc:'Delegate tasks to staff members',        ac:'#d97706', bg:'#fef3c7' },
-              { icon:'✅',   title:'Approve Academic Data',desc:'Review and approve submitted data',      ac:'#16a34a', bg:'#dcfce7' },
-              { icon:'📊',   title:'View All Reports',     desc:'Student & teacher performance',          ac:'#64748b', bg:'#f1f5f9', locked:true },
+              { svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>, title:'Manage Students',      desc:'Add, edit, view student records',       ac:'#0891b2', bg:'#e0f2fe' },
+              { svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a8.38 8.38 0 0 1 13 0"/><path d="M17 11l3-1.5v5"/><line x1="17" y1="14.5" x2="20" y2="14.5"/></svg>, title:'Manage Teachers',      desc:'Teacher profiles and assignments',       ac:'#7c3aed', bg:'#ede9fe' },
+              { svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/></svg>, title:'Manage Assistants',    desc:'Assistant roles and monitoring',         ac:'#0d9488', bg:'#ccfbf1' },
+              { svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>, title:'Assign Tasks',         desc:'Delegate tasks to staff members',        ac:'#d97706', bg:'#fef3c7' },
+              { svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>, title:'Approve Academic Data',desc:'Review and approve submitted data',      ac:'#16a34a', bg:'#dcfce7' },
+              { svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>, title:'View All Reports',     desc:'Student & teacher performance',          ac:'#64748b', bg:'#f1f5f9', locked:true },
             ].map(c => (
-              <div key={c.title} className={`ov-action-card${c.locked?' ov-locked':''}`} style={{'--ac':c.ac,'--abg':c.bg}}>
-                <div className="ov-action-icon-wrap"><span>{c.icon}</span></div>
+              <div key={c.title} className={`ov-action-card${c.locked?' ov-locked':''}`} style={{'--ac':c.ac,'--abg':c.bg}} onClick={!c.locked ? () => setActive(
+                c.title.includes('Student') ? 'students' :
+                c.title.includes('Teacher') ? 'teachers' :
+                c.title.includes('Assistant') ? 'assistants' :
+                c.title.includes('Task') ? 'tasks' :
+                c.title.includes('Report') ? 'reports' : active
+              ) : undefined}>
+                <div className="ov-action-icon-wrap" style={{color:c.ac}}>{c.svg}</div>
                 <div className="ov-action-body">
                   <div className="ov-action-title">{c.title}</div>
                   <div className="ov-action-desc">{c.desc}</div>
                 </div>
                 {c.locked
-                  ? <span className="ov-lock-chip">🔒 Read-Only</span>
-                  : <span className="ov-action-arrow">→</span>
+                  ? <span className="ov-lock-chip">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="10" height="10"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                      Read-Only
+                    </span>
+                  : <svg className="ov-action-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><polyline points="9 18 15 12 9 6"/></svg>
                 }
               </div>
             ))}
@@ -486,9 +558,9 @@ export default function ManagerDashboard() {
       case 'students': return (
         <div className="dash-content page-enter">
           <div className="mgr-list-header">
-            <h2 className="mgr-section-title">👨‍🎓 Student Management</h2>
+            <h2 className="mgr-section-title">Student Management</h2>
             <div className="mgr-search-wrap">
-              <span className="mgr-search-icon">🔍</span>
+              <svg className="mgr-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               <input
                 className="mgr-search-input"
                 type="text"
@@ -497,7 +569,9 @@ export default function ManagerDashboard() {
                 onChange={e => setStudentSearch(e.target.value)}
               />
               {studentSearch && (
-                <button className="mgr-search-clear" onClick={() => setStudentSearch('')}>✕</button>
+                <button className="mgr-search-clear" onClick={() => setStudentSearch('')}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" width="11" height="11"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
               )}
             </div>
           </div>
@@ -514,7 +588,7 @@ export default function ManagerDashboard() {
                   <div className="mgr-list">
                     {filtered.length === 0 ? (
                       <div className="mgr-no-results">
-                        <span>😕</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" width="40" height="40" style={{color:'#94a3b8',display:'block',margin:'0 auto 12px'}}><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                         <p>No students match "<strong>{studentSearch}</strong>"</p>
                       </div>
                     ) : filtered.map(s => (
@@ -542,11 +616,11 @@ export default function ManagerDashboard() {
       case 'teachers': return (
         <div className="dash-content page-enter">
           <div className="mgr-list-header">
-            <h2 className="mgr-section-title">👨‍🏫 Teacher Management</h2>
+            <h2 className="mgr-section-title">Teacher Management</h2>
             <div className="af-role-filter">
               {['all','teachers','assistants'].map(r => (
                 <button key={r} className={`af-filter-btn ${roleFilter===r?'active':''}`} onClick={() => setRoleFilter(r)}>
-                  {r === 'all' ? '🌐 All' : r === 'teachers' ? '👨‍🏫 Teachers' : '👨‍💼 Assistants'}
+                  {r === 'all' ? 'All' : r === 'teachers' ? 'Teachers' : 'Assistants'}
                 </button>
               ))}
             </div>
@@ -562,9 +636,12 @@ export default function ManagerDashboard() {
                 </div>
                 <span className={`mgr-status-badge ${t.status==='Active'?'active':'leave'}`}>{t.status}</span>
                 <div className="mgr-item-btns">
-                  <button className="mgr-item-btn tp-profile-btn" onClick={()=>setProfileTeacher(t)}>👤 Profile</button>
+                  <button className="mgr-item-btn tp-profile-btn" onClick={()=>setProfileTeacher(t)}>Profile</button>
                   <button className="mgr-item-btn" onClick={()=>setSelectedTeacher(t)}>Manage</button>
-                  <button className="af-attach-btn" onClick={()=>setAttachTarget(t)}>📎 Attach</button>
+                  <button className="af-attach-btn" onClick={()=>setAttachTarget(t)}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="13" height="13"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                    Attach
+                  </button>
                 </div>
               </div>
             ))}
@@ -575,11 +652,11 @@ export default function ManagerDashboard() {
       case 'assistants': return (
         <div className="dash-content page-enter">
           <div className="mgr-list-header">
-            <h2 className="mgr-section-title">👨‍💼 Assistant Management</h2>
+            <h2 className="mgr-section-title">Assistant Management</h2>
             <div className="af-role-filter">
               {['all','teachers','assistants'].map(r => (
                 <button key={r} className={`af-filter-btn ${roleFilter===r?'active':''}`} onClick={() => setRoleFilter(r)}>
-                  {r === 'all' ? '🌐 All' : r === 'teachers' ? '👨‍🏫 Teachers' : '👨‍💼 Assistants'}
+                  {r === 'all' ? 'All' : r === 'teachers' ? 'Teachers' : 'Assistants'}
                 </button>
               ))}
             </div>
@@ -596,7 +673,10 @@ export default function ManagerDashboard() {
                 <span className="mgr-status-badge active">{a.status}</span>
                 <div className="mgr-item-btns">
                   <button className="mgr-item-btn" onClick={()=>setSelectedAssistant(a)}>Manage</button>
-                  <button className="af-attach-btn" onClick={()=>setAttachTarget(a)}>📎 Attach</button>
+                  <button className="af-attach-btn" onClick={()=>setAttachTarget(a)}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="13" height="13"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                    Attach
+                  </button>
                 </div>
               </div>
             ))}
@@ -606,7 +686,7 @@ export default function ManagerDashboard() {
 
       case 'tasks': return (
         <div className="dash-content page-enter">
-          <h2 className="mgr-section-title">📌 Assign Tasks</h2>
+          <h2 className="mgr-section-title">Assign Tasks</h2>
           <div className="mgr-form-card">
             <div className="mgr-form-group">
               <label>Assign To</label>
@@ -644,19 +724,22 @@ export default function ManagerDashboard() {
 
       case 'reports': return (
         <div className="dash-content page-enter">
-          <h2 className="mgr-section-title">📊 Reports</h2>
-          <div className="mgr-readonly-notice">🔒 Reports are READ-ONLY</div>
+          <h2 className="mgr-section-title">Reports</h2>
+          <div className="mgr-readonly-notice">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Reports are READ-ONLY
+          </div>
 
           {/* Stat Summary Row */}
           <div className="rpt-summary-row">
             {[
-              { icon:'👨‍🎓', label:'Student Performance', value:'83%', trend:'+2%', color:'#0891b2' },
-              { icon:'👨‍🏫', label:'Teacher Task Rate',    value:'91%', trend:'+5%', color:'#7c3aed' },
-              { icon:'📋',   label:'Attendance Rate',      value:'94%', trend:'+1%', color:'#16a34a' },
-              { icon:'🏆',   label:'Top Class',            value:'9A',  trend:'',    color:'#d97706' },
+              { svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>, label:'Student Performance', value:'83%', trend:'+2%', color:'#0891b2' },
+              { svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a8.38 8.38 0 0 1 13 0"/><path d="M17 11l3-1.5v5"/><line x1="17" y1="14.5" x2="20" y2="14.5"/></svg>, label:'Teacher Task Rate',    value:'91%', trend:'+5%', color:'#7c3aed' },
+              { svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>, label:'Attendance Rate',      value:'94%', trend:'+1%', color:'#16a34a' },
+              { svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>, label:'Top Class',            value:'9A',  trend:'',    color:'#d97706' },
             ].map(s=>(
               <div key={s.label} className="rpt-summary-card" style={{'--rc':s.color}}>
-                <div className="rpt-summary-icon">{s.icon}</div>
+                <div className="rpt-summary-icon" style={{color:s.color}}>{s.svg}</div>
                 <div className="rpt-summary-value">{s.value}</div>
                 <div className="rpt-summary-label">{s.label}</div>
                 {s.trend && <div className="rpt-summary-trend">↑ {s.trend}</div>}
@@ -671,7 +754,7 @@ export default function ManagerDashboard() {
             <div className="rpt-chart-card">
               <div className="rpt-chart-header">
                 <div>
-                  <div className="rpt-chart-title">📈 Student Performance Trend</div>
+                  <div className="rpt-chart-title">Student Performance Trend</div>
                   <div className="rpt-chart-sub">Monthly avg score — Jan to Jun 2026</div>
                 </div>
                 <span className="rpt-chart-badge" style={{background:'#e0f2fe',color:'#0891b2'}}>+11pts</span>
@@ -698,7 +781,7 @@ export default function ManagerDashboard() {
             <div className="rpt-chart-card">
               <div className="rpt-chart-header">
                 <div>
-                  <div className="rpt-chart-title">✅ Teacher Task Completion</div>
+                  <div className="rpt-chart-title">Teacher Task Completion</div>
                   <div className="rpt-chart-sub">Per teacher — current term</div>
                 </div>
                 <span className="rpt-chart-badge" style={{background:'#ede9fe',color:'#7c3aed'}}>4 teachers</span>
@@ -731,7 +814,7 @@ export default function ManagerDashboard() {
             <div className="rpt-chart-card">
               <div className="rpt-chart-header">
                 <div>
-                  <div className="rpt-chart-title">📋 Attendance Breakdown</div>
+                  <div className="rpt-chart-title">Attendance Breakdown</div>
                   <div className="rpt-chart-sub">Students · Teachers · Assistants</div>
                 </div>
               </div>
@@ -762,7 +845,7 @@ export default function ManagerDashboard() {
             <div className="rpt-chart-card">
               <div className="rpt-chart-header">
                 <div>
-                  <div className="rpt-chart-title">🏆 Grade Distribution</div>
+                  <div className="rpt-chart-title">Grade Distribution</div>
                   <div className="rpt-chart-sub">Students by grade level</div>
                 </div>
               </div>
