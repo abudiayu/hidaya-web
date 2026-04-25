@@ -963,3 +963,159 @@
   .tc-summary-row { flex-wrap: wrap; }
   .tc-sum-day { min-width: unset; }
 }
+
+/* ── Overview v2 ── */
+.ov2-header {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 16px; margin-bottom: 20px;
+}
+.ov2-header-left { display: flex; align-items: center; gap: 14px; }
+.ov2-avatar { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid #1a73e8; flex-shrink: 0; }
+.ov2-name { font-size: 1.3rem; font-weight: 800; color: var(--text); margin-bottom: 3px; }
+.ov2-meta { font-size: 0.78rem; color: var(--text-muted); }
+
+.ov2-quick-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.ov2-qa-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 20px; border: 1.5px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: 0.8rem; font-weight: 600;
+  cursor: pointer; transition: all 0.2s; white-space: nowrap;
+}
+.ov2-qa-btn:hover { border-color: #1a73e8; color: #1a73e8; background: #f0f7ff; }
+.ov2-qa-primary { background: #1a73e8; color: #fff; border-color: #1a73e8; }
+.ov2-qa-primary:hover { background: #1557b0; border-color: #1557b0; color: #fff; }
+.ov2-badge { background: #dc2626; color: #fff; font-size: 0.65rem; font-weight: 800; padding: 1px 6px; border-radius: 20px; margin-left: 2px; }
+
+/* Alerts */
+.ov2-alerts { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+.ov2-alert {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 14px; border-radius: 10px; font-size: 0.82rem; font-weight: 600;
+}
+.ov2-alert-warn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+.ov2-alert-info { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+
+/* Grid */
+.ov2-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+/* Card base */
+.ov2-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex; flex-direction: column; gap: 12px;
+  transition: box-shadow 0.2s;
+}
+.ov2-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.07); }
+
+.ov2-card-head {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.85rem; font-weight: 700; color: var(--text);
+}
+.ov2-card-head svg { color: #1a73e8; flex-shrink: 0; }
+.ov2-card-badge {
+  margin-left: auto; font-size: 0.68rem; font-weight: 700;
+  padding: 2px 8px; border-radius: 20px;
+  background: #e0f2fe; color: #0891b2;
+}
+.ov2-badge-green { background: #d1fae5; color: #065f46; }
+.ov2-badge-blue  { background: #dbeafe; color: #1e40af; }
+
+.ov2-empty { font-size: 0.8rem; color: var(--text-muted); font-style: italic; }
+
+/* Today card */
+.ov2-today-card { border-top: 3px solid #1a73e8; }
+.ov2-today-periods { display: flex; flex-direction: column; gap: 4px; }
+.ov2-period-row { display: flex; align-items: center; gap: 10px; padding: 5px 8px; background: #f0f7ff; border-radius: 8px; }
+.ov2-period-time { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); min-width: 36px; }
+.ov2-period-subj { font-size: 0.78rem; font-weight: 600; color: #1a73e8; }
+
+.ov2-att-status { margin-top: 4px; }
+.ov2-confirmed {
+  display: flex; align-items: center; gap: 6px;
+  background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7;
+  border-radius: 10px; padding: 9px 14px; font-size: 0.82rem; font-weight: 700;
+}
+.ov2-confirm-btn {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 7px;
+  padding: 10px; border: none; border-radius: 10px;
+  background: linear-gradient(135deg, #1a73e8, #4285f4);
+  color: #fff; font-size: 0.82rem; font-weight: 800; cursor: pointer;
+  transition: all 0.2s; box-shadow: 0 3px 12px rgba(26,115,232,0.3);
+}
+.ov2-confirm-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(26,115,232,0.4); }
+
+/* Mini calendar */
+.ov2-mini-week { display: flex; gap: 6px; }
+.ov2-mini-day {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 8px 4px; border-radius: 10px; border: 1.5px solid var(--border);
+  background: var(--bg); transition: all 0.2s;
+}
+.ov2-mini-today { border-color: #1a73e8; background: #f0f7ff; }
+.ov2-mini-confirmed { border-color: #16a34a; background: #f0fdf4; }
+.ov2-mini-name { font-size: 0.6rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+.ov2-mini-num {
+  font-size: 0.95rem; font-weight: 800; color: var(--text);
+  width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+.ov2-mini-today .ov2-mini-num { background: #1a73e8; color: #fff; }
+.ov2-mini-confirmed .ov2-mini-num { background: #16a34a; color: #fff; }
+.ov2-mini-count { font-size: 0.6rem; color: var(--text-muted); }
+.ov2-mini-check { color: #16a34a; }
+
+/* Topic */
+.ov2-topic-title { font-size: 0.88rem; font-weight: 700; color: var(--text); }
+.ov2-topic-desc  { font-size: 0.76rem; color: var(--text-muted); line-height: 1.5; }
+.ov2-topic-time  { font-size: 0.7rem; color: #94a3b8; }
+
+/* Attendance week */
+.ov2-att-week { display: flex; flex-direction: column; gap: 6px; }
+.ov2-att-day-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ov2-att-day-name { font-size: 0.78rem; font-weight: 600; color: var(--text); }
+.ov2-att-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 0.68rem; font-weight: 700; padding: 3px 10px; border-radius: 20px;
+}
+.ov2-att-confirmed { background: #d1fae5; color: #065f46; }
+.ov2-att-missed    { background: #fee2e2; color: #991b1b; }
+.ov2-att-upcoming  { background: #f1f5f9; color: #64748b; }
+
+/* Results */
+.ov2-results-subject { font-size: 0.88rem; font-weight: 700; color: var(--text); }
+.ov2-results-meta    { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 6px; }
+.ov2-score-row { display: flex; justify-content: space-between; font-size: 0.78rem; padding: 3px 0; border-bottom: 1px solid var(--border); }
+.ov2-score-val { font-weight: 700; color: #0891b2; }
+
+/* Submitted */
+.ov2-submitted-list { display: flex; flex-direction: column; gap: 8px; }
+.ov2-sub-row { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--text); }
+.ov2-sub-row svg { flex-shrink: 0; }
+
+/* Files */
+.ov2-file-row { display: flex; align-items: center; gap: 10px; }
+.ov2-file-name { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+.ov2-file-meta { font-size: 0.7rem; color: var(--text-muted); }
+.ov2-file-status { font-weight: 700; }
+.ov2-fs-pending  { color: #d97706; }
+.ov2-fs-accepted { color: #16a34a; }
+.ov2-fs-rejected { color: #dc2626; }
+
+/* Link button */
+.ov2-link-btn {
+  display: inline-flex; align-items: center; gap: 5px; margin-top: auto;
+  font-size: 0.78rem; font-weight: 700; color: #1a73e8;
+  background: none; border: none; cursor: pointer; padding: 0;
+  transition: gap 0.2s;
+}
+.ov2-link-btn:hover { gap: 8px; }
+
+/* Responsive */
+@media (max-width: 1024px) { .ov2-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px)  { .ov2-grid { grid-template-columns: 1fr; } .ov2-mini-week { gap: 3px; } }

@@ -6,14 +6,14 @@ import TeacherProfile from '../../components/TeacherProfile'
 import "./style.css"
 
 const sidebarItems = [
-  { id: 'overview',    icon: '🏠', label: 'Overview' },
-  { id: 'calendar',    icon: '📅', label: 'Calendar' },
-  { id: 'tasks',       icon: '✅', label: 'Task Monitoring' },
-  { id: 'attendance',  icon: '📋', label: 'Teacher Attendance' },
-  { id: 'performance', icon: '📈', label: 'Performance Report' },
-  { id: 'students',    icon: '👨‍🎓', label: 'Students' },
-  { id: 'results',     icon: '🎓', label: 'Student Results' },
-  { id: 'files',       icon: '📎', label: 'Received Files' },
+  { id: 'overview',    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="18" height="18"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>, label: 'Overview' },
+  { id: 'calendar',    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="18" height="18"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>, label: 'Calendar' },
+  { id: 'tasks',       icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="18" height="18"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>, label: 'Task Monitoring' },
+  { id: 'attendance',  icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="18" height="18"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>, label: 'Teacher Attendance' },
+  { id: 'performance', icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="18" height="18"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>, label: 'Performance Report' },
+  { id: 'students',    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="18" height="18"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>, label: 'Students' },
+  { id: 'results',     icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="18" height="18"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>, label: 'Student Results' },
+  { id: 'files',       icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="18" height="18"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>, label: 'Received Files' },
 ]
 
 const teachers = [
@@ -107,7 +107,9 @@ function StudentViewModal({ student, onClose }) {
   return (
     <div className="svm-overlay" onClick={onClose}>
       <div className="svm-modal" onClick={e=>e.stopPropagation()}>
-        <button className="svm-close" onClick={onClose}>✕</button>
+        <button className="svm-close" onClick={onClose}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
 
         {/* Header */}
         <div className="svm-header">
@@ -223,19 +225,25 @@ function AttachModal({ target, onClose, onSend }) {
       <div className="af-modal" onClick={e => e.stopPropagation()}>
         {sent ? (
           <div className="af-sent">
-            <div className="af-sent-icon">✅</div>
+            <div className="af-sent-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="40" height="40"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
+              </div>
             <div className="af-sent-title">File Sent!</div>
             <div className="af-sent-sub">Pending acceptance by {target.name}</div>
           </div>
         ) : (
           <>
             <div className="af-modal-header">
-              <div className="af-modal-icon">📎</div>
+              <div className="af-modal-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="20" height="20"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+              </div>
               <div>
                 <div className="af-modal-title">Attach File</div>
                 <div className="af-modal-sub">Sending to <strong>{target.name}</strong></div>
               </div>
-              <button className="af-close" onClick={onClose}>✕</button>
+              <button className="af-close" onClick={onClose}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
             </div>
             <div className="af-modal-body">
               <div className="af-field">
@@ -243,16 +251,21 @@ function AttachModal({ target, onClose, onSend }) {
                 <div className={`af-dropzone ${file ? 'has-file' : ''}`} onClick={() => fileRef.current.click()}>
                   {file ? (
                     <div className="af-file-info">
-                      <span className="af-file-icon">📄</span>
+                      <span className="af-file-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="24" height="24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                      </span>
                       <div>
                         <div className="af-file-name">{file.name}</div>
                         <div className="af-file-size">{(file.size/1024).toFixed(1)} KB</div>
                       </div>
-                      <button className="af-file-remove" onClick={e=>{e.stopPropagation();setFile(null)}}>✕</button>
+                      <button className="af-file-remove" onClick={e=>{e.stopPropagation();setFile(null)}}>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" width="11" height="11"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                      </button>
                     </div>
                   ) : (
                     <div className="af-dropzone-empty">
-                      <span>📂</span><span>Click to browse</span>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" width="36" height="36" style={{color:'#94a3b8'}}><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                      <span>Click to browse</span>
                       <span className="af-dropzone-hint">PDF, DOCX, XLSX, PNG, JPG</span>
                     </div>
                   )}
@@ -272,7 +285,10 @@ function AttachModal({ target, onClose, onSend }) {
               </div>
               <div className="af-modal-actions">
                 <button className="af-cancel" onClick={onClose}>Cancel</button>
-                <button className="af-send" onClick={handleSend} disabled={!file}><span>📤</span> Send File</button>
+                <button className="af-send" onClick={handleSend} disabled={!file}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                  Send File
+                </button>
               </div>
             </div>
           </>
@@ -298,7 +314,7 @@ export default function AssistantDashboard() {
   const [slotClass, setSlotClass] = useState('')
   const { files, updateStatus, sendFile } = useFileStore()
   const myFiles = files.filter(f => f.target?.id?.startsWith('A'))
-  const { studentResults, confirmedAttendance } = useTeacherStore()
+  const { studentResults, confirmedAttendance, topics } = useTeacherStore()
   const [profileTeacher, setProfileTeacher] = useState(null)
   const [attachTarget, setAttachTarget] = useState(null)
   const [selectedStudent, setSelectedStudent] = useState(null)
@@ -308,73 +324,259 @@ export default function AssistantDashboard() {
   const renderContent = () => {
     switch (active) {
 
-      case 'overview': return (
-        <div className="dash-content page-enter">
-          {/* Hero */}
-          <div className="ast-hero">
-            <div className="ast-hero-pattern" />
-            <div className="ast-hero-inner">
-              <div className="ast-hero-left">
-                <div className="ast-hero-badge"> Assistant Portal</div>
-                <h1>Assistant Dashboard</h1>
-                <p>Monitor teachers, manage schedules and track performance</p>
-                <div className="ast-hero-date">
-                  ▦ {new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
-                </div>
+      case 'overview': {
+        const today = new Date()
+        const todayStr = today.toISOString().split('T')[0]
+        const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+
+        // Compute live stats from confirmedAttendance map
+        const totalTeachers = teachers.length
+        const confirmedToday = teachers.filter(t => confirmedAttendance.has(t.id + '|' + todayStr))
+        const notConfirmedToday = teachers.filter(t => !confirmedAttendance.has(t.id + '|' + todayStr))
+        const attRate = Math.round((confirmedToday.length / totalTeachers) * 100)
+
+        // Task stats
+        const totalTasks = teachers.reduce((a, t) => a + t.tasks, 0)
+        const doneTasks  = teachers.reduce((a, t) => a + t.done, 0)
+        const taskRate   = Math.round((doneTasks / totalTasks) * 100)
+
+        // Today's topics
+        const todayTopics = topics.filter(t => t.date === todayStr)
+        const teachersWithTopic = new Set(todayTopics.map(t => t.teacherId))
+        const missingTopics = teachers.filter(t => !teachersWithTopic.has(t.id))
+
+        // Activity feed — confirmed attendance entries (latest first)
+        const feed = [...confirmedAttendance.values()]
+          .sort((a, b) => b.date.localeCompare(a.date))
+          .slice(0, 6)
+
+        // Pending files
+        const pendingFiles = files.filter(f => f.status === 'pending')
+
+        return (
+          <div className="dash-content page-enter">
+
+            {/* Header */}
+            <div className="aov-header">
+              <div>
+                <h2 className="aov-title">Assistant Overview</h2>
+                <p className="aov-sub">{today.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</p>
               </div>
-              <div className="ast-hero-stats">
-                <div className="ast-hero-stat"><span>12</span>Teachers</div>
-                <div className="ast-hero-div" />
-                <div className="ast-hero-stat"><span>26/30</span>Tasks Done</div>
-                <div className="ast-hero-div" />
-                <div className="ast-hero-stat"><span>94%</span>Attendance</div>
+              <div className="aov-quick-btns">
+                <button className="aov-qbtn aov-qbtn-primary" onClick={() => setActive('attendance')}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="13" height="13"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
+                  Attendance
+                </button>
+                <button className="aov-qbtn" onClick={() => setActive('calendar')}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="13" height="13"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  Calendar
+                </button>
+                <button className="aov-qbtn" onClick={() => setActive('tasks')}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="13" height="13"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                  Tasks
+                </button>
+                <button className="aov-qbtn" onClick={() => setActive('files')}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="13" height="13"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                  Files {pendingFiles.length > 0 && <span className="aov-dot">{pendingFiles.length}</span>}
+                </button>
               </div>
             </div>
-          </div>
 
-          {/* Stat Cards */}
-          <div className="ast-stats-grid">
-            {[
-              { color:'#7c3aed', bg:'#ede9fe', icon:'❖', value:'12',    label:'Total Teachers',   trend:null },
-              { color:'#0891b2', bg:'#e0f2fe', icon:'✅',   value:'26/30', label:'Tasks Completed',  trend:'+4 today' },
-              { color:'#16a34a', bg:'#dcfce7', icon:'📋',   value:'94%',   label:'Avg Attendance',   trend:'+1%' },
-              { color:'#d97706', bg:'#fef3c7', icon:'▦',   value:'5',     label:'Active Schedules', trend:null },
-            ].map(s => (
-              <div key={s.label} className="ast-stat-card" style={{'--sc':s.color,'--sbg':s.bg}}>
-                <div className="ast-stat-icon-box">{s.icon}</div>
-                <div className="ast-stat-body">
-                  <div className="ast-stat-value">{s.value}</div>
-                  <div className="ast-stat-label">{s.label}</div>
-                  {s.trend && <div className="ast-stat-trend">↑ {s.trend}</div>}
+            {/* Alerts */}
+            {(notConfirmedToday.length > 0 || missingTopics.length > 0 || pendingFiles.length > 0) && (
+              <div className="aov-alerts">
+                <div className="aov-alerts-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                  Pending Actions
                 </div>
+                {notConfirmedToday.length > 0 && (
+                  <div className="aov-alert aov-alert-warn">
+                    <strong>{notConfirmedToday.length} teacher{notConfirmedToday.length > 1 ? 's' : ''}</strong> have not confirmed attendance today:&nbsp;
+                    {notConfirmedToday.map(t => t.name).join(', ')}
+                  </div>
+                )}
+                {missingTopics.length > 0 && (
+                  <div className="aov-alert aov-alert-warn">
+                    <strong>{missingTopics.length} teacher{missingTopics.length > 1 ? 's' : ''}</strong> missing daily topic:&nbsp;
+                    {missingTopics.map(t => t.name).join(', ')}
+                  </div>
+                )}
+                {pendingFiles.length > 0 && (
+                  <div className="aov-alert aov-alert-info">
+                    <strong>{pendingFiles.length} file{pendingFiles.length > 1 ? 's' : ''}</strong> pending review
+                  </div>
+                )}
               </div>
-            ))}
-          </div>
+            )}
 
-          {/* Quick Action Cards */}
-          <div className="ast-section-label">Quick Actions</div>
-          <div className="ast-actions-grid">
-            {[
-              { icon:'📅', title:'Calendar Management', desc:'Weekly schedule, timetables, teacher assignments', color:'#7c3aed', bg:'#ede9fe' },
-              { icon:'✅', title:'Task Monitoring',     desc:'View and confirm teacher task completion',         color:'#0891b2', bg:'#e0f2fe' },
-              { icon:'📋', title:'Teacher Attendance',  desc:'Compare schedule vs actual attendance',            color:'#16a34a', bg:'#dcfce7' },
-              { icon:'📈', title:'Performance Report',  desc:'Attendance rate, task rate, rankings',             color:'#d97706', bg:'#fef3c7', locked:true },
-            ].map(c => (
-              <div key={c.title} className={`ast-action-card${c.locked?' ast-locked':''}`} style={{'--ac':c.color,'--abg':c.bg}}>
-                <div className="ast-action-icon">{c.icon}</div>
-                <div className="ast-action-body">
-                  <div className="ast-action-title">{c.title}</div>
-                  <div className="ast-action-desc">{c.desc}</div>
+            {/* Stat row */}
+            <div className="aov-stats-row">
+              {[
+                { label:'Total Teachers', value: totalTeachers, color:'#7c3aed',
+                  icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a8.38 8.38 0 0 1 13 0"/></svg> },
+                { label:'Confirmed Today', value: confirmedToday.length, color:'#16a34a',
+                  icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg> },
+                { label:'Not Confirmed', value: notConfirmedToday.length, color:'#dc2626',
+                  icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" y1="11" x2="22" y2="16"/><line x1="22" y1="11" x2="17" y2="16"/></svg> },
+                { label:'Attendance Rate', value: attRate + '%', color:'#0891b2',
+                  icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> },
+                { label:'Task Completion', value: taskRate + '%', color:'#d97706',
+                  icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> },
+              ].map(s => (
+                <div key={s.label} className="aov-stat-card" style={{'--sc': s.color}}>
+                  <div className="aov-stat-icon" style={{color: s.color}}>{s.icon}</div>
+                  <div className="aov-stat-value">{s.value}</div>
+                  <div className="aov-stat-label">{s.label}</div>
                 </div>
-                {c.locked
-                  ? <span className="ast-lock-chip">🔒 Read-Only</span>
-                  : <span className="ast-action-arrow">→</span>
-                }
+              ))}
+            </div>
+
+            <div className="aov-body-grid">
+
+              {/* Activity Feed */}
+              <div className="aov-card aov-feed-card">
+                <div className="aov-card-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="15" height="15"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  Activity Feed
+                </div>
+                {feed.length === 0 && todayTopics.length === 0 ? (
+                  <p className="aov-empty">No activity yet today.</p>
+                ) : (
+                  <div className="aov-feed-list">
+                    {feed.map(e => (
+                      <div key={e.teacherId + e.date} className="aov-feed-row">
+                        <div className="aov-feed-dot aov-dot-green" />
+                        <div className="aov-feed-content">
+                          <span className="aov-feed-name">{e.teacherName}</span>
+                          <span className="aov-feed-action"> confirmed attendance</span>
+                          <span className="aov-feed-time">{e.confirmedAt} &middot; {new Date(e.date).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span>
+                        </div>
+                      </div>
+                    ))}
+                    {todayTopics.slice(0,3).map(t => (
+                      <div key={t.id} className="aov-feed-row">
+                        <div className="aov-feed-dot aov-dot-blue" />
+                        <div className="aov-feed-content">
+                          <span className="aov-feed-name">{t.teacherName}</span>
+                          <span className="aov-feed-action"> added topic: </span>
+                          <span className="aov-feed-topic">{t.title}</span>
+                          <span className="aov-feed-time">{t.submittedAt}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-            ))}
+
+              {/* Attendance Status */}
+              <div className="aov-card">
+                <div className="aov-card-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="15" height="15"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
+                  Today's Attendance
+                </div>
+                <div className="aov-att-bar-wrap">
+                  <div className="aov-att-bar-track">
+                    <div className="aov-att-bar-fill" style={{width: attRate + '%'}} />
+                  </div>
+                  <span className="aov-att-bar-pct">{attRate}%</span>
+                </div>
+                <div className="aov-teacher-list">
+                  {teachers.map(t => {
+                    const conf = confirmedAttendance.has(t.id + '|' + todayStr)
+                    return (
+                      <div key={t.id} className="aov-teacher-row">
+                        <img src={t.img} alt={t.name} className="aov-teacher-img" />
+                        <span className="aov-teacher-name">{t.name}</span>
+                        <span className={`aov-att-chip ${conf ? 'aov-chip-green' : 'aov-chip-red'}`}>
+                          {conf
+                            ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="10" height="10"><polyline points="20 6 9 17 4 12"/></svg>
+                            : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="10" height="10"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                          }
+                          {conf ? 'Confirmed' : 'Pending'}
+                        </span>
+                      </div>
+                    )
+                  })}
+                </div>
+                <button className="aov-link-btn" onClick={() => setActive('attendance')}>
+                  View Full Attendance
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="11" height="11"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
+
+              {/* Task Monitoring */}
+              <div className="aov-card">
+                <div className="aov-card-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="15" height="15"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                  Task Completion
+                </div>
+                <div className="aov-task-list">
+                  {teachers.map(t => {
+                    const pct = Math.round((t.done / t.tasks) * 100)
+                    const done = t.done === t.tasks
+                    return (
+                      <div key={t.id} className="aov-task-row">
+                        <span className="aov-task-name">{t.name}</span>
+                        <div className="aov-task-bar-wrap">
+                          <div className="aov-task-bar" style={{width: pct + '%', background: done ? '#16a34a' : '#7c3aed'}} />
+                        </div>
+                        <span className="aov-task-pct" style={{color: done ? '#16a34a' : '#7c3aed'}}>{pct}%</span>
+                      </div>
+                    )
+                  })}
+                </div>
+                <button className="aov-link-btn" onClick={() => setActive('tasks')}>
+                  Task Monitoring
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="11" height="11"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
+
+              {/* Latest Topics */}
+              <div className="aov-card">
+                <div className="aov-card-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="15" height="15"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                  Latest Topics
+                  <span className="aov-head-badge">{todayTopics.length} today</span>
+                </div>
+                {topics.slice(0,3).map(t => (
+                  <div key={t.id} className="aov-topic-row">
+                    <div className="aov-topic-teacher">{t.teacherName}</div>
+                    <div className="aov-topic-title">{t.title}</div>
+                    <div className="aov-topic-meta">{t.subject} &middot; {t.date}</div>
+                  </div>
+                ))}
+                {topics.length === 0 && <p className="aov-empty">No topics submitted yet.</p>}
+              </div>
+
+              {/* Received Files */}
+              <div className="aov-card">
+                <div className="aov-card-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="15" height="15"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                  Received Files
+                  {pendingFiles.length > 0 && <span className="aov-head-badge aov-badge-warn">{pendingFiles.length} pending</span>}
+                </div>
+                {files.slice(0,3).map(f => (
+                  <div key={f.id} className="aov-file-row">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="16" height="16"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    <div>
+                      <div className="aov-file-name">{f.file?.name || 'File'}</div>
+                      <div className="aov-file-meta">
+                        <span className={`aov-file-chip aov-fc-${f.status}`}>{f.status}</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                {files.length === 0 && <p className="aov-empty">No files yet.</p>}
+                <button className="aov-link-btn" onClick={() => setActive('files')}>
+                  Review Files
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="11" height="11"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
+
+            </div>
           </div>
-        </div>
-      )
+        )
+      }
 
       case 'calendar': return (
         <div className="dash-content page-enter">
@@ -383,7 +585,12 @@ export default function AssistantDashboard() {
             <div className="ast-cal-actions">
               <span className="ast-page-badge">Week of Apr 14 – 18</span>
               <button className={`ast-edit-btn ${editMode ? 'active' : ''}`} onClick={() => setEditMode(!editMode)}>
-                <span className="ast-edit-icon">{editMode ? '✓' : '✏️'}</span>
+                <span className="ast-edit-icon">
+                  {editMode
+                    ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>
+                    : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  }
+                </span>
                 <span>{editMode ? 'Done Editing' : 'Edit Schedule'}</span>
               </button>
             </div>
@@ -414,7 +621,9 @@ export default function AssistantDashboard() {
 
           {editMode && (
             <div className="ast-edit-banner">
-              <div className="ast-edit-banner-icon">✨</div>
+              <div className="ast-edit-banner-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="18" height="18"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </div>
               <div>
                 <div className="ast-edit-banner-title">Edit Mode Active</div>
                 <div className="ast-edit-banner-text">Click any time slot to assign a teacher and subject</div>
@@ -538,19 +747,23 @@ export default function AssistantDashboard() {
             <div className="ast-modal-overlay" onClick={() => setSelectedSlot(null)}>
               <div className="ast-modal-card" onClick={e => e.stopPropagation()}>
                 <div className="ast-modal-header">
-                  <div className="ast-modal-icon">📝</div>
+                  <div className="ast-modal-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="18" height="18"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </div>
                   <div>
                     <h3 className="ast-modal-title">Edit Time Slot</h3>
                     <div className="ast-modal-subtitle">
                       {selectedSlot.day} at {selectedSlot.period}
                     </div>
                   </div>
-                  <button className="ast-modal-close" onClick={() => setSelectedSlot(null)}>✕</button>
+                  <button className="ast-modal-close" onClick={() => setSelectedSlot(null)}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  </button>
                 </div>
 
                 <div className="ast-modal-body">
                   <div className="ast-form-group">
-                    <label>📚 Subject</label>
+                    <label>Subject</label>
                     <select value={slotSubject} onChange={e => setSlotSubject(e.target.value)}>
                       {['Mathematics','Science','English','Arabic','History','PE'].map(s => (
                         <option key={s}>{s}</option>
@@ -559,7 +772,7 @@ export default function AssistantDashboard() {
                   </div>
 
                   <div className="ast-form-group">
-                    <label>👨‍🏫 Assign Teacher</label>
+                    <label>Assign Teacher</label>
                     <select value={slotTeacher} onChange={e => setSlotTeacher(e.target.value)}>
                       {Object.keys(timetableData).map(t => (
                         <option key={t}>{t}</option>
@@ -593,7 +806,6 @@ export default function AssistantDashboard() {
                       Cancel
                     </button>
                     <button className="ast-modal-save" onClick={() => {
-                      const { pi, di } = selectedSlot
                       setLiveSubjectMap(prev => {
                         const next = prev.map(r => [...r])
                         next[pi][di] = slotSubject
@@ -611,7 +823,7 @@ export default function AssistantDashboard() {
                       })
                       setSelectedSlot(null)
                     }}>
-                      <span>💾</span>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
                       <span>Save Changes</span>
                     </button>
                   </div>
@@ -708,7 +920,7 @@ export default function AssistantDashboard() {
               .sort((a,b) => (b.att + (b.done/b.tasks)*100) - (a.att + (a.done/a.tasks)*100))
               .map((t, i) => {
                 const score = Math.round((t.att + (t.done/t.tasks)*100) / 2)
-                const medals = ['🥇','🥈','🥉','4️⃣']
+                const medals = ['1st','2nd','3rd','4th']
                 return (
                   <div key={t.name} className="ast-perf-card">
                     <div className="ast-perf-rank">{medals[i]}</div>
@@ -740,7 +952,9 @@ export default function AssistantDashboard() {
           </div>
           {myFiles.length === 0 ? (
             <div className="rf-empty">
-              <div className="rf-empty-icon">📭</div>
+              <div className="rf-empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" width="40" height="40"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+              </div>
               <div className="rf-empty-title">No files received yet</div>
               <div className="rf-empty-sub">Files sent by the Manager will appear here</div>
             </div>
@@ -749,7 +963,9 @@ export default function AssistantDashboard() {
               {myFiles.map(f => (
                 <div key={f.id} className={`rf-card rf-${f.status}`}>
                   <div className="rf-card-left">
-                    <div className="rf-file-icon">📄</div>
+                    <div className="rf-file-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="22" height="22"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    </div>
                     <div className="rf-file-info">
                       <div className="rf-file-name">{f.file?.name || 'Unnamed file'}</div>
                       <div className="rf-file-meta">
@@ -765,8 +981,12 @@ export default function AssistantDashboard() {
                   <div className="rf-card-right">
                     {f.status === 'pending' && (
                       <div className="rf-actions">
-                        <button className="rf-accept" onClick={() => updateStatus(f.id, 'accepted')}>✓ Accept</button>
-                        <button className="rf-reject" onClick={() => updateStatus(f.id, 'rejected')}>✕ Reject</button>
+                        <button className="rf-accept" onClick={() => updateStatus(f.id, 'accepted')}>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="12" height="12"><polyline points="20 6 9 17 4 12"/></svg> Accept
+                        </button>
+                        <button className="rf-reject" onClick={() => updateStatus(f.id, 'rejected')}>
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" width="12" height="12"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Reject
+                        </button>
                       </div>
                     )}
                     {f.status === 'accepted' && f.permission === 'download' && (
@@ -798,7 +1018,9 @@ export default function AssistantDashboard() {
 
             {/* Search */}
             <div className="asl-search-wrap">
-              <span className="asl-search-icon">🔍</span>
+              <span className="asl-search-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </span>
               <input
                 className="asl-search-input"
                 type="text"
@@ -807,14 +1029,18 @@ export default function AssistantDashboard() {
                 onChange={e => setStudentSearch(e.target.value)}
               />
               {studentSearch && (
-                <button className="asl-search-clear" onClick={() => setStudentSearch('')}>✕</button>
+                <button className="asl-search-clear" onClick={() => setStudentSearch('')}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" width="12" height="12"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
               )}
             </div>
             <div className="asl-result-count">{filtered.length} student{filtered.length !== 1 ? 's' : ''} found</div>
 
             {filtered.length === 0 ? (
               <div className="rf-empty">
-                <div className="rf-empty-icon">😕</div>
+                <div className="rf-empty-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" width="36" height="36"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </div>
                 <div className="rf-empty-title">No students match "{studentSearch}"</div>
               </div>
             ) : (
@@ -863,7 +1089,9 @@ export default function AssistantDashboard() {
 
           {studentResults.length === 0 ? (
             <div className="rf-empty">
-              <div className="rf-empty-icon">📭</div>
+              <div className="rf-empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" width="36" height="36"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              </div>
               <div className="rf-empty-title">No results submitted yet</div>
               <div className="rf-empty-sub">Results will appear here once teachers submit CA marks</div>
             </div>
@@ -872,7 +1100,9 @@ export default function AssistantDashboard() {
               <div key={r.subject} className="asr-subject-block">
                 <div className="asr-subject-header">
                   <div className="asr-subject-left">
-                    <span className="asr-subject-icon">📚</span>
+                    <span className="asr-subject-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="18" height="18"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    </span>
                     <div>
                       <div className="asr-subject-name">{r.subject}</div>
                       <div className="asr-subject-meta">By {r.teacherName} · Submitted {r.submittedAt}</div>

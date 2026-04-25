@@ -22,7 +22,7 @@ export default function TeacherDashboard() {
   const [active, setActive] = useState('overview')
   const { files, updateStatus } = useFileStore()
   const myFiles = files.filter(f => f.target?.id?.startsWith('T'))
-  const { addTopic, submitResults, confirmAttendance, isAttendanceConfirmed } = useTeacherStore()
+  const { addTopic, submitResults, confirmAttendance, isAttendanceConfirmed, topics, studentResults } = useTeacherStore()
   const { currentUser } = useAuth()
 
   // Use logged-in teacher data, fallback to Mr. Ali for demo
@@ -76,25 +76,286 @@ export default function TeacherDashboard() {
   }
 
   const renderContent = () => {
+    const today = new Date()
+    const todayStr = today.toISOString().split('T')[0]
+    const todayConfirmed = isAttendanceConfirmed(teacher.id, todayStr)
+    const todayPeriods = ['8:00','9:00','10:00','11:00','12:00']
+    const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
+    const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+    const dow = today.getDay()
+    const monday = new Date(today)
+    monday.setDate(today.getDate() - (dow === 0 ? 6 : dow - 1))
+    const weekDays = Array.from({ length: 5 }, (_, i) => {
+      const d = new Date(monday); d.setDate(monday.getDate() + i); return d
+    })
+
     switch (active) {
-      case 'overview':
+      case 'overview': {
+        const todayTopics = topics.filter(t => t.teacherId === teacher.id && t.date === todayStr)
+        const recentResults = studentResults.find(r => r.subject === TEACHER_SUBJECT)
+        const newFiles = myFiles.filter(f => f.status === 'pending')
+
+        // Alerts
+        const alerts = []
+        if (!todayConfirmed) alerts.push({ type: 'warn', msg: 'Attendance not confirmed for today' })
+        if (newFiles.length) alerts.push({ type: 'info', msg: `${newFiles.length} new file${newFiles.length > 1 ? 's' : ''} received` })
+        if (!topicLocked) alerts.push({ type: 'warn', msg: 'Daily topic not submitted yet' })
+
         return (
           <div className="dash-content page-enter">
-            <div className="dash-welcome">
-              <h2>Welcome back, {teacher.name} 👨‍🏫</h2>
-              <p>Here's your daily overview</p>
+
+            {/* Header */}
+            <div className="ov2-header">
+              <div className="ov2-header-left">
+                <img src={teacher.img} alt={teacher.name} className="ov2-avatar" />
+                <div>
+                  <h2 className="ov2-name">Welcome, {teacher.name}</h2>
+                  <p className="ov2-meta">{teacher.subject} &middot; {teacher.id} &middot; {today.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</p>
+                </div>
+              </div>
+              <div className="ov2-quick-actions">
+                <button className="ov2-qa-btn ov2-qa-primary" onClick={() => setActive('calendar')}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  Calendar
+                </button>
+                <button className="ov2-qa-btn" onClick={() => setActive('topics')}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                  Add Topic
+                </button>
+                <button className="ov2-qa-btn" onClick={() => setActive('files')}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                  Files {newFiles.length > 0 && <span className="ov2-badge">{newFiles.length}</span>}
+                </button>
+              </div>
             </div>
-            <div className="cards-grid">
-              <DashboardCard icon="📋" title="Attendance System" description="Mark daily attendance. Locked after submission." badge="Daily" color="#1a73e8" />
-              <DashboardCard icon="📚" title="Daily Topic Submission" description="Submit today's lesson topic and description." badge="Daily" color="#7c3aed" />
-              <DashboardCard icon="📊" title="Student Results" description="Enter and submit student grades." badge="Per Term" color="#0891b2" />
-              <DashboardCard icon="👁️" title="View Submitted Data" description="Attendance, topics and results — read-only." locked color="#00c896" />
-            </div>
-            <div className="readonly-notice">
-              🔒 Submitted data is READ-ONLY (cannot be edited)
+
+            {/* Alerts */}
+            {alerts.length > 0 && (
+              <div className="ov2-alerts">
+                {alerts.map((a, i) => (
+                  <div key={i} className={`ov2-alert ov2-alert-${a.type}`}>
+                    {a.type === 'warn'
+                      ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                      : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    }
+                    {a.msg}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="ov2-grid">
+
+              {/* ── Today Snapshot ── */}
+              <div className="ov2-card ov2-today-card">
+                <div className="ov2-card-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  <span>Today's Classes</span>
+                  <span className="ov2-card-badge">{todayPeriods.length} periods</span>
+                </div>
+                <div className="ov2-today-periods">
+                  {todayPeriods.map(t => (
+                    <div key={t} className="ov2-period-row">
+                      <span className="ov2-period-time">{t}</span>
+                      <span className="ov2-period-subj">{TEACHER_SUBJECT}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="ov2-att-status">
+                  {todayConfirmed ? (
+                    <div className="ov2-confirmed">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="15" height="15"><polyline points="20 6 9 17 4 12"/></svg>
+                      Attendance Confirmed
+                    </div>
+                  ) : (
+                    <button className="ov2-confirm-btn" onClick={() => confirmAttendance({ teacherId: teacher.id, teacherName: teacher.name, subject: TEACHER_SUBJECT, date: todayStr })}>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>
+                      Confirm Attendance
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* ── Mini Calendar ── */}
+              <div className="ov2-card ov2-cal-card">
+                <div className="ov2-card-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  <span>This Week</span>
+                </div>
+                <div className="ov2-mini-week">
+                  {weekDays.map((d, i) => {
+                    const dStr = d.toISOString().split('T')[0]
+                    const isToday = dStr === todayStr
+                    const conf = isAttendanceConfirmed(teacher.id, dStr)
+                    return (
+                      <div key={dStr} className={`ov2-mini-day ${isToday ? 'ov2-mini-today' : ''} ${conf ? 'ov2-mini-confirmed' : ''}`}>
+                        <span className="ov2-mini-name">{['Mon','Tue','Wed','Thu','Fri'][i]}</span>
+                        <span className="ov2-mini-num">{d.getDate()}</span>
+                        <span className="ov2-mini-count">5</span>
+                        {conf && (
+                          <svg className="ov2-mini-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" width="10" height="10"><polyline points="20 6 9 17 4 12"/></svg>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+                <button className="ov2-link-btn" onClick={() => setActive('calendar')}>
+                  Open Full Calendar
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="12" height="12"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
+
+              {/* ── Daily Topics ── */}
+              <div className="ov2-card">
+                <div className="ov2-card-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                  <span>Today's Topic</span>
+                  {topicLocked && <span className="ov2-card-badge ov2-badge-green">Submitted</span>}
+                </div>
+                {todayTopics.length > 0 ? (
+                  <div className="ov2-topic-preview">
+                    <div className="ov2-topic-title">{todayTopics[0].title}</div>
+                    <div className="ov2-topic-desc">{todayTopics[0].desc?.slice(0, 80)}{todayTopics[0].desc?.length > 80 ? '...' : ''}</div>
+                    <div className="ov2-topic-time">{todayTopics[0].submittedAt}</div>
+                  </div>
+                ) : topicLocked ? (
+                  <div className="ov2-topic-preview">
+                    <div className="ov2-topic-title">{topic.title}</div>
+                    <div className="ov2-topic-desc">{topic.desc?.slice(0, 80)}</div>
+                  </div>
+                ) : (
+                  <p className="ov2-empty">No topic submitted yet today.</p>
+                )}
+                <button className="ov2-link-btn" onClick={() => setActive('topics')}>
+                  {topicLocked ? 'View Topic' : 'Add Topic'}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="12" height="12"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
+
+              {/* ── Attendance Summary ── */}
+              <div className="ov2-card">
+                <div className="ov2-card-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
+                  <span>Attendance (This Week)</span>
+                </div>
+                <div className="ov2-att-week">
+                  {weekDays.map((d, i) => {
+                    const dStr = d.toISOString().split('T')[0]
+                    const conf = isAttendanceConfirmed(teacher.id, dStr)
+                    const isPast = d <= today
+                    return (
+                      <div key={dStr} className="ov2-att-day-row">
+                        <span className="ov2-att-day-name">{['Mon','Tue','Wed','Thu','Fri'][i]}, {monthNames[d.getMonth()]} {d.getDate()}</span>
+                        <span className={`ov2-att-pill ${conf ? 'ov2-att-confirmed' : isPast ? 'ov2-att-missed' : 'ov2-att-upcoming'}`}>
+                          {conf
+                            ? <><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="10" height="10"><polyline points="20 6 9 17 4 12"/></svg> Confirmed</>
+                            : isPast ? 'Not confirmed' : 'Upcoming'
+                          }
+                        </span>
+                      </div>
+                    )
+                  })}
+                </div>
+                <button className="ov2-link-btn" onClick={() => setActive('attendance')}>
+                  Mark Attendance
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="12" height="12"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
+
+              {/* ── Results Overview ── */}
+              <div className="ov2-card">
+                <div className="ov2-card-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                  <span>Results</span>
+                  {caSubmitted && <span className="ov2-card-badge ov2-badge-green">Submitted</span>}
+                </div>
+                {recentResults ? (
+                  <div className="ov2-results-preview">
+                    <div className="ov2-results-subject">{recentResults.subject}</div>
+                    <div className="ov2-results-meta">{recentResults.students?.length} students &middot; Submitted {recentResults.submittedAt}</div>
+                    <div className="ov2-results-scores">
+                      {recentResults.students?.slice(0,3).map(s => (
+                        <div key={s.name} className="ov2-score-row">
+                          <span>{s.name}</span>
+                          <span className="ov2-score-val">{s.ca}/50</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <p className="ov2-empty">No results submitted yet.</p>
+                )}
+                <button className="ov2-link-btn" onClick={() => setActive('results')}>
+                  Manage Results
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="12" height="12"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
+
+              {/* ── Submitted Work ── */}
+              <div className="ov2-card">
+                <div className="ov2-card-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <span>Submitted Work</span>
+                </div>
+                <div className="ov2-submitted-list">
+                  {attendanceLocked && (
+                    <div className="ov2-sub-row">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
+                      <span>Attendance marked for today</span>
+                    </div>
+                  )}
+                  {topicLocked && (
+                    <div className="ov2-sub-row">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                      <span>Topic submitted: <strong>{topic.title}</strong></span>
+                    </div>
+                  )}
+                  {caSubmitted && (
+                    <div className="ov2-sub-row">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                      <span>CA results submitted for {TEACHER_SUBJECT}</span>
+                    </div>
+                  )}
+                  {!attendanceLocked && !topicLocked && !caSubmitted && (
+                    <p className="ov2-empty">Nothing submitted yet today.</p>
+                  )}
+                </div>
+                <button className="ov2-link-btn" onClick={() => setActive('view')}>
+                  View All Submitted
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="12" height="12"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
+
+              {/* ── Received Files ── */}
+              <div className="ov2-card">
+                <div className="ov2-card-head">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                  <span>Received Files</span>
+                  {newFiles.length > 0 && <span className="ov2-card-badge ov2-badge-blue">{newFiles.length} new</span>}
+                </div>
+                {myFiles.length > 0 ? (
+                  <div className="ov2-file-preview">
+                    <div className="ov2-file-row">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="18" height="18"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                      <div>
+                        <div className="ov2-file-name">{myFiles[0].file?.name || 'File'}</div>
+                        <div className="ov2-file-meta">From Manager &middot; <span className={`ov2-file-status ov2-fs-${myFiles[0].status}`}>{myFiles[0].status}</span></div>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="ov2-empty">No files received yet.</p>
+                )}
+                <button className="ov2-link-btn" onClick={() => setActive('files')}>
+                  Open Files
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="12" height="12"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
+
             </div>
           </div>
         )
+      }
 
       case 'calendar': {
         const today = new Date()
