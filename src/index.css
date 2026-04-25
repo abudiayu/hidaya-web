@@ -45,15 +45,14 @@ body { overflow-x: clip; }
 /* Dashboard layout shared mobile fix */
 @media (max-width: 768px) {
   .dashboard-layout {
-    flex-direction: column !important;
+    flex-direction: row !important;
     min-height: 100dvh;
   }
   .dashboard-main {
-    padding: 16px !important;
+    padding: 72px 16px 16px !important;
     overflow-y: auto !important;
     flex: 1;
-    /* Ensure content scrolls, not the whole page getting blocked */
-    -webkit-overflow-scrolling: touch;
+    width: 100%;
   }
 }
 

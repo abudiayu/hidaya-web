@@ -861,7 +861,7 @@ export default function OwnerDashboard() {
 
   return (
     <div className="dashboard-layout">
-      <Sidebar role="owner" items={sidebarItems} active={active} onSelect={setActive} mobileOpen={mobileOpen} onMobileToggle={setMobileOpen} />
+      <Sidebar role="owner" items={sidebarItems} active={active} onSelect={setActive} />
       <main className="dashboard-main">
         {renderContent()}
         {detailPerson && <DetailModal person={detailPerson} type={detailType} onClose={closeDetail}/>}

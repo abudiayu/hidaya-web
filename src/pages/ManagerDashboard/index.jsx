@@ -877,7 +877,7 @@ export default function ManagerDashboard() {
 
   return (
     <div className="dashboard-layout">
-      <Sidebar role="manager" items={sidebarItems} active={active} onSelect={setActive} mobileOpen={mobileOpen} onMobileToggle={setMobileOpen} />
+      <Sidebar role="manager" items={sidebarItems} active={active} onSelect={setActive} />
       <main className="dashboard-main">
         {renderContent()}
         {selectedStudent   && <StudentModal   student={selectedStudent}     onClose={()=>setSelectedStudent(null)} />}

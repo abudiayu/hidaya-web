@@ -1179,7 +1179,7 @@ export default function AssistantDashboard() {
 
   return (
     <div className="dashboard-layout">
-      <Sidebar role="assistant" items={sidebarItems} active={active} onSelect={setActive} mobileOpen={mobileOpen} onMobileToggle={setMobileOpen} />
+      <Sidebar role="assistant" items={sidebarItems} active={active} onSelect={setActive} />
       <main className="dashboard-main">
         {renderContent()}
         {profileTeacher && <TeacherProfile teacher={profileTeacher} role="assistant" onClose={() => setProfileTeacher(null)} />}

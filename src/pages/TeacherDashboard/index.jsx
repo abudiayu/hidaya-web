@@ -822,7 +822,7 @@ export default function TeacherDashboard() {
 
   return (
     <div className="dashboard-layout">
-      <Sidebar role="teacher" items={sidebarItems} active={active} onSelect={setActive} mobileOpen={mobileOpen} onMobileToggle={setMobileOpen} />
+      <Sidebar role="teacher" items={sidebarItems} active={active} onSelect={setActive} />
       <main className="dashboard-main">{renderContent()}</main>
     </div>
   )
