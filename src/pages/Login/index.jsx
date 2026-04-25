@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { useAuth, TEACHER_ACCOUNTS } from '../../context/AuthStore'
 import './style.css'
 
 const roleConfig = {
@@ -61,15 +62,31 @@ const roleConfig = {
 export default function LoginPage() {
   const { role } = useParams()
   const navigate = useNavigate()
+  const { login } = useAuth()
   const config = roleConfig[role] || roleConfig.teacher
   const [form, setForm] = useState({ id: '', password: '' })
   const [loading, setLoading] = useState(false)
   const [showPass, setShowPass] = useState(false)
+  const [error, setError] = useState('')
+
+  // Build hint for teacher role
+  const teacherHint = role === 'teacher'
+    ? TEACHER_ACCOUNTS.map(t => `${t.loginId} / ${t.password}`).join('  ·  ')
+    : null
 
   const handleSubmit = (e) => {
     e.preventDefault()
+    setError('')
     setLoading(true)
-    setTimeout(() => { setLoading(false); navigate(config.redirect) }, 900)
+    setTimeout(() => {
+      const result = login(form.id.trim(), form.password, role)
+      setLoading(false)
+      if (result.success) {
+        navigate(config.redirect)
+      } else {
+        setError('Invalid credentials. Please try again.')
+      }
+    }, 700)
   }
 
   return (
@@ -202,8 +219,12 @@ export default function LoginPage() {
               <line x1="12" y1="8" x2="12" y2="12"/>
               <line x1="12" y1="16" x2="12.01" y2="16"/>
             </svg>
-            <span>Demo mode — any credentials will work</span>
+            {teacherHint
+              ? <span>Teacher IDs: <strong>{teacherHint}</strong></span>
+              : <span>Demo mode — any credentials will work</span>
+            }
           </div>
+          {error && <div className="login-error">{error}</div>}
         </div>
       </div>
     </div>

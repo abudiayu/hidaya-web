@@ -3,10 +3,12 @@ import Sidebar from '../../components/Sidebar'
 import DashboardCard from '../../components/DashboardCard'
 import { useFileStore } from '../../context/FileStore'
 import { useTeacherStore } from '../../context/TeacherStore'
+import { useAuth } from '../../context/AuthStore'
 import './style.css'
 
 const sidebarItems = [
   { id: 'overview',    icon: '🏠', label: 'Overview' },
+  { id: 'calendar',    icon: '📅', label: 'My Calendar' },
   { id: 'attendance',  icon: '📋', label: 'Attendance' },
   { id: 'topics',      icon: '📚', label: 'Daily Topics' },
   { id: 'results',     icon: '📊', label: 'Results' },
@@ -20,7 +22,11 @@ export default function TeacherDashboard() {
   const [active, setActive] = useState('overview')
   const { files, updateStatus } = useFileStore()
   const myFiles = files.filter(f => f.target?.id?.startsWith('T'))
-  const { addTopic, submitResults } = useTeacherStore()
+  const { addTopic, submitResults, confirmAttendance, isAttendanceConfirmed } = useTeacherStore()
+  const { currentUser } = useAuth()
+
+  // Use logged-in teacher data, fallback to Mr. Ali for demo
+  const teacher = currentUser?.role === 'teacher' ? currentUser : { id: 'T001', name: 'Mr. Ali', subject: 'Mathematics', img: 'https://i.pravatar.cc/80?img=13' }
   const [attendance, setAttendance] = useState({})
   const [attendanceLocked, setAttendanceLocked] = useState(false)
   const [topic, setTopic] = useState({ title: '', desc: '' })
@@ -32,9 +38,9 @@ export default function TeacherDashboard() {
       [s]: { parts: [null, null, null, null, null], locked: false }
     }), {})
   )
-  const [caPartCount, setCaPartCount] = useState(5)   // 5×10% or 10×5%
+  const [caPartCount, setCaPartCount] = useState(5)
   const [caSubmitted, setCaSubmitted] = useState(false)
-  const TEACHER_SUBJECT = 'Mathematics'
+  const TEACHER_SUBJECT = teacher.subject || 'Mathematics'
 
   const caTotal = (parts) => {
     const filled = parts.filter(v => v !== null && v !== '')
@@ -56,7 +62,7 @@ export default function TeacherDashboard() {
   const handleSubmitCA = () => {
     const results = {
       subject: TEACHER_SUBJECT,
-      teacherName: 'Mr. Ali',
+      teacherName: teacher.name,
       submittedAt: new Date().toLocaleString(),
       students: students.map(s => ({
         name: s,
@@ -75,7 +81,7 @@ export default function TeacherDashboard() {
         return (
           <div className="dash-content page-enter">
             <div className="dash-welcome">
-              <h2>Welcome back, Teacher 👨‍🏫</h2>
+              <h2>Welcome back, {teacher.name} 👨‍🏫</h2>
               <p>Here's your daily overview</p>
             </div>
             <div className="cards-grid">
@@ -89,6 +95,148 @@ export default function TeacherDashboard() {
             </div>
           </div>
         )
+
+      case 'calendar': {
+        const today = new Date()
+        const todayStr = today.toISOString().split('T')[0]
+        // Build week: Mon–Fri of current week
+        const dayOfWeek = today.getDay() // 0=Sun
+        const monday = new Date(today)
+        monday.setDate(today.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1))
+        const weekDays = Array.from({ length: 7 }, (_, i) => {
+          const d = new Date(monday)
+          d.setDate(monday.getDate() + i)
+          return d
+        })
+        const TEACHER_ID = teacher.id
+        const TEACHER_NAME = teacher.name
+        const CAL_SUBJECT = teacher.subject || 'Mathematics'
+        const todayConfirmed = isAttendanceConfirmed(TEACHER_ID, todayStr)
+        const dayNames = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
+        const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+        return (
+          <div className="dash-content page-enter">
+            <div className="tc-header">
+              <div className="tc-teacher-identity">
+                <img src={teacher.img} alt={teacher.name} className="tc-teacher-avatar" />
+                <div>
+                  <h2 className="tc-title">My Calendar</h2>
+                  <p className="tc-sub">{teacher.name} · {teacher.subject} · <span className="tc-id-tag">{teacher.id}</span></p>
+                </div>
+              </div>
+              <div className="tc-week-label">
+                {monthNames[monday.getMonth()]} {monday.getDate()} &ndash; {monthNames[new Date(monday.getTime()+6*86400000).getMonth()]} {new Date(monday.getTime()+6*86400000).getDate()}, {today.getFullYear()}
+              </div>
+            </div>
+
+            {/* Confirmation status banner */}
+            {todayConfirmed && (
+              <div className="tc-confirmed-banner">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="18" height="18"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
+                Attendance confirmed for today &mdash; {new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}
+              </div>
+            )}
+
+            {/* Weekly grid */}
+            <div className="tc-week-grid">
+              {weekDays.map((d, i) => {
+                const dStr = d.toISOString().split('T')[0]
+                const isToday = dStr === todayStr
+                const isWeekend = i >= 5
+                const confirmed = isAttendanceConfirmed(TEACHER_ID, dStr)
+                return (
+                  <div
+                    key={dStr}
+                    className={`tc-day-card ${isToday ? 'tc-today' : ''} ${isWeekend ? 'tc-weekend' : ''} ${confirmed ? 'tc-confirmed' : ''}`}
+                  >
+                    <div className="tc-day-head">
+                      <span className="tc-day-name">{dayNames[i]}</span>
+                      <span className="tc-day-num">{d.getDate()}</span>
+                    </div>
+
+                    {/* Schedule slots for this teacher */}
+                    <div className="tc-day-slots">
+                      {isWeekend ? (
+                        <span className="tc-no-class">No class</span>
+                      ) : (
+                        ['8:00','9:00','10:00','11:00','12:00'].map((t, si) => (
+                          <div key={t} className="tc-slot">
+                            <span className="tc-slot-time">{t}</span>
+                            <span className="tc-slot-subj">{CAL_SUBJECT}</span>
+                          </div>
+                        ))
+                      )}
+                    </div>
+
+                    {/* Confirm button — today only */}
+                    {isToday && (
+                      <div className="tc-today-action">
+                        {confirmed ? (
+                          <div className="tc-confirmed-badge">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>
+                            Confirmed
+                          </div>
+                        ) : (
+                          <button
+                            className="tc-confirm-btn tc-confirm-today"
+                            onClick={() => confirmAttendance({
+                              teacherId: TEACHER_ID,
+                              teacherName: TEACHER_NAME,
+                              subject: CAL_SUBJECT,
+                              date: dStr,
+                            })}
+                          >
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="12" height="12"><polyline points="20 6 9 17 4 12"/></svg>
+                            Confirm Today
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+
+            {/* Personal schedule summary */}
+            <div className="tc-schedule-summary">
+              <div className="tc-summary-title">This Week's Schedule</div>
+              <div className="tc-summary-list">
+                {weekDays.slice(0,5).map((d, i) => {
+                  const dStr = d.toISOString().split('T')[0]
+                  const isToday = dStr === todayStr
+                  const confirmed = isAttendanceConfirmed(TEACHER_ID, dStr)
+                  return (
+                    <div key={dStr} className={`tc-summary-row ${confirmed ? 'confirmed' : ''} ${isToday ? 'tc-sum-today' : ''}`}>
+                      <span className="tc-sum-day">{dayNames[i]}, {monthNames[d.getMonth()]} {d.getDate()}</span>
+                      <span className="tc-sum-subj">{CAL_SUBJECT} · 5 periods</span>
+                      {confirmed
+                        ? <span className="tc-sum-status confirmed">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="12" height="12"><polyline points="20 6 9 17 4 12"/></svg>
+                            Confirmed
+                          </span>
+                        : isToday
+                          ? <button
+                              className="tc-sum-confirm-btn"
+                              onClick={() => confirmAttendance({
+                                teacherId: TEACHER_ID,
+                                teacherName: TEACHER_NAME,
+                                subject: CAL_SUBJECT,
+                                date: dStr,
+                              })}
+                            >
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="11" height="11"><polyline points="20 6 9 17 4 12"/></svg>
+                              Confirm
+                            </button>
+                          : <span className="tc-sum-status pending">Pending</span>
+                      }
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          </div>
+        )
+      }
 
       case 'attendance':
         return (
@@ -116,7 +264,15 @@ export default function TeacherDashboard() {
               ))}
             </div>
             {!attendanceLocked && (
-              <button className="submit-btn" onClick={() => setAttendanceLocked(true)}>
+              <button className="submit-btn" onClick={() => {
+                setAttendanceLocked(true)
+                confirmAttendance({
+                  teacherId: 'T001',
+                  teacherName: 'Mr. Ali',
+                  subject: 'Mathematics',
+                  date: new Date().toISOString().split('T')[0],
+                })
+              }}>
                 Submit Attendance
               </button>
             )}

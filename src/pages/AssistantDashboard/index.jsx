@@ -66,6 +66,15 @@ const teacherMap = [
   ['Mr. Ali','Ms. Sara','Mr. Omar','Ms. Fatima','Mr. Ali'],
 ]
 
+// Default grade & class per slot (5 periods × 5 days)
+const defaultClassMap = [
+  [{grade:'8',cls:'A'},{grade:'8',cls:'B'},{grade:'9',cls:'A'},{grade:'7',cls:'C'},{grade:'8',cls:'A'}],
+  [{grade:'7',cls:'B'},{grade:'9',cls:'A'},{grade:'8',cls:'C'},{grade:'9',cls:'B'},{grade:'7',cls:'A'}],
+  [{grade:'9',cls:'B'},{grade:'7',cls:'A'},{grade:'8',cls:'A'},{grade:'8',cls:'C'},{grade:'9',cls:'A'}],
+  [{grade:'8',cls:'C'},{grade:'9',cls:'B'},{grade:'7',cls:'A'},{grade:'8',cls:'B'},{grade:'7',cls:'C'}],
+  [{grade:'7',cls:'A'},{grade:'8',cls:'A'},{grade:'9',cls:'C'},{grade:'7',cls:'B'},{grade:'8',cls:'B'}],
+]
+
 const allStudents = [
   { id:'S001', name:'Ali Hassan',    grade:'Grade 8', avg:'87%', rank:1, attendance:'94%', status:'Active',
     img:'https://i.pravatar.cc/120?img=12', age:14, gender:'Male',   phone:'+1 555-0101', email:'ali.hassan@hidaya.edu',
@@ -277,13 +286,24 @@ export default function AssistantDashboard() {
   const [active, setActive] = useState('overview')
   const [editMode, setEditMode] = useState(false)
   const [selectedSlot, setSelectedSlot] = useState(null)
+  // Mutable timetable state — starts from the static data
+  const [liveSubjectMap, setLiveSubjectMap] = useState(subjectMap.map(r => [...r]))
+  const [liveTeacherMap, setLiveTeacherMap] = useState(teacherMap.map(r => [...r]))
+  const [liveClassMap, setLiveClassMap] = useState(
+    defaultClassMap.map(r => r.map(c => ({ ...c })))
+  )
+  const [slotSubject, setSlotSubject] = useState('')
+  const [slotTeacher, setSlotTeacher] = useState('')
+  const [slotGrade, setSlotGrade] = useState('')
+  const [slotClass, setSlotClass] = useState('')
   const { files, updateStatus, sendFile } = useFileStore()
   const myFiles = files.filter(f => f.target?.id?.startsWith('A'))
-  const { studentResults } = useTeacherStore()
+  const { studentResults, confirmedAttendance } = useTeacherStore()
   const [profileTeacher, setProfileTeacher] = useState(null)
   const [attachTarget, setAttachTarget] = useState(null)
   const [selectedStudent, setSelectedStudent] = useState(null)
   const [studentSearch, setStudentSearch] = useState('')
+  const [scheduleSearch, setScheduleSearch] = useState('')
 
   const renderContent = () => {
     switch (active) {
@@ -295,11 +315,11 @@ export default function AssistantDashboard() {
             <div className="ast-hero-pattern" />
             <div className="ast-hero-inner">
               <div className="ast-hero-left">
-                <div className="ast-hero-badge">👨‍💼 Assistant Portal</div>
+                <div className="ast-hero-badge"> Assistant Portal</div>
                 <h1>Assistant Dashboard</h1>
                 <p>Monitor teachers, manage schedules and track performance</p>
                 <div className="ast-hero-date">
-                  📅 {new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
+                  ▦ {new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
                 </div>
               </div>
               <div className="ast-hero-stats">
@@ -315,10 +335,10 @@ export default function AssistantDashboard() {
           {/* Stat Cards */}
           <div className="ast-stats-grid">
             {[
-              { color:'#7c3aed', bg:'#ede9fe', icon:'👨‍🏫', value:'12',    label:'Total Teachers',   trend:null },
+              { color:'#7c3aed', bg:'#ede9fe', icon:'❖', value:'12',    label:'Total Teachers',   trend:null },
               { color:'#0891b2', bg:'#e0f2fe', icon:'✅',   value:'26/30', label:'Tasks Completed',  trend:'+4 today' },
               { color:'#16a34a', bg:'#dcfce7', icon:'📋',   value:'94%',   label:'Avg Attendance',   trend:'+1%' },
-              { color:'#d97706', bg:'#fef3c7', icon:'📅',   value:'5',     label:'Active Schedules', trend:null },
+              { color:'#d97706', bg:'#fef3c7', icon:'▦',   value:'5',     label:'Active Schedules', trend:null },
             ].map(s => (
               <div key={s.label} className="ast-stat-card" style={{'--sc':s.color,'--sbg':s.bg}}>
                 <div className="ast-stat-icon-box">{s.icon}</div>
@@ -368,6 +388,30 @@ export default function AssistantDashboard() {
               </button>
             </div>
           </div>
+
+          {/* Search bar */}
+          <div className="ast-sched-search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16" style={{color:'#94a3b8',flexShrink:0}}><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input
+              className="ast-sched-search"
+              type="text"
+              placeholder="Search teacher attendance (e.g. Mr. Ali)..."
+              value={scheduleSearch}
+              onChange={e => setScheduleSearch(e.target.value)}
+            />
+            {scheduleSearch && (
+              <button className="ast-sched-clear" onClick={() => setScheduleSearch('')}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" width="12" height="12"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            )}
+          </div>
+          {scheduleSearch && (
+            <div className="ast-sched-search-hint">
+              Showing attendance for: <strong>{scheduleSearch}</strong>
+              {Object.entries(timetableData).some(([n]) => n.toLowerCase().includes(scheduleSearch.toLowerCase())) ? '' : ' — no match found'}
+            </div>
+          )}
+
           {editMode && (
             <div className="ast-edit-banner">
               <div className="ast-edit-banner-icon">✨</div>
@@ -387,18 +431,48 @@ export default function AssistantDashboard() {
                 <div key={p} className="ast-tt-row">
                   <div className="ast-tt-time">{p}</div>
                   {schedule.map((d, di) => {
-                    const subj = subjectMap[pi][di]
-                    const teacher = teacherMap[pi][di]
-                    const style = timetableData[teacher]
+                    const subj = liveSubjectMap[pi][di]
+                    const teacher = liveTeacherMap[pi][di]
+                    const style = timetableData[teacher] || timetableData['Mr. Ali']
+                    const teacherId = Object.keys(timetableData).indexOf(teacher) >= 0
+                      ? `T00${Object.keys(timetableData).indexOf(teacher) + 1}` : null
+                    const todayStr = new Date().toISOString().split('T')[0]
+                    const isConfirmed = teacherId && confirmedAttendance.has(`${teacherId}|${todayStr}`)
+                    const isHighlighted = scheduleSearch &&
+                      teacher.toLowerCase().includes(scheduleSearch.toLowerCase())
+                    const isDimmed = scheduleSearch &&
+                      !teacher.toLowerCase().includes(scheduleSearch.toLowerCase())
                     return (
                       <div
                         key={d}
-                        className={`ast-tt-slot ${editMode ? 'editable' : ''}`}
+                        className={`ast-tt-slot ${editMode ? 'editable' : ''} ${isHighlighted ? 'att-highlighted' : ''} ${isDimmed ? 'att-dimmed' : ''}`}
                         style={{'--tc':style.color,'--tbg':style.bg}}
-                        onClick={() => editMode && setSelectedSlot({period:p,day:d,pi,di})}
+                        onClick={() => {
+                          if (editMode) {
+                            setSlotSubject(liveSubjectMap[pi][di])
+                            setSlotTeacher(liveTeacherMap[pi][di])
+                            setSlotGrade(liveClassMap[pi][di].grade)
+                            setSlotClass(liveClassMap[pi][di].cls)
+                            setSelectedSlot({period:p,day:d,pi,di})
+                          }
+                        }}
                       >
                         <span className="ast-tt-subj">{subj}</span>
-                        <span className="ast-tt-teacher">{teacher.split(' ')[1]}</span>
+                        <span className="ast-tt-teacher">
+                          {teacher.split(' ')[1]}
+                          {isConfirmed && (
+                            <span className="ast-att-confirmed-badge" title="Attendance confirmed">
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" width="9" height="9"><polyline points="20 6 9 17 4 12"/></svg>
+                            </span>
+                          )}
+                        </span>
+                        {(liveClassMap[pi][di].grade || liveClassMap[pi][di].cls) && (
+                          <span className="ast-tt-class-chip">
+                            {liveClassMap[pi][di].grade && `Gr.${liveClassMap[pi][di].grade}`}
+                            {liveClassMap[pi][di].grade && liveClassMap[pi][di].cls && <span className="ast-tt-chip-sep">·</span>}
+                            {liveClassMap[pi][di].cls && `Cls ${liveClassMap[pi][di].cls}`}
+                          </span>
+                        )}
                       </div>
                     )
                   })}
@@ -407,13 +481,57 @@ export default function AssistantDashboard() {
             </div>
           </div>
           <div className="ast-tt-legend">
-            {Object.entries(timetableData).map(([name, s]) => (
-              <div key={name} className="ast-legend-item">
-                <span className="ast-legend-dot" style={{background:s.color}} />
-                <span>{name}</span>
-              </div>
-            ))}
+            {Object.entries(timetableData).map(([name, s], i) => {
+              const tid = `T00${i + 1}`
+              const todayStr = new Date().toISOString().split('T')[0]
+              const confirmed = confirmedAttendance.has(`${tid}|${todayStr}`)
+              return (
+                <div key={name} className="ast-legend-item">
+                  <span className="ast-legend-dot" style={{background:s.color}} />
+                  <span>{name}</span>
+                  {confirmed && (
+                    <span className="ast-legend-confirmed">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" width="11" height="11"><polyline points="20 6 9 17 4 12"/></svg>
+                      Confirmed
+                    </span>
+                  )}
+                </div>
+              )
+            })}
           </div>
+
+          {/* Attendance Confirmation Log */}
+          {confirmedAttendance.size > 0 && (
+            <div className="ast-confirm-log">
+              <div className="ast-confirm-log-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="15" height="15"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
+                Attendance Confirmations
+                <span className="ast-confirm-log-count">{confirmedAttendance.size}</span>
+              </div>
+              <div className="ast-confirm-log-list">
+                {[...confirmedAttendance.values()].map(entry => (
+                  <div key={`${entry.teacherId}|${entry.date}`} className="ast-confirm-log-row">
+                    <div className="ast-confirm-log-avatar">
+                      {entry.teacherName.split(' ').map(w => w[0]).join('').slice(0,2)}
+                    </div>
+                    <div className="ast-confirm-log-info">
+                      <span className="ast-confirm-log-name">{entry.teacherName}</span>
+                      <span className="ast-confirm-log-meta">
+                        {entry.subject} · {new Date(entry.date).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
+                      </span>
+                    </div>
+                    <div className="ast-confirm-log-right">
+                      <span className="ast-confirm-log-time">{entry.confirmedAt}</span>
+                      <span className="ast-confirm-log-badge">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="11" height="11"><polyline points="20 6 9 17 4 12"/></svg>
+                        Confirmed
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Edit Modal */}
           {selectedSlot && (
@@ -433,30 +551,66 @@ export default function AssistantDashboard() {
                 <div className="ast-modal-body">
                   <div className="ast-form-group">
                     <label>📚 Subject</label>
-                    <select defaultValue={subjectMap[selectedSlot.pi][selectedSlot.di]}>
-                      <option>Mathematics</option>
-                      <option>Science</option>
-                      <option>English</option>
-                      <option>Arabic</option>
-                      <option>History</option>
-                      <option>PE</option>
+                    <select value={slotSubject} onChange={e => setSlotSubject(e.target.value)}>
+                      {['Mathematics','Science','English','Arabic','History','PE'].map(s => (
+                        <option key={s}>{s}</option>
+                      ))}
                     </select>
                   </div>
 
                   <div className="ast-form-group">
                     <label>👨‍🏫 Assign Teacher</label>
-                    <select defaultValue={teacherMap[selectedSlot.pi][selectedSlot.di]}>
+                    <select value={slotTeacher} onChange={e => setSlotTeacher(e.target.value)}>
                       {Object.keys(timetableData).map(t => (
                         <option key={t}>{t}</option>
                       ))}
                     </select>
                   </div>
 
+                  <div className="ast-form-row">
+                    <div className="ast-form-group">
+                      <label>🎓 Grade</label>
+                      <select value={slotGrade} onChange={e => setSlotGrade(e.target.value)}>
+                        <option value="">— Select —</option>
+                        {['1','2','3','4','5','6','7','8','9','10','11','12'].map(g => (
+                          <option key={g} value={g}>Grade {g}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="ast-form-group">
+                      <label>🏫 Class</label>
+                      <select value={slotClass} onChange={e => setSlotClass(e.target.value)}>
+                        <option value="">— Select —</option>
+                        {['A','B','C','D','E'].map(c => (
+                          <option key={c} value={c}>{c}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
                   <div className="ast-modal-actions">
                     <button className="ast-modal-cancel" onClick={() => setSelectedSlot(null)}>
                       Cancel
                     </button>
-                    <button className="ast-modal-save" onClick={() => setSelectedSlot(null)}>
+                    <button className="ast-modal-save" onClick={() => {
+                      const { pi, di } = selectedSlot
+                      setLiveSubjectMap(prev => {
+                        const next = prev.map(r => [...r])
+                        next[pi][di] = slotSubject
+                        return next
+                      })
+                      setLiveTeacherMap(prev => {
+                        const next = prev.map(r => [...r])
+                        next[pi][di] = slotTeacher
+                        return next
+                      })
+                      setLiveClassMap(prev => {
+                        const next = prev.map(r => r.map(c => ({...c})))
+                        next[pi][di] = { grade: slotGrade, cls: slotClass }
+                        return next
+                      })
+                      setSelectedSlot(null)
+                    }}>
                       <span>💾</span>
                       <span>Save Changes</span>
                     </button>
