@@ -38,14 +38,23 @@ button { cursor: pointer; font-family: inherit; }
 img, video, iframe { max-width: 100%; }
 
 /* Prevent horizontal overflow globally — use clip so sticky still works */
-html { overflow-x: clip; }
+html { overflow-x: clip; overflow-y: auto; }
 body { overflow-x: clip; }
 
 
 /* Dashboard layout shared mobile fix */
 @media (max-width: 768px) {
-  .dashboard-layout { flex-direction: column !important; }
-  .dashboard-main   { padding: 16px !important; }
+  .dashboard-layout {
+    flex-direction: column !important;
+    min-height: 100dvh;
+  }
+  .dashboard-main {
+    padding: 16px !important;
+    overflow-y: auto !important;
+    flex: 1;
+    /* Ensure content scrolls, not the whole page getting blocked */
+    -webkit-overflow-scrolling: touch;
+  }
 }
 
 @media (max-width: 480px) {

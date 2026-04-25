@@ -395,6 +395,7 @@ function AssistantModal({ assistant, onClose }) {
 
 export default function ManagerDashboard() {
   const [active, setActive] = useState('overview')
+  const [mobileOpen, setMobileOpen] = useState(false)
   const [taskForm, setTaskForm] = useState({ assignee:'', task:'', due:'' })
   const [tasks, setTasks] = useState([])
   const [selectedStudent, setSelectedStudent] = useState(null)
@@ -876,7 +877,7 @@ export default function ManagerDashboard() {
 
   return (
     <div className="dashboard-layout">
-      <Sidebar role="manager" items={sidebarItems} active={active} onSelect={setActive} />
+      <Sidebar role="manager" items={sidebarItems} active={active} onSelect={setActive} mobileOpen={mobileOpen} onMobileToggle={setMobileOpen} />
       <main className="dashboard-main">
         {renderContent()}
         {selectedStudent   && <StudentModal   student={selectedStudent}     onClose={()=>setSelectedStudent(null)} />}

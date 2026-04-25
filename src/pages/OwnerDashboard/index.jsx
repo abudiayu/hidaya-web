@@ -180,6 +180,7 @@ function AttachModal({ target, onClose, onSend }) {
 // ── Main Component ────────────────────────────────────────────────────────────
 export default function OwnerDashboard() {
   const [active, setActive] = useState('overview')
+  const [mobileOpen, setMobileOpen] = useState(false)
   const [detailPerson, setDetailPerson] = useState(null)
   const [detailType, setDetailType] = useState(null)
   const [attachTarget, setAttachTarget] = useState(null)
@@ -860,7 +861,7 @@ export default function OwnerDashboard() {
 
   return (
     <div className="dashboard-layout">
-      <Sidebar role="owner" items={sidebarItems} active={active} onSelect={setActive} />
+      <Sidebar role="owner" items={sidebarItems} active={active} onSelect={setActive} mobileOpen={mobileOpen} onMobileToggle={setMobileOpen} />
       <main className="dashboard-main">
         {renderContent()}
         {detailPerson && <DetailModal person={detailPerson} type={detailType} onClose={closeDetail}/>}

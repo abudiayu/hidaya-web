@@ -20,6 +20,7 @@ const students = ['Ali Hassan', 'Sara Ahmed', 'Omar Khalid', 'Fatima Noor', 'Yus
 
 export default function TeacherDashboard() {
   const [active, setActive] = useState('overview')
+  const [mobileOpen, setMobileOpen] = useState(false)
   const { files, updateStatus } = useFileStore()
   const myFiles = files.filter(f => f.target?.id?.startsWith('T'))
   const { addTopic, submitResults, confirmAttendance, isAttendanceConfirmed, topics, studentResults } = useTeacherStore()
@@ -821,7 +822,7 @@ export default function TeacherDashboard() {
 
   return (
     <div className="dashboard-layout">
-      <Sidebar role="teacher" items={sidebarItems} active={active} onSelect={setActive} />
+      <Sidebar role="teacher" items={sidebarItems} active={active} onSelect={setActive} mobileOpen={mobileOpen} onMobileToggle={setMobileOpen} />
       <main className="dashboard-main">{renderContent()}</main>
     </div>
   )

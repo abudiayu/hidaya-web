@@ -300,6 +300,7 @@ function AttachModal({ target, onClose, onSend }) {
 
 export default function AssistantDashboard() {
   const [active, setActive] = useState('overview')
+  const [mobileOpen, setMobileOpen] = useState(false)
   const [editMode, setEditMode] = useState(false)
   const [selectedSlot, setSelectedSlot] = useState(null)
   // Mutable timetable state — starts from the static data
@@ -1178,7 +1179,7 @@ export default function AssistantDashboard() {
 
   return (
     <div className="dashboard-layout">
-      <Sidebar role="assistant" items={sidebarItems} active={active} onSelect={setActive} />
+      <Sidebar role="assistant" items={sidebarItems} active={active} onSelect={setActive} mobileOpen={mobileOpen} onMobileToggle={setMobileOpen} />
       <main className="dashboard-main">
         {renderContent()}
         {profileTeacher && <TeacherProfile teacher={profileTeacher} role="assistant" onClose={() => setProfileTeacher(null)} />}
