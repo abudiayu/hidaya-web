@@ -4,23 +4,25 @@ import DashboardCard from '../../components/DashboardCard'
 import { useFileStore } from '../../context/FileStore'
 import { useTeacherStore } from '../../context/TeacherStore'
 import { useAuth } from '../../context/AuthStore'
+import { useLang } from '../../context/LangContext'
 import './style.css'
-
-const sidebarItems = [
-  { id: 'overview',    icon: '🏠', label: 'Overview' },
-  { id: 'calendar',    icon: '📅', label: 'My Calendar' },
-  { id: 'attendance',  icon: '📋', label: 'Attendance' },
-  { id: 'topics',      icon: '📚', label: 'Daily Topics' },
-  { id: 'results',     icon: '📊', label: 'Results' },
-  { id: 'view',        icon: '👁️',  label: 'View Submitted' },
-  { id: 'files',       icon: '📎', label: 'Received Files' },
-]
 
 const students = ['Ali Hassan', 'Sara Ahmed', 'Omar Khalid', 'Fatima Noor', 'Yusuf Ibrahim']
 
 export default function TeacherDashboard() {
   const [active, setActive] = useState('overview')
   const [mobileOpen, setMobileOpen] = useState(false)
+  const { t } = useLang()
+
+  const sidebarItems = [
+    { id: 'overview',   icon: '🏠', label: t('overview') },
+    { id: 'calendar',   icon: '📅', label: t('myCalendar') },
+    { id: 'attendance', icon: '📋', label: t('attendance') },
+    { id: 'topics',     icon: '📚', label: t('dailyTopics') },
+    { id: 'results',    icon: '📊', label: t('results') },
+    { id: 'view',       icon: '👁️',  label: t('viewSubmitted') },
+    { id: 'files',      icon: '📎', label: t('receivedFiles') },
+  ]
   const { files, updateStatus } = useFileStore()
   const myFiles = files.filter(f => f.target?.id?.startsWith('T'))
   const { addTopic, submitResults, confirmAttendance, isAttendanceConfirmed, topics, studentResults } = useTeacherStore()
@@ -98,9 +100,9 @@ export default function TeacherDashboard() {
 
         // Alerts
         const alerts = []
-        if (!todayConfirmed) alerts.push({ type: 'warn', msg: 'Attendance not confirmed for today' })
-        if (newFiles.length) alerts.push({ type: 'info', msg: `${newFiles.length} new file${newFiles.length > 1 ? 's' : ''} received` })
-        if (!topicLocked) alerts.push({ type: 'warn', msg: 'Daily topic not submitted yet' })
+        if (!todayConfirmed) alerts.push({ type: 'warn', msg: t('confirmAttendance') })
+        if (newFiles.length) alerts.push({ type: 'info', msg: `${newFiles.length} ${newFiles.length > 1 ? t('newFilesPlural') : t('newFiles')}` })
+        if (!topicLocked) alerts.push({ type: 'warn', msg: t('dailyTopics') })
 
         return (
           <div className="dash-content page-enter">
@@ -544,8 +546,8 @@ export default function TeacherDashboard() {
       case 'topics':
         return (
           <div className="dash-content page-enter">
-            <h2 className="section-heading">📚 Daily Topic Submission</h2>
-            {topicLocked && <div className="locked-banner">🔒 Topic submitted — locked for today</div>}
+            <h2 className="section-heading">{t('dailyTopicSubmission')}</h2>
+            {topicLocked && <div className="locked-banner">{t('topicSubmittedLocked')}</div>}
             <div className="form-card">
               <div className="form-group">
                 <label>Lesson Topic</label>
@@ -736,8 +738,8 @@ export default function TeacherDashboard() {
       case 'view':
         return (
           <div className="dash-content page-enter">
-            <h2 className="section-heading">👁️ View Submitted Data</h2>
-            <div className="readonly-notice">🔒 Submitted data is READ-ONLY (cannot be edited)</div>
+            <h2 className="section-heading">{t('viewSubmitted')}</h2>
+            <div className="readonly-notice">{t('readOnly')}</div>
             <div className="view-sections">
               <div className="view-block">
                 <h3>Attendance Records</h3>

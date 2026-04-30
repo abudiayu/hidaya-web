@@ -2,16 +2,8 @@ import { useState, useRef } from 'react'
 import Sidebar from '../../components/Sidebar'
 import { useFileStore } from '../../context/FileStore'
 import TeacherProfile from '../../components/TeacherProfile'
+import { useLang } from '../../context/LangContext'
 import './style.css'
-
-const sidebarItems = [
-  { id: 'overview',   icon: '⊞', label: 'Overview' },
-  { id: 'students',   icon: '◎', label: 'Students' },
-  { id: 'teachers',   icon: '◈', label: 'Teachers' },
-  { id: 'assistants', icon: '◇', label: 'Assistants' },
-  { id: 'tasks',      icon: '◆', label: 'Assign Tasks' },
-  { id: 'reports',    icon: '▦', label: 'Reports' },
-]
 
 const students = [
   { id:'S001', name:'Ali Hassan',    grade:'Grade 8', avg:'87%', rank:1, img:'https://i.pravatar.cc/120?img=12', age:14, gender:'Male',   phone:'+1 555-0101', email:'ali.hassan@hidaya.edu',    attendance:'94%', status:'Active',
@@ -396,6 +388,18 @@ function AssistantModal({ assistant, onClose }) {
 export default function ManagerDashboard() {
   const [active, setActive] = useState('overview')
   const [mobileOpen, setMobileOpen] = useState(false)
+  const { t } = useLang()
+
+  const sidebarItems = [
+    { id: 'overview',   icon: '⊞', label: t('overview') },
+    { id: 'students',   icon: '◎', label: t('students') },
+    { id: 'teachers',   icon: '◈', label: t('teachers') },
+    { id: 'assistants', icon: '◇', label: t('assistants') },
+    { id: 'tasks',      icon: '◆', label: t('assignTasks') },
+    { id: 'results',    icon: '▤', label: t('studentResultsLabel') },
+    { id: 'reports',    icon: '▦', label: t('reports') },
+  ]
+  const [resTerm, setResTerm] = useState('sem1')
   const [taskForm, setTaskForm] = useState({ assignee:'', task:'', due:'' })
   const [tasks, setTasks] = useState([])
   const [selectedStudent, setSelectedStudent] = useState(null)
@@ -870,6 +874,164 @@ export default function ManagerDashboard() {
           </div>
         </div>
       )
+
+      case 'results': {
+        const semesterData = {
+          sem1: [
+            { id:'S001', name:'Ali Hassan',    grade:'Grade 8', img:'https://i.pravatar.cc/80?img=12', subjects:[{n:'Math',s:88},{n:'Science',s:82},{n:'English',s:85},{n:'Arabic',s:90},{n:'History',s:78}] },
+            { id:'S002', name:'Sara Ahmed',    grade:'Grade 8', img:'https://i.pravatar.cc/80?img=45', subjects:[{n:'Math',s:76},{n:'Science',s:80},{n:'English',s:84},{n:'Arabic',s:78},{n:'History',s:79}] },
+            { id:'S003', name:'Omar Khalid',   grade:'Grade 9', img:'https://i.pravatar.cc/80?img=33', subjects:[{n:'Math',s:72},{n:'Science',s:77},{n:'English',s:80},{n:'Arabic',s:75},{n:'History',s:74}] },
+            { id:'S004', name:'Fatima Noor',   grade:'Grade 9', img:'https://i.pravatar.cc/80?img=47', subjects:[{n:'Math',s:93},{n:'Science',s:90},{n:'English',s:87},{n:'Arabic',s:92},{n:'History',s:85}] },
+            { id:'S005', name:'Yusuf Ibrahim', grade:'Grade 7', img:'https://i.pravatar.cc/80?img=68', subjects:[{n:'Math',s:68},{n:'Science',s:72},{n:'English',s:75},{n:'Arabic',s:70},{n:'History',s:71}] },
+          ],
+          sem2: [
+            { id:'S001', name:'Ali Hassan',    grade:'Grade 8', img:'https://i.pravatar.cc/80?img=12', subjects:[{n:'Math',s:90},{n:'Science',s:85},{n:'English',s:88},{n:'Arabic',s:92},{n:'History',s:80}] },
+            { id:'S002', name:'Sara Ahmed',    grade:'Grade 8', img:'https://i.pravatar.cc/80?img=45', subjects:[{n:'Math',s:78},{n:'Science',s:84},{n:'English',s:88},{n:'Arabic',s:80},{n:'History',s:82}] },
+            { id:'S003', name:'Omar Khalid',   grade:'Grade 9', img:'https://i.pravatar.cc/80?img=33', subjects:[{n:'Math',s:75},{n:'Science',s:80},{n:'English',s:82},{n:'Arabic',s:78},{n:'History',s:79}] },
+            { id:'S004', name:'Fatima Noor',   grade:'Grade 9', img:'https://i.pravatar.cc/80?img=47', subjects:[{n:'Math',s:95},{n:'Science',s:92},{n:'English',s:89},{n:'Arabic',s:94},{n:'History',s:88}] },
+            { id:'S005', name:'Yusuf Ibrahim', grade:'Grade 7', img:'https://i.pravatar.cc/80?img=68', subjects:[{n:'Math',s:70},{n:'Science',s:75},{n:'English',s:78},{n:'Arabic',s:72},{n:'History',s:74}] },
+          ],
+        }
+        const avg = (subjects) => Math.round(subjects.reduce((a,s)=>a+s.s,0)/subjects.length)
+        const gradeColor = (a) => a>=85?'#16a34a':a>=70?'#0891b2':a>=60?'#d97706':'#dc2626'
+
+        const sem1 = semesterData.sem1
+        const sem2 = semesterData.sem2
+        const final = sem1.map((s,i) => ({
+          ...s,
+          subjects: s.subjects.map((sub,j) => ({
+            n: sub.n,
+            s1: sub.s,
+            s2: sem2[i].subjects[j].s,
+            final: Math.round((sub.s + sem2[i].subjects[j].s) / 2)
+          }))
+        }))
+
+        const tabs = [
+          { key:'sem1', label:'Semester One' },
+          { key:'sem2', label:'Semester Two' },
+          { key:'final', label:'Final Year Result' },
+        ]
+
+        const currentData = resTerm === 'sem1' ? sem1 : resTerm === 'sem2' ? sem2 : final
+
+        // Compute total out of 100 for each student: sum of scores / (num subjects * 100) * 100
+        const getTotal = (student) => {
+          const subjects = student.subjects
+          const sum = resTerm === 'final'
+            ? subjects.reduce((a,s) => a + s.final, 0)
+            : subjects.reduce((a,s) => a + s.s, 0)
+          return Math.round((sum / (subjects.length * 100)) * 100)
+        }
+
+        // Rank students by total (highest = #1)
+        const ranked = [...currentData]
+          .map(s => ({ ...s, total: getTotal(s) }))
+          .sort((a,b) => b.total - a.total)
+          .map((s, i) => ({ ...s, rank: i + 1 }))
+          .sort((a,b) => a.id.localeCompare(b.id)) // restore original order for display
+
+        return (
+          <div className="dash-content page-enter">
+            <div className="mgr-list-header">
+              <h2 className="mgr-section-title">Student Results</h2>
+            </div>
+
+            {/* Term tabs */}
+            <div className="res-tabs">
+              {tabs.map(t => (
+                <button
+                  key={t.key}
+                  className={`res-tab ${resTerm === t.key ? 'res-tab-active' : ''}`}
+                  onClick={() => setResTerm(t.key)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Results table */}
+            <div className="res-table-outer">
+            <div className="res-table-wrap">
+              <div className="res-table-head">
+                <div className="res-col-name">Student</div>
+                <div className="res-col-grade">Grade</div>
+                {(resTerm === 'final' ? final[0] : sem1[0]).subjects.map(s => (
+                  <div key={s.n} className="res-col-subj">{s.n}</div>
+                ))}
+                <div className="res-col-avg">Total /100</div>
+                <div className="res-col-grade2">Rank</div>
+              </div>
+
+              {ranked.map(student => {
+                const subjects = student.subjects
+                const gc = gradeColor(student.total)
+                return (
+                  <div key={student.id} className="res-table-row">
+                    {/* Student info */}
+                    <div className="res-col-name">
+                      <img src={student.img} alt={student.name} className="res-student-img" />
+                      <div>
+                        <div className="res-student-name">{student.name}</div>
+                        <div className="res-student-id">{student.id}</div>
+                      </div>
+                    </div>
+                    <div className="res-col-grade">{student.grade}</div>
+
+                    {/* Subjects as horizontal pills */}
+                    <div className="res-subjects-wrap">
+                    {subjects.map(s => {
+                      const score = resTerm === 'final' ? s.final : s.s
+                      const sc = gradeColor(score)
+                      return (
+                        <div key={s.n} className="res-col-subj">
+                          <span className="res-subj-label-mob">{s.n}</span>
+                          <span className="res-score" style={{color:sc}}>{score}</span>
+                          {resTerm === 'final' && (
+                            <div className="res-final-detail">
+                              <span>{s.s1}</span>
+                              <span className="res-sep">/</span>
+                              <span>{s.s2}</span>
+                            </div>
+                          )}
+                        </div>
+                      )
+                    })}
+                    </div>
+
+                    {/* Total + Rank */}
+                    <div className="res-col-avg">
+                      <span className="res-avg-val" style={{color:gc}}>{student.total}/100</span>
+                      {/* Rank shown here on mobile (grade2 col hidden) */}
+                      <span className="res-rank-badge res-rank-mob" style={{
+                        background: student.rank===1?'#fef3c7':student.rank===2?'#f1f5f9':student.rank===3?'#fce7f3':'var(--bg)',
+                        color: student.rank===1?'#92400e':student.rank===2?'#475569':student.rank===3?'#9d174d':'var(--text-muted)',
+                        border: `1.5px solid ${student.rank===1?'#fcd34d':student.rank===2?'#cbd5e1':student.rank===3?'#f9a8d4':'var(--border)'}`,
+                      }}>#{student.rank}</span>
+                    </div>
+                    <div className="res-col-grade2">
+                      <span className="res-rank-badge" style={{
+                        background: student.rank===1?'#fef3c7':student.rank===2?'#f1f5f9':student.rank===3?'#fce7f3':'var(--bg)',
+                        color: student.rank===1?'#92400e':student.rank===2?'#475569':student.rank===3?'#9d174d':'var(--text-muted)',
+                        border: `1.5px solid ${student.rank===1?'#fcd34d':student.rank===2?'#cbd5e1':student.rank===3?'#f9a8d4':'var(--border)'}`,
+                      }}>
+                        #{student.rank}
+                      </span>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+            </div>
+
+            {resTerm === 'final' && (
+              <div className="res-final-note">
+                S1 / S2 shown below each score &middot; Total = sum of all subjects &divide; (subjects &times; 100) &times; 100
+              </div>
+            )}
+          </div>
+        )
+      }
 
       default: return null
     }

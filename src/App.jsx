@@ -3,6 +3,7 @@ import './App.css'
 import { FileStoreProvider } from './context/FileStore'
 import { TeacherStoreProvider } from './context/TeacherStore'
 import { AuthProvider } from './context/AuthStore'
+import { LangProvider } from './context/LangContext'
 import HomePage from './pages/Home'
 import RoleSelectPage from './pages/RoleSelect'
 import LoginPage from './pages/Login'
@@ -14,9 +15,10 @@ import ParentPortal from './pages/ParentPortal'
 
 export default function App() {
   return (
-    <AuthProvider>
-      <FileStoreProvider>
-        <TeacherStoreProvider>
+    <LangProvider>
+      <AuthProvider>
+        <FileStoreProvider>
+          <TeacherStoreProvider>
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<HomePage />} />
@@ -32,5 +34,6 @@ export default function App() {
         </TeacherStoreProvider>
       </FileStoreProvider>
     </AuthProvider>
+    </LangProvider>
   )
 }

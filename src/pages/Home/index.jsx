@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useRef, useState, useEffect, useCallback } from 'react'
 import Navbar from '../../components/Navbar'
+import { useLang } from '../../context/LangContext'
 import './style.css'
 
 const roles = [
@@ -79,6 +80,7 @@ const academics = [
 
 export default function HomePage() {
   const navigate = useNavigate()
+  const { t } = useLang()
   const iframeRef = useRef(null)
   const playerRef = useRef(null)
   const progressInterval = useRef(null)
@@ -90,6 +92,28 @@ export default function HomePage() {
   const [showVolume, setShowVolume] = useState(false)
   const [current, setCurrent] = useState(0)
   const [duration, setDuration] = useState(0)
+
+  // Modal state
+  const [showJoin, setShowJoin] = useState(false)
+  const [showContact, setShowContact] = useState(false)
+  const [joinForm, setJoinForm] = useState({ name:'', email:'', phone:'', role:'Student', message:'' })
+  const [parentForm, setParentForm] = useState({ parentName:'', parentPhone:'', parentEmail:'', childName:'', childAge:'', childGrade:'', notes:'' })
+  const [joinSent, setJoinSent] = useState(false)
+  const [contactForm, setContactForm] = useState({ name:'', email:'', message:'' })
+  const [contactSent, setContactSent] = useState(false)
+
+  const handleJoinSubmit = (e) => {
+    e.preventDefault()
+    setJoinSent(true)
+    setTimeout(() => { setShowJoin(false); setJoinSent(false); setJoinForm({ name:'', email:'', phone:'', role:'Student', message:'' }) }, 2000)
+  }
+
+  const handleContactSubmit = (e) => {
+    e.preventDefault()
+    window.location.href = `mailto:manager@hidaya.edu?subject=Message from ${contactForm.name}&body=${encodeURIComponent(contactForm.message)}%0A%0AFrom: ${contactForm.name}%0AEmail: ${contactForm.email}`
+    setContactSent(true)
+    setTimeout(() => { setShowContact(false); setContactSent(false); setContactForm({ name:'', email:'', message:'' }) }, 2000)
+  }
 
   // Load YouTube IFrame API
   useEffect(() => {
@@ -196,27 +220,22 @@ export default function HomePage() {
         </div>
         <div className="hero-pattern" />
         <div className="hero-inner">
-          <div className="hero-bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
-          <div className="hero-badge">☪ Islamic Academy — Est. 2010</div>
+          <div className="hero-bismillah">{t('bismillah')}</div>
+          <div className="hero-badge">{t('heroBadge')}</div>
           <h1 className="hero-title">
-            Welcome to<br />
-            <span className="hero-name">Hidaya</span><br />
-            <span className="hero-sub-title">Islamic Academy</span>
+            {t('heroWelcome')}<br />
+            <span className="hero-name">{t('heroName')}</span><br />
+            <span className="hero-sub-title">{t('heroSubTitle')}</span>
           </h1>
-          <p className="hero-tagline">
-            "Seeking knowledge is an obligation upon every Muslim." — Prophet Muhammad ﷺ
-          </p>
-          <p className="hero-desc">
-            Nurturing minds with Islamic values and academic excellence.
-            A complete school management system for students, teachers, parents and staff.
-          </p>
+          <p className="hero-tagline">{t('heroTagline')}</p>
+          <p className="hero-desc">{t('heroDesc')}</p>
           <div className="hero-actions">
             <button className="hero-btn-primary" onClick={() => navigate('/role-select')}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16">
                 <rect x="3" y="11" width="18" height="11" rx="2"/>
                 <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
               </svg>
-              Staff Login
+              {t('staffLogin')}
             </button>
             <button className="hero-btn-secondary" onClick={() => navigate('/parent-portal')}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16">
@@ -225,7 +244,7 @@ export default function HomePage() {
                 <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
                 <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
               </svg>
-              Parent Portal
+              {t('parentPortal')}
             </button>
           </div>
           <div className="hero-stats">
@@ -674,16 +693,30 @@ export default function HomePage() {
       </section>
 
       {/* CTA */}
-      <section className="cta-section">
-        <div className="cta-pattern" />
-        <div className="cta-inner">
-          <div className="cta-arabic">اللَّهُمَّ انْفَعْنَا بِمَا عَلَّمْتَنَا</div>
-          <h2>Ready to Get Started?</h2>
-          <p>Access your personalized dashboard and stay connected with Hidaya Academy.</p>
-          <div className="cta-buttons">
-            <button className="hero-btn-primary" onClick={() => navigate('/role-select')}>Staff Login</button>
-            <button className="hero-btn-secondary" onClick={() => navigate('/parent-portal')}>Parent Portal</button>
+      {/* Map Section */}
+      <section className="map-section" id="contact">
+        <div className="map-header">
+          <div className="map-header-inner">
+            <div className="map-label">Find Us</div>
+            <h2 className="map-title">Visit Hidaya Islamic Academy</h2>
+            <p className="map-sub">Come visit us — we would love to welcome you to our campus.</p>
           </div>
+          <div className="map-actions">
+            <button className="hero-btn-primary" onClick={() => setShowJoin(true)}>Join Us</button>
+            <button className="hero-btn-secondary" onClick={() => setShowContact(true)}>Contact Manager</button>
+          </div>
+        </div>
+        <div className="map-embed-wrap">
+          <iframe
+            title="Hidaya Islamic Academy — Kombolcha, Kebele 8"
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15722.4!2d39.7434!3d11.0816!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1644c6b0b0b0b0b1%3A0x0!2sKombolcha%2C+Kebele+8%2C+Ethiopia!5e0!3m2!1sen!2set!4v1700000000000!5m2!1sen!2set"
+            width="100%"
+            height="100%"
+            style={{ border: 0 }}
+            allowFullScreen=""
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
         </div>
       </section>
 
@@ -722,6 +755,180 @@ export default function HomePage() {
           <span className="footer-hadith">"Seek knowledge from the cradle to the grave"</span>
         </div>
       </footer>
+
+      {/* ── Join Us Modal ── */}
+      {showJoin && (
+        <div className="hm-overlay" onClick={() => setShowJoin(false)}>
+          <div className="hm-modal" onClick={e => e.stopPropagation()}>
+            <button className="hm-close" onClick={() => setShowJoin(false)}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+
+            {joinSent ? (
+              <div className="hm-success">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="48" height="48"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
+                <h3>Application Submitted!</h3>
+                <p>We will review your application and contact you soon.</p>
+              </div>
+            ) : (
+              <>
+                <div className="hm-modal-head">
+                  <div className="hm-modal-icon" style={{background:'linear-gradient(135deg,#c9a84c,#e8c96a)'}}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#0a2416" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="20" height="20"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                  </div>
+                  <div>
+                    <h3 className="hm-modal-title">Join Hidaya Academy</h3>
+                    <p className="hm-modal-sub">Select your role to get started</p>
+                  </div>
+                </div>
+
+                {/* Role selector */}
+                <div className="hm-field" style={{marginBottom: 16}}>
+                  <label>I am joining as</label>
+                  <select value={joinForm.role} onChange={e => setJoinForm({...joinForm, role: e.target.value})}>
+                    <option>Student</option>
+                    <option>Teacher</option>
+                    <option>Parent</option>
+                    <option>Staff</option>
+                  </select>
+                </div>
+
+                {/* Parent registration form */}
+                {joinForm.role === 'Parent' ? (
+                  <form className="hm-form" onSubmit={handleJoinSubmit}>
+                    <div className="hm-section-label">Parent Information</div>
+                    <div className="hm-field">
+                      <label>Parent Full Name</label>
+                      <input type="text" placeholder="Your full name" required value={parentForm.parentName} onChange={e => setParentForm({...parentForm, parentName: e.target.value})} />
+                    </div>
+                    <div className="hm-row">
+                      <div className="hm-field">
+                        <label>Phone Number</label>
+                        <input type="tel" placeholder="+251 9XX XXX XXX" required value={parentForm.parentPhone} onChange={e => setParentForm({...parentForm, parentPhone: e.target.value})} />
+                      </div>
+                      <div className="hm-field">
+                        <label>Email Address</label>
+                        <input type="email" placeholder="your@email.com" value={parentForm.parentEmail} onChange={e => setParentForm({...parentForm, parentEmail: e.target.value})} />
+                      </div>
+                    </div>
+
+                    <div className="hm-section-label" style={{marginTop:8}}>Child Information</div>
+                    <div className="hm-field">
+                      <label>Child Full Name</label>
+                      <input type="text" placeholder="Child's full name" required value={parentForm.childName} onChange={e => setParentForm({...parentForm, childName: e.target.value})} />
+                    </div>
+                    <div className="hm-row">
+                      <div className="hm-field">
+                        <label>Child Age</label>
+                        <input type="number" placeholder="e.g. 10" min="4" max="20" required value={parentForm.childAge} onChange={e => setParentForm({...parentForm, childAge: e.target.value})} />
+                      </div>
+                      <div className="hm-field">
+                        <label>Applying for Grade</label>
+                        <select value={parentForm.childGrade} onChange={e => setParentForm({...parentForm, childGrade: e.target.value})}>
+                          <option value="">Select grade</option>
+                          {['Grade 1','Grade 2','Grade 3','Grade 4','Grade 5','Grade 6','Grade 7','Grade 8','Grade 9','Grade 10','Grade 11','Grade 12'].map(g => <option key={g}>{g}</option>)}
+                        </select>
+                      </div>
+                    </div>
+                    <div className="hm-field">
+                      <label>Additional Notes (optional)</label>
+                      <textarea placeholder="Any special requirements or notes..." rows={2} value={parentForm.notes} onChange={e => setParentForm({...parentForm, notes: e.target.value})} />
+                    </div>
+                    <button type="submit" className="hm-submit">Apply Now</button>
+                  </form>
+                ) : (
+                  /* General form for other roles */
+                  <form className="hm-form" onSubmit={handleJoinSubmit}>
+                    <div className="hm-field">
+                      <label>Full Name</label>
+                      <input type="text" placeholder="Your full name" required value={joinForm.name} onChange={e => setJoinForm({...joinForm, name: e.target.value})} />
+                    </div>
+                    <div className="hm-field">
+                      <label>Email Address</label>
+                      <input type="email" placeholder="your@email.com" required value={joinForm.email} onChange={e => setJoinForm({...joinForm, email: e.target.value})} />
+                    </div>
+                    <div className="hm-field">
+                      <label>Phone Number</label>
+                      <input type="tel" placeholder="+251 9XX XXX XXX" value={joinForm.phone} onChange={e => setJoinForm({...joinForm, phone: e.target.value})} />
+                    </div>
+                    <div className="hm-field">
+                      <label>Message (optional)</label>
+                      <textarea placeholder="Tell us about yourself..." rows={3} value={joinForm.message} onChange={e => setJoinForm({...joinForm, message: e.target.value})} />
+                    </div>
+                    <button type="submit" className="hm-submit">Apply Now</button>
+                  </form>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ── Contact Manager Modal ── */}
+      {showContact && (
+        <div className="hm-overlay" onClick={() => setShowContact(false)}>
+          <div className="hm-modal" onClick={e => e.stopPropagation()}>
+            <button className="hm-close" onClick={() => setShowContact(false)}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            {contactSent ? (
+              <div className="hm-success">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="48" height="48"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
+                <h3>Message Sent!</h3>
+                <p>Your email client will open to complete sending.</p>
+              </div>
+            ) : (
+              <>
+                <div className="hm-modal-head">
+                  <div className="hm-modal-icon" style={{background:'linear-gradient(135deg,#0891b2,#06b6d4)'}}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="20" height="20"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.82a16 16 0 0 0 6.29 6.29l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  </div>
+                  <div>
+                    <h3 className="hm-modal-title">Contact Manager</h3>
+                    <p className="hm-modal-sub">Reach out directly to the academy manager</p>
+                  </div>
+                </div>
+
+                {/* Manager contact info */}
+                <div className="hm-contact-info">
+                  <div className="hm-contact-row">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.82a16 16 0 0 0 6.29 6.29l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    <div>
+                      <div className="hm-contact-label">Phone</div>
+                      <a href="tel:+251912345678" className="hm-contact-val">+251 91 234 5678</a>
+                    </div>
+                  </div>
+                  <div className="hm-contact-row">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    <div>
+                      <div className="hm-contact-label">Email</div>
+                      <a href="mailto:manager@hidaya.edu" className="hm-contact-val">manager@hidaya.edu</a>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="hm-divider">Or send a message</div>
+
+                <form className="hm-form" onSubmit={handleContactSubmit}>
+                  <div className="hm-field">
+                    <label>Your Name</label>
+                    <input type="text" placeholder="Full name" required value={contactForm.name} onChange={e => setContactForm({...contactForm, name: e.target.value})} />
+                  </div>
+                  <div className="hm-field">
+                    <label>Your Email</label>
+                    <input type="email" placeholder="your@email.com" required value={contactForm.email} onChange={e => setContactForm({...contactForm, email: e.target.value})} />
+                  </div>
+                  <div className="hm-field">
+                    <label>Message</label>
+                    <textarea placeholder="Write your message..." rows={4} required value={contactForm.message} onChange={e => setContactForm({...contactForm, message: e.target.value})} />
+                  </div>
+                  <button type="submit" className="hm-submit hm-submit-blue">Send Message</button>
+                </form>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

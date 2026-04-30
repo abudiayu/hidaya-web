@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAuth, TEACHER_ACCOUNTS } from '../../context/AuthStore'
+import { useLang } from '../../context/LangContext'
 import './style.css'
 
 const roleConfig = {
@@ -62,6 +63,7 @@ const roleConfig = {
 export default function LoginPage() {
   const { role } = useParams()
   const navigate = useNavigate()
+  const { t } = useLang()
   const { login } = useAuth()
   const config = roleConfig[role] || roleConfig.teacher
   const [form, setForm] = useState({ id: '', password: '' })
@@ -132,12 +134,12 @@ export default function LoginPage() {
               <span style={{ color: config.color }}>{config.icon}</span>
             </div>
             <h2 style={{ color: config.color }}>{config.label} Login</h2>
-            <p>Enter your credentials to access your dashboard</p>
+            <p>{t('enterCredentials')}</p>
           </div>
 
           <form className="login-form" onSubmit={handleSubmit}>
             <div className="login-form-group">
-              <label>Staff ID / Username</label>
+              <label>{t('staffId')}</label>
               <div className="login-input-wrap">
                 <span className="login-input-icon">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16">
@@ -199,11 +201,11 @@ export default function LoginPage() {
                   <svg className="login-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" width="16" height="16">
                     <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
                   </svg>
-                  Signing in...
+                  {t('signingIn')}
                 </span>
               ) : (
                 <span className="login-submit-inner">
-                  Sign in as {config.label}
+                  {t('signInAs')} {config.label}
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="15" height="15">
                     <line x1="5" y1="12" x2="19" y2="12"/>
                     <polyline points="12 5 19 12 12 19"/>
