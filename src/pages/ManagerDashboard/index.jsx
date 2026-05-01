@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Sidebar from '../../components/Sidebar'
 import { useFileStore } from '../../context/FileStore'
 import TeacherProfile from '../../components/TeacherProfile'
@@ -385,6 +385,256 @@ function AssistantModal({ assistant, onClose }) {
   )
 }
 
+function PaymentStatusPanel() {
+  const [studentsData, setStudentsData] = useState([])
+  const [searchTerm, setSearchTerm] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [updatingId, setUpdatingId] = useState(null)
+
+  const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000'
+  const FALLBACK_STUDENTS = useMemo(() => ([
+    { _id: 'S001', name: 'Ali Hassan', studentId: 'S001', isPaid: true, paymentDate: '2026-01-09' },
+    { _id: 'S002', name: 'Sara Ahmed', studentId: 'S002', isPaid: false, paymentDate: null },
+    { _id: 'S003', name: 'Omar Khalid', studentId: 'S003', isPaid: true, paymentDate: '2026-01-11' },
+    { _id: 'S004', name: 'Fatima Noor', studentId: 'S004', isPaid: false, paymentDate: null },
+    { _id: 'S005', name: 'Yusuf Ibrahim', studentId: 'S005', isPaid: true, paymentDate: '2026-01-14' },
+    { _id: 'S006', name: 'Amina Tesfaye', studentId: 'S006', isPaid: true, paymentDate: '2026-01-07' },
+    { _id: 'S007', name: 'Bilal Mohammed', studentId: 'S007', isPaid: false, paymentDate: null },
+    { _id: 'S008', name: 'Hana Bekele', studentId: 'S008', isPaid: true, paymentDate: '2026-01-13' },
+    { _id: 'S009', name: 'Dawit Alemu', studentId: 'S009', isPaid: false, paymentDate: null },
+    { _id: 'S010', name: 'Meron Abate', studentId: 'S010', isPaid: true, paymentDate: '2026-01-18' },
+    { _id: 'S011', name: 'Nati Solomon', studentId: 'S011', isPaid: false, paymentDate: null },
+    { _id: 'S012', name: 'Ruth Daniel', studentId: 'S012', isPaid: true, paymentDate: '2026-01-20' },
+  ]), [])
+
+  const loadPaymentData = useCallback(async () => {
+    try {
+      setLoading(true)
+      setError('')
+      const response = await fetch(`${API_BASE}/api/students/payment-status`)
+      if (!response.ok) {
+        throw new Error('Failed to load payment status data')
+      }
+      const data = await response.json()
+      setStudentsData(Array.isArray(data) ? data : [])
+    } catch (err) {
+      setStudentsData(FALLBACK_STUDENTS)
+      setError('Server offline: showing local sample data')
+    } finally {
+      setLoading(false)
+    }
+  }, [API_BASE, FALLBACK_STUDENTS])
+
+  useEffect(() => {
+    loadPaymentData()
+  }, [])
+
+  const filteredStudents = useMemo(() => {
+    const query = searchTerm.trim().toLowerCase()
+    return studentsData.filter(student => {
+      const matchesSearch =
+        student.name?.toLowerCase().includes(query) ||
+        student.studentId?.toLowerCase().includes(query)
+
+      const matchesFilter =
+        statusFilter === 'all' ||
+        (statusFilter === 'paid' && student.isPaid) ||
+        (statusFilter === 'notPaid' && !student.isPaid)
+
+      return matchesSearch && matchesFilter
+    })
+  }, [studentsData, searchTerm, statusFilter])
+
+  const formatDate = (dateValue) => {
+    if (!dateValue) return '-'
+    const date = new Date(dateValue)
+    if (Number.isNaN(date.getTime())) return '-'
+    return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+  }
+
+  const getAvatar = (studentId) => {
+    const digits = Number(String(studentId || '').replace(/\D/g, '')) || 1
+    return `https://i.pravatar.cc/80?img=${(digits % 70) + 1}`
+  }
+
+  const updatePaymentStatus = async (student) => {
+    const nextPaid = !student.isPaid
+    const localUpdatedStudent = {
+      ...student,
+      isPaid: nextPaid,
+      paymentDate: nextPaid ? new Date().toISOString() : null,
+    }
+
+    try {
+      setUpdatingId(student._id)
+      const payload = {
+        isPaid: nextPaid,
+        paymentDate: nextPaid ? new Date().toISOString() : null,
+      }
+
+      const response = await fetch(`${API_BASE}/api/students/${student._id}/payment-status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to update payment status')
+      }
+
+      const updatedStudent = await response.json()
+      setStudentsData(prev =>
+        prev.map(item => item._id === updatedStudent._id ? updatedStudent : item)
+      )
+    } catch (err) {
+      setStudentsData(prev =>
+        prev.map(item => item._id === student._id ? localUpdatedStudent : item)
+      )
+      setError('Saved locally (server offline)')
+    } finally {
+      setUpdatingId(null)
+    }
+  }
+
+  return (
+    <div className="pay-card">
+      <div className="pay-head">
+        <h3 className="pay-title">Payment Status</h3>
+        <button
+          className="pay-refresh-btn"
+          onClick={loadPaymentData}
+          disabled={loading}
+        >
+          {loading ? 'Loading...' : 'Refresh'}
+        </button>
+      </div>
+
+      <div className="pay-controls">
+        <input
+          type="text"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          placeholder="Search by name or student ID..."
+          className="pay-search"
+        />
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="pay-filter"
+        >
+          <option value="all">All</option>
+          <option value="paid">Paid</option>
+          <option value="notPaid">Not Paid</option>
+        </select>
+      </div>
+
+      {error && (
+        <div className="pay-error">
+          {error}
+        </div>
+      )}
+
+      <div className="pay-table-wrap">
+        <table className="pay-table">
+          <thead>
+            <tr>
+              <th className="px-4 py-3">Student Name</th>
+              <th className="px-4 py-3">Student ID</th>
+              <th className="px-4 py-3">Payment Status</th>
+              <th className="px-4 py-3">Payment Date</th>
+              <th className="px-4 py-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filteredStudents.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="pay-empty">
+                  {loading ? 'Loading payment records...' : 'No students found'}
+                </td>
+              </tr>
+            ) : filteredStudents.map(student => (
+              <tr key={student._id}>
+                <td className="pay-student-cell">
+                  <img
+                    src={getAvatar(student.studentId)}
+                    alt={student.name}
+                    className="pay-avatar"
+                  />
+                  <div>
+                    <div className="pay-student-name">{student.name}</div>
+                    <div className="pay-student-id">{student.studentId}</div>
+                  </div>
+                </td>
+                <td className="pay-student-code">{student.studentId}</td>
+                <td className="px-4 py-3">
+                  <span className={`pay-status-chip ${
+                    student.isPaid
+                      ? 'pay-paid'
+                      : 'pay-not-paid'
+                  }`}>
+                    {student.isPaid ? 'Paid' : 'Not Paid'}
+                  </span>
+                </td>
+                <td className="pay-date">{formatDate(student.paymentDate)}</td>
+                <td className="px-4 py-3 text-right">
+                  <button
+                    className="pay-action-btn"
+                    onClick={() => updatePaymentStatus(student)}
+                    disabled={updatingId === student._id}
+                  >
+                    {updatingId === student._id
+                      ? 'Updating...'
+                      : student.isPaid ? 'Mark Not Paid' : 'Mark Paid'}
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="pay-mobile-list">
+        {filteredStudents.length === 0 ? (
+          <div className="pay-empty">
+            {loading ? 'Loading payment records...' : 'No students found'}
+          </div>
+        ) : filteredStudents.map(student => (
+          <div key={student._id} className="pay-mobile-item">
+            <div className="pay-mobile-top">
+              <div className="pay-mobile-student">
+                <img
+                  src={getAvatar(student.studentId)}
+                  alt={student.name}
+                  className="pay-avatar"
+                />
+                <div>
+                  <div className="pay-mobile-name">{student.name}</div>
+                  <div className="pay-mobile-id">{student.studentId}</div>
+                </div>
+              </div>
+              <span className={`pay-status-chip ${student.isPaid ? 'pay-paid' : 'pay-not-paid'}`}>
+                {student.isPaid ? 'Paid' : 'Not Paid'}
+              </span>
+            </div>
+            <div className="pay-mobile-date">Payment Date: {formatDate(student.paymentDate)}</div>
+            <button
+              className="pay-action-btn pay-mobile-btn"
+              onClick={() => updatePaymentStatus(student)}
+              disabled={updatingId === student._id}
+            >
+              {updatingId === student._id
+                ? 'Updating...'
+                : student.isPaid ? 'Mark Not Paid' : 'Mark Paid'}
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export default function ManagerDashboard() {
   const [active, setActive] = useState('overview')
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -397,6 +647,7 @@ export default function ManagerDashboard() {
     { id: 'assistants', icon: '◇', label: t('assistants') },
     { id: 'tasks',      icon: '◆', label: t('assignTasks') },
     { id: 'results',    icon: '▤', label: t('studentResultsLabel') },
+    { id: 'payment-status', icon: '💳', label: 'Payment Status' },
     { id: 'reports',    icon: '▦', label: t('reports') },
   ]
   const [resTerm, setResTerm] = useState('sem1')
@@ -729,38 +980,65 @@ export default function ManagerDashboard() {
 
       case 'reports': return (
         <div className="dash-content page-enter">
-          <h2 className="mgr-section-title">Reports</h2>
+          <h2 className="mgr-section-title">{t('reportsTitle')}</h2>
           <div className="mgr-readonly-notice">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            Reports are READ-ONLY
+            {t('reportsReadOnly')}
           </div>
 
-          {/* Stat Summary Row */}
-          <div className="rpt-summary-row">
-            {[
-              { svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>, label:'Student Performance', value:'83%', trend:'+2%', color:'#0891b2' },
-              { svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a8.38 8.38 0 0 1 13 0"/><path d="M17 11l3-1.5v5"/><line x1="17" y1="14.5" x2="20" y2="14.5"/></svg>, label:'Teacher Task Rate',    value:'91%', trend:'+5%', color:'#7c3aed' },
-              { svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>, label:'Attendance Rate',      value:'94%', trend:'+1%', color:'#16a34a' },
-              { svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>, label:'Top Class',            value:'9A',  trend:'',    color:'#d97706' },
-            ].map(s=>(
-              <div key={s.label} className="rpt-summary-card" style={{'--rc':s.color}}>
-                <div className="rpt-summary-icon" style={{color:s.color}}>{s.svg}</div>
-                <div className="rpt-summary-value">{s.value}</div>
-                <div className="rpt-summary-label">{s.label}</div>
-                {s.trend && <div className="rpt-summary-trend">↑ {s.trend}</div>}
+          {(() => {
+            const percentNumber = (val) => Number(String(val).replace('%', '').trim()) || 0
+
+            const studentAvgScore = Math.round(
+              students.reduce((sum, s) => sum + percentNumber(s.avg), 0) / (students.length || 1)
+            )
+            const teacherTaskAvg = Math.round(
+              teachers.reduce((sum, teacher) => sum + percentNumber(teacher.tasksCompleted), 0) / (teachers.length || 1)
+            )
+
+            const allPeople = [...students, ...teachers, ...assistants]
+            const attendanceAvg = Math.round(
+              allPeople.reduce((sum, person) => sum + percentNumber(person.attendance), 0) / (allPeople.length || 1)
+            )
+
+            const gradePerformance = students.reduce((acc, student) => {
+              const key = student.grade
+              if (!acc[key]) acc[key] = { total: 0, count: 0 }
+              acc[key].total += percentNumber(student.avg)
+              acc[key].count += 1
+              return acc
+            }, {})
+
+            const topGrade = Object.entries(gradePerformance)
+              .map(([grade, data]) => ({ grade, avg: data.total / data.count }))
+              .sort((a, b) => b.avg - a.avg)[0]?.grade || 'N/A'
+
+            return (
+              <div className="rpt-summary-row">
+                {[
+                  { svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>, label: t('studentPerf'),    value:`${studentAvgScore}/100`, trend:'Strong',    color:'#0891b2' },
+                  { svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a8.38 8.38 0 0 1 13 0"/><path d="M17 11l3-1.5v5"/><line x1="17" y1="14.5" x2="20" y2="14.5"/></svg>, label: t('teacherTaskRate'), value:`${teacherTaskAvg}/100`, trend:'On Track', color:'#7c3aed' },
+                  { svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>, label: t('attendanceRate'),  value:`${attendanceAvg}/100`, trend:'Healthy', color:'#16a34a' },
+                  { svg: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>, label: t('topClass'),        value: topGrade,               trend:'Top',     color:'#d97706' },
+                ].map(s=>(
+                  <div key={s.label} className="rpt-summary-card" style={{'--rc':s.color}}>
+                    <div className="rpt-summary-icon" style={{color:s.color}}>{s.svg}</div>
+                    <div className="rpt-summary-value">{s.value}</div>
+                    <div className="rpt-summary-label">{s.label}</div>
+                    {s.trend && <div className="rpt-summary-trend">↑ {s.trend}</div>}
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            )
+          })()}
 
           {/* Charts Row */}
           <div className="rpt-charts-row">
-
-            {/* Line Chart — Student Performance Trend */}
             <div className="rpt-chart-card">
               <div className="rpt-chart-header">
                 <div>
-                  <div className="rpt-chart-title">Student Performance Trend</div>
-                  <div className="rpt-chart-sub">Monthly avg score — Jan to Jun 2026</div>
+                  <div className="rpt-chart-title">{t('studentPerfTrend')}</div>
+                  <div className="rpt-chart-sub">{t('monthlyAvg')}</div>
                 </div>
                 <span className="rpt-chart-badge" style={{background:'#e0f2fe',color:'#0891b2'}}>+11pts</span>
               </div>
@@ -776,20 +1054,19 @@ export default function ManagerDashboard() {
                 {[[0,88],[67,80],[133,72],[200,64],[267,52],[333,44],[400,28]].map(([x,y],i)=>(
                   <circle key={i} cx={x} cy={y} r="5" fill="#0891b2" stroke="#fff" strokeWidth="2"/>
                 ))}
-                {[['Jan',72],['Feb',75],['Mar',78],['Apr',80],['May',83],['Jun',87]].map(([m,v],i)=>(
+                {[[t('jan'),72],[t('feb'),75],[t('mar'),78],[t('apr'),80],[t('may'),83],[t('jun'),87]].map(([m,v],i)=>(
                   <text key={m} x={i*80+4} y="115" fontSize="10" fill="#94a3b8">{m} {v}%</text>
                 ))}
               </svg>
             </div>
 
-            {/* Bar Chart — Teacher Task Completion */}
             <div className="rpt-chart-card">
               <div className="rpt-chart-header">
                 <div>
-                  <div className="rpt-chart-title">Teacher Task Completion</div>
-                  <div className="rpt-chart-sub">Per teacher — current term</div>
+                  <div className="rpt-chart-title">{t('teacherTaskCompletion')}</div>
+                  <div className="rpt-chart-sub">{t('perTeacher')}</div>
                 </div>
-                <span className="rpt-chart-badge" style={{background:'#ede9fe',color:'#7c3aed'}}>4 teachers</span>
+                <span className="rpt-chart-badge" style={{background:'#ede9fe',color:'#7c3aed'}}>{t('teachers4')}</span>
               </div>
               <svg viewBox="0 0 400 120" className="rpt-svg">
                 <defs>
@@ -814,24 +1091,22 @@ export default function ManagerDashboard() {
           </div>
 
           <div className="rpt-charts-row">
-
-            {/* Donut — Attendance Breakdown */}
             <div className="rpt-chart-card">
               <div className="rpt-chart-header">
                 <div>
-                  <div className="rpt-chart-title">Attendance Breakdown</div>
-                  <div className="rpt-chart-sub">Students · Teachers · Assistants</div>
+                  <div className="rpt-chart-title">{t('attendanceBreakdown')}</div>
+                  <div className="rpt-chart-sub">{t('studTeachAsst')}</div>
                 </div>
               </div>
               <div className="rpt-donuts-row">
                 {[
-                  { label:'Students',   val:94, color:'#16a34a' },
-                  { label:'Teachers',   val:95, color:'#0891b2' },
-                  { label:'Assistants', val:97, color:'#7c3aed' },
+                  { labelKey:'students',   val:94, color:'#16a34a' },
+                  { labelKey:'teachers',   val:95, color:'#0891b2' },
+                  { labelKey:'assistants', val:97, color:'#7c3aed' },
                 ].map(d=>{
                   const r=38, circ=2*Math.PI*r, dash=(d.val/100)*circ
                   return (
-                    <div key={d.label} className="rpt-donut-item">
+                    <div key={d.labelKey} className="rpt-donut-item">
                       <svg width="96" height="96" viewBox="0 0 96 96">
                         <circle cx="48" cy="48" r={r} fill="none" stroke="#e2e8f0" strokeWidth="9"/>
                         <circle cx="48" cy="48" r={r} fill="none" stroke={d.color} strokeWidth="9"
@@ -839,19 +1114,18 @@ export default function ManagerDashboard() {
                           transform="rotate(-90 48 48)"/>
                         <text x="48" y="53" textAnchor="middle" fontSize="14" fontWeight="800" fill={d.color}>{d.val}%</text>
                       </svg>
-                      <div className="rpt-donut-label">{d.label}</div>
+                      <div className="rpt-donut-label">{t(d.labelKey)}</div>
                     </div>
                   )
                 })}
               </div>
             </div>
 
-            {/* Horizontal Bar — Grade Distribution */}
             <div className="rpt-chart-card">
               <div className="rpt-chart-header">
                 <div>
-                  <div className="rpt-chart-title">Grade Distribution</div>
-                  <div className="rpt-chart-sub">Students by grade level</div>
+                  <div className="rpt-chart-title">{t('gradeDistribution')}</div>
+                  <div className="rpt-chart-sub">{t('studentsByGrade')}</div>
                 </div>
               </div>
               <div className="rpt-hbar-list">
@@ -872,6 +1146,13 @@ export default function ManagerDashboard() {
               </div>
             </div>
           </div>
+        </div>
+      )
+
+      case 'payment-status': return (
+        <div className="dash-content page-enter">
+          <h2 className="mgr-section-title">Payment Status</h2>
+          <PaymentStatusPanel />
         </div>
       )
 

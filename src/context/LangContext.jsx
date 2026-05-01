@@ -105,6 +105,20 @@ export const translations = {
     searchStudents: 'Search by name, ID or grade...',
     semesterOne: 'Semester One', semesterTwo: 'Semester Two', finalYear: 'Final Year Result',
 
+    // Reports
+    reportsTitle: 'Reports', reportsReadOnly: 'Reports are READ-ONLY',
+    studentPerf: 'Student Performance', teacherTaskRate: 'Teacher Task Rate',
+    attendanceRate: 'Attendance Rate', topClass: 'Top Class',
+    studentPerfTrend: 'Student Performance Trend',
+    monthlyAvg: 'Monthly avg score — Jan to Jun 2026',
+    teacherTaskCompletion: 'Teacher Task Completion',
+    perTeacher: 'Per teacher — current term',
+    attendanceBreakdown: 'Attendance Breakdown',
+    studTeachAsst: 'Students · Teachers · Assistants',
+    gradeDistribution: 'Grade Distribution',
+    studentsByGrade: 'Students by grade level',
+    teachers4: '4 teachers',
+
     // Days / Months
     mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun',
     jan: 'Jan', feb: 'Feb', mar: 'Mar', apr: 'Apr', may: 'May', jun: 'Jun',
@@ -215,6 +229,20 @@ export const translations = {
     assistantManagement: 'የረዳት አስተዳደር',
     searchStudents: 'በስም፣ መታወቂያ ወይም ክፍል ይፈልጉ...',
     semesterOne: 'የመጀመሪያ ሴሚስተር', semesterTwo: 'ሁለተኛ ሴሚስተር', finalYear: 'የዓመቱ ውጤት',
+
+    // Reports
+    reportsTitle: 'ሪፖርቶች', reportsReadOnly: 'ሪፖርቶች ለማንበብ ብቻ ናቸው',
+    studentPerf: 'የተማሪ አፈጻጸም', teacherTaskRate: 'የአስተማሪ ተግባር ምጣኔ',
+    attendanceRate: 'የመገኘት ምጣኔ', topClass: 'ምርጥ ክፍል',
+    studentPerfTrend: 'የተማሪ አፈጻጸም አዝማሚያ',
+    monthlyAvg: 'ወርሃዊ አማካይ ውጤት — ጃን እስከ ጁን 2026',
+    teacherTaskCompletion: 'የአስተማሪ ተግባር ማጠናቀቂያ',
+    perTeacher: 'በአስተማሪ — የአሁኑ ሴሚስተር',
+    attendanceBreakdown: 'የመገኘት ዝርዝር',
+    studTeachAsst: 'ተማሪዎች · አስተማሪዎች · ረዳቶች',
+    gradeDistribution: 'የክፍል ደረጃ ስርጭት',
+    studentsByGrade: 'ተማሪዎች በክፍል ደረጃ',
+    teachers4: '4 አስተማሪዎች',
 
     // Days / Months
     mon: 'ሰኞ', tue: 'ማክሰኞ', wed: 'ረቡዕ', thu: 'ሐሙስ', fri: 'አርብ', sat: 'ቅዳሜ', sun: 'እሁድ',
