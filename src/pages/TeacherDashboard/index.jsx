@@ -15,17 +15,18 @@ export default function TeacherDashboard() {
   const { t } = useLang()
 
   const sidebarItems = [
-    { id: 'overview',   icon: '🏠', label: t('overview') },
-    { id: 'calendar',   icon: '📅', label: t('myCalendar') },
-    { id: 'attendance', icon: '📋', label: t('attendance') },
-    { id: 'topics',     icon: '📚', label: t('dailyTopics') },
-    { id: 'results',    icon: '📊', label: t('results') },
-    { id: 'view',       icon: '👁️',  label: t('viewSubmitted') },
-    { id: 'files',      icon: '📎', label: t('receivedFiles') },
+    { id: 'overview',   icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>, label: t('overview') },
+    { id: 'calendar',   icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/></svg>, label: t('myCalendar') },
+    { id: 'attendance', icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>, label: t('attendance') },
+    { id: 'topics',     icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>, label: t('dailyTopics') },
+    { id: 'results',    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>, label: t('results') },
+    { id: 'view',       icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>, label: t('viewSubmitted') },
+    { id: 'files',      icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>, label: t('receivedFiles') },
   ]
   const { files, updateStatus } = useFileStore()
   const myFiles = files.filter(f => f.target?.id?.startsWith('T'))
-  const { addTopic, submitResults, confirmAttendance, isAttendanceConfirmed, topics, studentResults } = useTeacherStore()
+  const { addTopic, submitResults, confirmAttendance, isAttendanceConfirmed, topics, studentResults,
+          sem1Data, setSem1Data, sem2Data, setSem2Data, sem1Submitted, setSem1Submitted, sem2Submitted, setSem2Submitted } = useTeacherStore()
   const { currentUser } = useAuth()
 
   // Use logged-in teacher data, fallback to Mr. Ali for demo
@@ -43,40 +44,66 @@ export default function TeacherDashboard() {
   )
   const [caPartCount, setCaPartCount] = useState(5)
   const [caSubmitted, setCaSubmitted] = useState(false)
+
+  // Mark categories: Assignment/10, ClassWork/10, MidExam/30, FinalExam/50
+  const MARK_COLS = [
+    { label: 'Assignment', max: 10 },
+    { label: 'Class Work', max: 10 },
+    { label: 'Mid Exam',   max: 30 },
+    { label: 'Final Exam', max: 50 },
+  ]
+  const emptyMarks = () => students.reduce((acc, s) => ({ ...acc, [s]: ['', '', '', ''] }), {})
+
+  // Semester system — single subject (Math), 4 categories totalling 100
+  const [activeSem, setActiveSem] = useState('sem1')
+
+  // Init store data if empty (first mount)
+  useState(() => {
+    if (!Object.keys(sem1Data).length) setSem1Data(emptyMarks())
+    if (!Object.keys(sem2Data).length) setSem2Data(emptyMarks())
+  })
+
+  // Sum all 4 categories for a student in a given semester
+  const semTotal = (marks) => {
+    if (!marks) return null
+    const filled = marks.filter(m => m !== '' && !isNaN(Number(m)))
+    if (!filled.length) return null
+    return filled.reduce((a, b) => a + Number(b), 0)
+  }
+
+  // Final = average of sem1 total and sem2 total
+  const finalAvg = (s) => {
+    const t1 = semTotal(sem1Data[s])
+    const t2 = semTotal(sem2Data[s])
+    if (t1 === null || t2 === null) return null
+    return Math.round((t1 + t2) / 2)
+  }
+
+  const gradeLabel = (avg) => {
+    if (avg === null) return '—'
+    if (avg >= 90) return 'A+'
+    if (avg >= 85) return 'A'
+    if (avg >= 80) return 'A-'
+    if (avg >= 75) return 'B+'
+    if (avg >= 70) return 'B'
+    if (avg >= 65) return 'B-'
+    if (avg >= 60) return 'C'
+    return 'F'
+  }
+
+  const gradeColor = (avg) => {
+    if (avg === null) return '#94a3b8'
+    if (avg >= 80) return '#16a34a'
+    if (avg >= 65) return '#0891b2'
+    if (avg >= 50) return '#d97706'
+    return '#dc2626'
+  }
   const TEACHER_SUBJECT = teacher.subject || 'Mathematics'
 
-  const caTotal = (parts) => {
-    const filled = parts.filter(v => v !== null && v !== '')
-    if (!filled.length) return 0
-    const sum = filled.reduce((a, b) => a + Number(b), 0)
-    // scale to 50
-    return Math.min(50, Math.round((sum / (caPartCount * (100 / caPartCount))) * 50))
-  }
-
-  const updateCaPart = (student, idx, val) => {
-    const max = 100 / caPartCount
-    const clamped = Math.min(max, Math.max(0, Number(val)))
-    setCaData(prev => ({
-      ...prev,
-      [student]: { ...prev[student], parts: prev[student].parts.map((p, i) => i === idx ? clamped : p) }
-    }))
-  }
-
-  const handleSubmitCA = () => {
-    const results = {
-      subject: TEACHER_SUBJECT,
-      teacherName: teacher.name,
-      submittedAt: new Date().toLocaleString(),
-      students: students.map(s => ({
-        name: s,
-        parts: caData[s].parts,
-        ca: caTotal(caData[s].parts),
-        exam: null,
-      }))
-    }
-    submitResults(results)
-    setCaSubmitted(true)
-  }
+  // Results computed values
+  const currentData = activeSem === 'sem1' ? sem1Data : sem2Data
+  const setCurrentData = activeSem === 'sem1' ? setSem1Data : setSem2Data
+  const currentSubmitted = activeSem === 'sem1' ? sem1Submitted : sem2Submitted
 
   const renderContent = () => {
     const today = new Date()
@@ -596,140 +623,199 @@ export default function TeacherDashboard() {
           <div className="dash-content page-enter">
             <div className="gr-header">
               <div>
-                <h2 className="section-heading">📊 Student Results — CA Entry</h2>
-                <p className="section-sub">Subject: <strong>{TEACHER_SUBJECT}</strong> · You are entering the <strong>Continuous Assessment (50%)</strong> portion only.</p>
+                <h2 className="section-heading">Student Results — {TEACHER_SUBJECT}</h2>
+                <p className="section-sub">Assignment /10 · Class Work /10 · Mid Exam /30 · Final Exam /50 · Total /100</p>
               </div>
-              {!caSubmitted && (
-                <div className="gr-part-selector">
-                  <span>CA Parts:</span>
-                  {[5, 10].map(n => (
-                    <button
-                      key={n}
-                      className={`gr-part-btn ${caPartCount === n ? 'active' : ''}`}
-                      onClick={() => setCaPartCount(n)}
-                    >
-                      {n}×{100/n}%
-                    </button>
-                  ))}
-                </div>
-              )}
             </div>
 
-            <div className="gr-legend">
-              <div className="gr-legend-item ca">📝 CA (50%) — Your entry</div>
-              <div className="gr-legend-item exam">📋 Final Exam (50%) — Locked / Added separately</div>
-              <div className="gr-legend-item total">🏆 Total (100%) — Auto-calculated</div>
-            </div>
-
-            {caSubmitted && (
-              <div className="locked-banner">🔒 CA marks submitted — no further edits allowed</div>
-            )}
-
-            <div className="gr-table-wrap">
-              {/* Header */}
-              <div className="gr-table-head">
-                <div className="gr-col-student">Student</div>
-                <div className="gr-col-parts">
-                  CA Parts ({caPartCount}×{100/caPartCount}% each = 50% total)
-                </div>
-                <div className="gr-col-ca">CA /50</div>
-                <div className="gr-col-exam">Exam /50</div>
-                <div className="gr-col-total">Total /100</div>
-              </div>
-
-              {students.map(s => {
-                const d = caData[s]
-                const ca = caTotal(d.parts)
-                const exam = 0  // locked — not entered by teacher
-                const total = ca + exam
-                const grade = total >= 90 ? 'A+' : total >= 80 ? 'A' : total >= 70 ? 'B+' : total >= 60 ? 'B' : total >= 50 ? 'C' : 'F'
-                const gradeColor = total >= 80 ? '#16a34a' : total >= 60 ? '#0891b2' : total >= 50 ? '#d97706' : '#dc2626'
-
-                return (
-                  <div key={s} className="gr-table-row">
-                    <div className="gr-col-student">
-                      <div className="gr-student-name">{s}</div>
-                    </div>
-
-                    <div className="gr-col-parts">
-                      <div className="gr-parts-grid" style={{ gridTemplateColumns: `repeat(${caPartCount}, 1fr)` }}>
-                        {Array.from({ length: caPartCount }).map((_, i) => (
-                          <div key={i} className="gr-part-cell">
-                            <div className="gr-part-label">{100/caPartCount}%</div>
-                            <input
-                              type="number"
-                              min="0"
-                              max={100/caPartCount}
-                              placeholder="—"
-                              disabled={caSubmitted}
-                              value={d.parts[i] ?? ''}
-                              onChange={e => updateCaPart(s, i, e.target.value)}
-                              className="gr-part-input"
-                            />
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="gr-col-ca">
-                      <div className="gr-ca-score" style={{ color: ca > 0 ? '#0891b2' : '#94a3b8' }}>
-                        {ca > 0 ? ca : '—'}
-                      </div>
-                      <div className="gr-ca-bar-wrap">
-                        <div className="gr-ca-bar" style={{ width: `${(ca/50)*100}%` }} />
-                      </div>
-                    </div>
-
-                    <div className="gr-col-exam">
-                      <div className="gr-exam-locked">
-                        <span>🔒</span>
-                        <span>—</span>
-                      </div>
-                      <div className="gr-exam-note">Pending</div>
-                    </div>
-
-                    <div className="gr-col-total">
-                      <div className="gr-total-score" style={{ color: gradeColor }}>
-                        {ca > 0 ? total : '—'}
-                      </div>
-                      {ca > 0 && (
-                        <span className="gr-grade-badge" style={{ background: `${gradeColor}18`, color: gradeColor }}>
-                          {grade}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-
-            {!caSubmitted && (
-              <div className="gr-submit-row">
-                <div className="gr-submit-note">
-                  ⚠️ Once submitted, CA marks cannot be edited. Final exam marks will be added separately.
-                </div>
-                <button className="submit-btn" onClick={handleSubmitCA}>
-                  Submit CA Marks
+            {/* Semester tabs */}
+            <div className="sem-tabs">
+              {[
+                { key: 'sem1', label: 'Semester 1' },
+                { key: 'sem2', label: 'Semester 2' },
+                { key: 'final', label: 'Final Result' },
+              ].map(tab => (
+                <button
+                  key={tab.key}
+                  className={`sem-tab ${activeSem === tab.key ? 'sem-tab-active' : ''}`}
+                  onClick={() => setActiveSem(tab.key)}
+                >
+                  {tab.label}
+                  {tab.key === 'sem1' && sem1Submitted && <span className="sem-tab-dot" />}
+                  {tab.key === 'sem2' && sem2Submitted && <span className="sem-tab-dot" />}
+                  {tab.key === 'final' && sem1Submitted && sem2Submitted && <span className="sem-tab-dot" />}
                 </button>
-              </div>
-            )}
+              ))}
+            </div>
 
-            {caSubmitted && (
-              <div className="gr-summary">
-                <div className="gr-summary-title">📊 CA Summary — {TEACHER_SUBJECT}</div>
-                <div className="gr-summary-grid">
-                  {students.map(s => {
-                    const ca = caTotal(caData[s].parts)
-                    const grade = ca >= 45 ? 'A+' : ca >= 40 ? 'A' : ca >= 35 ? 'B+' : ca >= 30 ? 'B' : ca >= 25 ? 'C' : 'F'
-                    return (
-                      <div key={s} className="gr-summary-card">
-                        <div className="gr-summary-name">{s}</div>
-                        <div className="gr-summary-ca">{ca}<span>/50</span></div>
-                        <div className="gr-summary-grade">{grade}</div>
+            {/* ── Semester 1 & 2 entry ── */}
+            {(activeSem === 'sem1' || activeSem === 'sem2') && (() => {
+              const isSem1 = activeSem === 'sem1'
+              const data = isSem1 ? sem1Data : sem2Data
+              const setData = isSem1 ? setSem1Data : setSem2Data
+              const submitted = isSem1 ? sem1Submitted : sem2Submitted
+              const label = isSem1 ? 'Semester 1' : 'Semester 2'
+              return (
+                <>
+                  {submitted && (
+                    <div className="locked-banner">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                      {label} marks submitted — read-only
+                    </div>
+                  )}
+
+                  {/* Sem 1 read-only reference when on Sem 2 */}
+                  {!isSem1 && sem1Submitted && (
+                    <div className="sem-ref-block">
+                      <div className="sem-ref-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="13" height="13"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        Semester 1 — {TEACHER_SUBJECT} (read-only)
                       </div>
-                    )
-                  })}
-                </div>
+                      <div className="marks-table-wrap">
+                        <div className="marks-head">
+                          <div className="marks-col-name">Student</div>
+                          {MARK_COLS.map(c => <div key={c.label} className="marks-col-input">{c.max}<span className="marks-col-sub">{c.label}</span></div>)}
+                          <div className="marks-col-total">Total</div>
+                          <div className="marks-col-grade">Grade</div>
+                        </div>
+                        {students.map(s => {
+                          const total = semTotal(sem1Data[s])
+                          return (
+                            <div key={s} className="marks-row">
+                              <div className="marks-col-name marks-student">{s}</div>
+                              {MARK_COLS.map((c, i) => (
+                                <div key={c.label} className="marks-col-input">
+                                  <span style={{ color: sem1Data[s][i] !== '' ? gradeColor(Number(sem1Data[s][i]) / c.max * 100) : '#94a3b8', fontWeight: 600 }}>
+                                    {sem1Data[s][i] !== '' ? sem1Data[s][i] : '—'}
+                                  </span>
+                                </div>
+                              ))}
+                              <div className="marks-col-total">
+                                <span style={{ color: gradeColor(total), fontWeight: 700 }}>{total ?? '—'}</span>
+                              </div>
+                              <div className="marks-col-grade">
+                                <span className="sem-grade-badge" style={{ background: gradeColor(total) + '18', color: gradeColor(total) }}>{gradeLabel(total)}</span>
+                              </div>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Entry table */}
+                  <div className="marks-table-wrap">
+                    <div className="marks-head">
+                      <div className="marks-col-name">Student</div>
+                      {MARK_COLS.map(c => (
+                        <div key={c.label} className="marks-col-input">
+                          {c.max}<span className="marks-col-sub">{c.label}</span>
+                        </div>
+                      ))}
+                      <div className="marks-col-total">Total</div>
+                      <div className="marks-col-grade">Grade</div>
+                    </div>
+                    {students.map(s => {
+                      const marks = data[s]
+                      const total = semTotal(marks)
+                      return (
+                        <div key={s} className="marks-row">
+                          <div className="marks-col-name marks-student">{s}</div>
+                          {MARK_COLS.map((c, i) => (
+                            <div key={c.label} className="marks-col-input">
+                              <input
+                                type="number" min="0" max={c.max}
+                                placeholder="—"
+                                disabled={submitted}
+                                value={marks[i]}
+                                onChange={e => {
+                                  const v = e.target.value === '' ? '' : Math.min(c.max, Math.max(0, Number(e.target.value)))
+                                  setData(prev => ({
+                                    ...prev,
+                                    [s]: prev[s].map((m, idx) => idx === i ? (e.target.value === '' ? '' : v) : m)
+                                  }))
+                                }}
+                                className={`sem-input ${submitted ? 'sem-input-locked' : ''}`}
+                                style={marks[i] !== '' ? { color: gradeColor(Number(marks[i]) / c.max * 100), fontWeight: 700 } : {}}
+                              />
+                            </div>
+                          ))}
+                          <div className="marks-col-total">
+                            <span style={{ color: gradeColor(total), fontWeight: 800 }}>{total ?? '—'}</span>
+                          </div>
+                          <div className="marks-col-grade">
+                            <span className="sem-grade-badge" style={{ background: gradeColor(total) + '18', color: gradeColor(total) }}>{gradeLabel(total)}</span>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+
+                  {!submitted && (
+                    <div className="gr-submit-row">
+                      <div className="gr-submit-note">Once submitted, {label} marks cannot be edited.</div>
+                      <button className="submit-btn" onClick={() => isSem1 ? setSem1Submitted(true) : setSem2Submitted(true)}>
+                        Submit {label} Marks
+                      </button>
+                    </div>
+                  )}
+                </>
+              )
+            })()}
+
+            {/* ── Final Result ── */}
+            {activeSem === 'final' && (
+              <div className="sem-final-wrap">
+                {(!sem1Submitted || !sem2Submitted) && (
+                  <div className="sem-final-notice">
+                    {!sem1Submitted && !sem2Submitted
+                      ? 'Submit both semesters to see final results.'
+                      : !sem1Submitted
+                        ? 'Submit Semester 1 to see final results.'
+                        : 'Submit Semester 2 to see final results.'}
+                  </div>
+                )}
+                {sem1Submitted && sem2Submitted && (
+                  <>
+                    <div className="final-summary-header">
+                      <span>{TEACHER_SUBJECT} — Final Results</span>
+                      <span className="final-summary-sub">AVG = (Semester 1 Total + Semester 2 Total) ÷ 2</span>
+                    </div>
+                    <div className="marks-table-wrap">
+                      <div className="marks-head final-marks-head">
+                        <div className="marks-col-name">Student</div>
+                        <div className="marks-col-total">Sem 1<span className="marks-col-sub">/100</span></div>
+                        <div className="marks-col-total">Sem 2<span className="marks-col-sub">/100</span></div>
+                        <div className="marks-col-total marks-col-avg">AVG<span className="marks-col-sub">/100</span></div>
+                        <div className="marks-col-grade">Grade</div>
+                      </div>
+                      {students.map(s => {
+                        const t1 = semTotal(sem1Data[s])
+                        const t2 = semTotal(sem2Data[s])
+                        const avg = finalAvg(s)
+                        return (
+                          <div key={s} className="marks-row final-marks-row">
+                            <div className="marks-col-name marks-student">{s}</div>
+                            <div className="marks-col-total">
+                              <span style={{ color: gradeColor(t1), fontWeight: 600 }}>{t1 ?? '—'}</span>
+                            </div>
+                            <div className="marks-col-total">
+                              <span style={{ color: gradeColor(t2), fontWeight: 600 }}>{t2 ?? '—'}</span>
+                            </div>
+                            <div className="marks-col-total marks-col-avg">
+                              <span style={{ color: gradeColor(avg), fontWeight: 800, fontSize: '1.05rem' }}>{avg ?? '—'}</span>
+                            </div>
+                            <div className="marks-col-grade">
+                              <span className="sem-grade-badge" style={{ background: gradeColor(avg) + '22', color: gradeColor(avg), fontSize: '0.85rem' }}>
+                                {gradeLabel(avg)}
+                              </span>
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -829,3 +915,4 @@ export default function TeacherDashboard() {
     </div>
   )
 }
+

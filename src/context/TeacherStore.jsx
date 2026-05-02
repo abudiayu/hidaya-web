@@ -6,6 +6,8 @@ const defaultCtx = {
   actions: [],
   studentResults: [],
   confirmedAttendance: new Map(),
+  sem1Data: {}, sem2Data: {}, sem1Submitted: false, sem2Submitted: false,
+  setSem1Data: () => {}, setSem2Data: () => {}, setSem1Submitted: () => {}, setSem2Submitted: () => {},
   addTopic: () => {},
   addFeedback: () => {},
   logAction: () => {},
@@ -32,6 +34,11 @@ export function TeacherStoreProvider({ children }) {
   const [actions, setActions] = useState([])
   const [studentResults, setStudentResults] = useState([])
   const [confirmedAttendance, setConfirmedAttendance] = useState(new Map())
+  // Semester results (Math teacher)
+  const [sem1Data, setSem1Data] = useState({})
+  const [sem2Data, setSem2Data] = useState({})
+  const [sem1Submitted, setSem1Submitted] = useState(false)
+  const [sem2Submitted, setSem2Submitted] = useState(false)
 
   const addTopic = (topic) =>
     setTopics(prev => [{ ...topic, id: Date.now() }, ...prev])
@@ -64,6 +71,7 @@ export function TeacherStoreProvider({ children }) {
   return (
     <TeacherStoreContext.Provider value={{
       topics, feedback, actions, studentResults, confirmedAttendance,
+      sem1Data, setSem1Data, sem2Data, setSem2Data, sem1Submitted, setSem1Submitted, sem2Submitted, setSem2Submitted,
       addTopic, addFeedback, logAction, submitResults, confirmAttendance, isAttendanceConfirmed,
     }}>
       {children}

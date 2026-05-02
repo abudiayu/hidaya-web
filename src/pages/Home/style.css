@@ -2485,3 +2485,19 @@
 @media (max-width: 480px) {
   .hm-row { grid-template-columns: 1fr; }
 }
+
+/* ── Fixed navbar offset ── */
+.home {
+  padding-top: 70px;
+}
+
+/* The hero video section should still be full-screen */
+.home .hero {
+  margin-top: -70px;
+  padding-top: calc(70px + 120px) !important;
+}
+
+@media (max-width: 900px) {
+  .home { padding-top: 70px; }
+  .home .hero { margin-top: -70px; padding-top: calc(70px + 100px) !important; }
+}

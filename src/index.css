@@ -1,7 +1,3 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
@@ -29,42 +25,51 @@ body {
 }
 
 a { text-decoration: none; color: inherit; }
-
 button { cursor: pointer; font-family: inherit; }
 
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 3px; }
 
-/* ══════════════════════════════════════
-   GLOBAL MOBILE BASE
-   ══════════════════════════════════════ */
 img, video, iframe { max-width: 100%; }
 
-/* Prevent horizontal overflow globally — use clip so sticky still works */
-html { overflow-x: clip; overflow-y: auto; }
-body { overflow-x: clip; }
+/* Prevent horizontal overflow */
+html { overflow-x: clip; }
+body { overflow-x: clip; max-width: 100vw; }
 
-
-/* Dashboard layout shared mobile fix */
+/* Hide horizontal scrollbar on mobile completely */
 @media (max-width: 768px) {
-  .dashboard-layout {
-    flex-direction: row !important;
-    min-height: 100dvh;
+  html, body {
+    overflow-x: hidden !important;
+    max-width: 100vw !important;
   }
+
+  /* Hide scrollbar visually but keep scroll functionality */
+  ::-webkit-scrollbar:horizontal { display: none; height: 0; }
+  * { scrollbar-width: none; }
+  *::-webkit-scrollbar { width: 0; height: 0; }
+}
+
+/* Mobile dashboard fix */
+@media (max-width: 768px) {
   .dashboard-main {
-    padding: 72px 16px 16px !important;
-    overflow-y: auto !important;
-    flex: 1;
-    width: 100%;
+    padding-top: 80px !important;
+    min-width: 0 !important;
+    overflow-x: hidden !important;
+    max-width: 100vw !important;
   }
-}
 
-@media (max-width: 480px) {
-  .dashboard-main { padding: 12px !important; }
-}
+  /* Prevent any child from overflowing */
+  .dashboard-main * {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
 
-/* Touch-friendly tap targets */
-@media (max-width: 768px) {
-  button, a { min-height: 40px; }
+  /* Exception: tables and pre-formatted content can scroll internally */
+  .res-table-outer,
+  .rpt-charts-row,
+  .rpt-svg {
+    max-width: 100% !important;
+    overflow-x: auto !important;
+  }
 }

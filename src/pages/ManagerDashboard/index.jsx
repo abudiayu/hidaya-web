@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Sidebar from '../../components/Sidebar'
 import { useFileStore } from '../../context/FileStore'
 import TeacherProfile from '../../components/TeacherProfile'
 import { useLang } from '../../context/LangContext'
+import { useTeacherStore } from '../../context/TeacherStore'
 import './style.css'
 
 const students = [
@@ -386,207 +387,168 @@ function AssistantModal({ assistant, onClose }) {
 }
 
 function PaymentStatusPanel() {
-  const [studentsData, setStudentsData] = useState([])
-  const [searchTerm, setSearchTerm] = useState('')
-  const [statusFilter, setStatusFilter] = useState('all')
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-  const [updatingId, setUpdatingId] = useState(null)
+  const SEED = [
+    { _id:'S001', name:'Ali Hassan',    am:'አሊ ሃሰን',    age:14, grade:'Grade 8', phone:'+251911001001', amount:1500, isPaid:true,  paidDate:'2026-01-09' },
+    { _id:'S002', name:'Sara Ahmed',    am:'ሳራ አህመድ',   age:13, grade:'Grade 8', phone:'+251911001002', amount:1500, isPaid:false, paidDate:null },
+    { _id:'S003', name:'Omar Khalid',   am:'ዑመር ካሊድ',  age:15, grade:'Grade 9', phone:'+251911001003', amount:1800, isPaid:true,  paidDate:'2026-01-11' },
+    { _id:'S004', name:'Fatima Noor',   am:'ፋጢማ ኑር',   age:15, grade:'Grade 9', phone:'+251911001004', amount:1800, isPaid:false, paidDate:null },
+    { _id:'S005', name:'Yusuf Ibrahim', am:'ዩሱፍ ኢብራሂም',age:12, grade:'Grade 7', phone:'+251911001005', amount:1200, isPaid:true,  paidDate:'2026-01-14' },
+    { _id:'S006', name:'Amina Tesfaye', am:'አሚና ተስፋዬ',  age:14, grade:'Grade 8', phone:'+251911001006', amount:1500, isPaid:true,  paidDate:'2026-01-07' },
+    { _id:'S007', name:'Bilal Mohammed',am:'ቢላል መሐመድ', age:13, grade:'Grade 7', phone:'+251911001007', amount:1200, isPaid:false, paidDate:null },
+    { _id:'S008', name:'Hana Bekele',   am:'ሃና በቀለ',    age:14, grade:'Grade 8', phone:'+251911001008', amount:1500, isPaid:true,  paidDate:'2026-01-13' },
+    { _id:'S009', name:'Dawit Alemu',   am:'ዳዊት አለሙ',  age:15, grade:'Grade 9', phone:'+251911001009', amount:1800, isPaid:false, paidDate:null },
+    { _id:'S010', name:'Meron Abate',   am:'ሜሮን አባተ',   age:13, grade:'Grade 8', phone:'+251911001010', amount:1500, isPaid:true,  paidDate:'2026-01-18' },
+  ]
 
-  const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000'
-  const FALLBACK_STUDENTS = useMemo(() => ([
-    { _id: 'S001', name: 'Ali Hassan', studentId: 'S001', isPaid: true, paymentDate: '2026-01-09' },
-    { _id: 'S002', name: 'Sara Ahmed', studentId: 'S002', isPaid: false, paymentDate: null },
-    { _id: 'S003', name: 'Omar Khalid', studentId: 'S003', isPaid: true, paymentDate: '2026-01-11' },
-    { _id: 'S004', name: 'Fatima Noor', studentId: 'S004', isPaid: false, paymentDate: null },
-    { _id: 'S005', name: 'Yusuf Ibrahim', studentId: 'S005', isPaid: true, paymentDate: '2026-01-14' },
-    { _id: 'S006', name: 'Amina Tesfaye', studentId: 'S006', isPaid: true, paymentDate: '2026-01-07' },
-    { _id: 'S007', name: 'Bilal Mohammed', studentId: 'S007', isPaid: false, paymentDate: null },
-    { _id: 'S008', name: 'Hana Bekele', studentId: 'S008', isPaid: true, paymentDate: '2026-01-13' },
-    { _id: 'S009', name: 'Dawit Alemu', studentId: 'S009', isPaid: false, paymentDate: null },
-    { _id: 'S010', name: 'Meron Abate', studentId: 'S010', isPaid: true, paymentDate: '2026-01-18' },
-    { _id: 'S011', name: 'Nati Solomon', studentId: 'S011', isPaid: false, paymentDate: null },
-    { _id: 'S012', name: 'Ruth Daniel', studentId: 'S012', isPaid: true, paymentDate: '2026-01-20' },
-  ]), [])
+  const [students, setStudents] = useState(SEED)
+  const [search, setSearch]     = useState('')
+  const [filter, setFilter]     = useState('all')
+  const [showModal, setShowModal] = useState(false)
+  const [success, setSuccess]   = useState(false)
+  const EMPTY_FORM = { name:'', age:'', grade:'', phone:'', amount:'', isPaid:'false' }
+  const [form, setForm]         = useState(EMPTY_FORM)
+  const [errors, setErrors]     = useState({})
 
-  const loadPaymentData = useCallback(async () => {
-    try {
-      setLoading(true)
-      setError('')
-      const response = await fetch(`${API_BASE}/api/students/payment-status`)
-      if (!response.ok) {
-        throw new Error('Failed to load payment status data')
-      }
-      const data = await response.json()
-      setStudentsData(Array.isArray(data) ? data : [])
-    } catch (err) {
-      setStudentsData(FALLBACK_STUDENTS)
-      setError('Server offline: showing local sample data')
-    } finally {
-      setLoading(false)
-    }
-  }, [API_BASE, FALLBACK_STUDENTS])
+  const getAvatar = (id) => {
+    const n = Number(String(id||'').replace(/\D/g,'')) || 1
+    return `https://i.pravatar.cc/80?img=${(n % 70) + 1}`
+  }
+  const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}) : '—'
+  const fmtAmt  = (a) => a ? `${Number(a).toLocaleString()} ETB` : '—'
 
-  useEffect(() => {
-    loadPaymentData()
-  }, [])
+  const filtered = useMemo(() => students.filter(s => {
+    const q = search.trim().toLowerCase()
+    const matchQ = !q || s.name.toLowerCase().includes(q) || s.am.includes(q) || s._id.toLowerCase().includes(q)
+    const matchF = filter === 'all' || (filter === 'paid' && s.isPaid) || (filter === 'notPaid' && !s.isPaid)
+    return matchQ && matchF
+  }), [students, search, filter])
 
-  const filteredStudents = useMemo(() => {
-    const query = searchTerm.trim().toLowerCase()
-    return studentsData.filter(student => {
-      const matchesSearch =
-        student.name?.toLowerCase().includes(query) ||
-        student.studentId?.toLowerCase().includes(query)
+  const stats = useMemo(() => ({
+    total: students.length,
+    paid: students.filter(s => s.isPaid).length,
+    notPaid: students.filter(s => !s.isPaid).length,
+    collected: students.filter(s => s.isPaid).reduce((a,s) => a + Number(s.amount), 0),
+  }), [students])
 
-      const matchesFilter =
-        statusFilter === 'all' ||
-        (statusFilter === 'paid' && student.isPaid) ||
-        (statusFilter === 'notPaid' && !student.isPaid)
-
-      return matchesSearch && matchesFilter
-    })
-  }, [studentsData, searchTerm, statusFilter])
-
-  const formatDate = (dateValue) => {
-    if (!dateValue) return '-'
-    const date = new Date(dateValue)
-    if (Number.isNaN(date.getTime())) return '-'
-    return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+  const validate = () => {
+    const e = {}
+    if (!form.name.trim())  e.name  = 'Name is required'
+    if (!form.age || isNaN(Number(form.age)) || Number(form.age) < 5 || Number(form.age) > 25) e.age = 'Valid age (5–25) required'
+    if (!form.grade.trim()) e.grade = 'Grade/Class is required'
+    if (!/^\+?[0-9]{9,15}$/.test(form.phone.replace(/\s/g,''))) e.phone = 'Valid phone number required'
+    if (!form.amount || isNaN(Number(form.amount)) || Number(form.amount) <= 0) e.amount = 'Valid amount required'
+    setErrors(e)
+    return Object.keys(e).length === 0
   }
 
-  const getAvatar = (studentId) => {
-    const digits = Number(String(studentId || '').replace(/\D/g, '')) || 1
-    return `https://i.pravatar.cc/80?img=${(digits % 70) + 1}`
+  const handleSubmit = () => {
+    if (!validate()) return
+    const newId = 'S' + String(students.length + 1).padStart(3,'0')
+    setStudents(prev => [...prev, {
+      _id: newId,
+      name: form.name.trim(),
+      am: form.name.trim(),
+      age: Number(form.age),
+      grade: form.grade.trim(),
+      phone: form.phone.trim(),
+      amount: Number(form.amount),
+      isPaid: form.isPaid === 'true',
+      paidDate: form.isPaid === 'true' ? new Date().toISOString() : null,
+    }])
+    setForm(EMPTY_FORM)
+    setErrors({})
+    setSuccess(true)
+    setTimeout(() => { setSuccess(false); setShowModal(false) }, 1800)
   }
 
-  const updatePaymentStatus = async (student) => {
-    const nextPaid = !student.isPaid
-    const localUpdatedStudent = {
-      ...student,
-      isPaid: nextPaid,
-      paymentDate: nextPaid ? new Date().toISOString() : null,
-    }
+  const togglePaid = (id) => setStudents(prev => prev.map(s =>
+    s._id === id ? { ...s, isPaid: !s.isPaid, paidDate: !s.isPaid ? new Date().toISOString() : null } : s
+  ))
 
-    try {
-      setUpdatingId(student._id)
-      const payload = {
-        isPaid: nextPaid,
-        paymentDate: nextPaid ? new Date().toISOString() : null,
-      }
-
-      const response = await fetch(`${API_BASE}/api/students/${student._id}/payment-status`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-
-      if (!response.ok) {
-        throw new Error('Failed to update payment status')
-      }
-
-      const updatedStudent = await response.json()
-      setStudentsData(prev =>
-        prev.map(item => item._id === updatedStudent._id ? updatedStudent : item)
-      )
-    } catch (err) {
-      setStudentsData(prev =>
-        prev.map(item => item._id === student._id ? localUpdatedStudent : item)
-      )
-      setError('Saved locally (server offline)')
-    } finally {
-      setUpdatingId(null)
-    }
-  }
+  const Field = ({ label, am, name, type='text', placeholder, children }) => (
+    <div className="ps-field">
+      <label className="ps-label">{am} <span className="ps-label-en">/ {label}</span></label>
+      {children || (
+        <input
+          type={type}
+          className={`ps-input ${errors[name] ? 'ps-input-err' : ''}`}
+          placeholder={placeholder}
+          value={form[name]}
+          onChange={e => { setForm(p => ({...p,[name]:e.target.value})); setErrors(p=>({...p,[name]:''})) }}
+        />
+      )}
+      {errors[name] && <div className="ps-err">{errors[name]}</div>}
+    </div>
+  )
 
   return (
-    <div className="pay-card">
-      <div className="pay-head">
-        <h3 className="pay-title">Payment Status</h3>
-        <button
-          className="pay-refresh-btn"
-          onClick={loadPaymentData}
-          disabled={loading}
-        >
-          {loading ? 'Loading...' : 'Refresh'}
+    <div className="ps-wrap">
+      {/* Stats row */}
+      <div className="ps-stats">
+        <div className="ps-stat"><div className="ps-stat-val">{stats.total}</div><div className="ps-stat-lbl">ጠቅላላ / Total</div></div>
+        <div className="ps-stat ps-stat-green"><div className="ps-stat-val">{stats.paid}</div><div className="ps-stat-lbl">ከፍለዋል / Paid</div></div>
+        <div className="ps-stat ps-stat-red"><div className="ps-stat-val">{stats.notPaid}</div><div className="ps-stat-lbl">አልከፈሉም / Unpaid</div></div>
+        <div className="ps-stat ps-stat-blue"><div className="ps-stat-val">{stats.collected.toLocaleString()} ETB</div><div className="ps-stat-lbl">የተሰበሰበ / Collected</div></div>
+      </div>
+
+      {/* Toolbar */}
+      <div className="ps-toolbar">
+        <div className="ps-search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input className="ps-search" placeholder="ስም ፈልግ / Search…" value={search} onChange={e=>setSearch(e.target.value)} />
+        </div>
+        <select className="ps-filter" value={filter} onChange={e=>setFilter(e.target.value)}>
+          <option value="all">ሁሉም / All</option>
+          <option value="paid">ከፍለዋል / Paid</option>
+          <option value="notPaid">አልከፈሉም / Not Paid</option>
+        </select>
+        <button className="ps-add-btn" onClick={()=>setShowModal(true)}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="15" height="15"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          አዲስ ተማሪ / Add Student
         </button>
       </div>
 
-      <div className="pay-controls">
-        <input
-          type="text"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-          placeholder="Search by name or student ID..."
-          className="pay-search"
-        />
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="pay-filter"
-        >
-          <option value="all">All</option>
-          <option value="paid">Paid</option>
-          <option value="notPaid">Not Paid</option>
-        </select>
-      </div>
-
-      {error && (
-        <div className="pay-error">
-          {error}
-        </div>
-      )}
-
-      <div className="pay-table-wrap">
-        <table className="pay-table">
+      {/* Table */}
+      <div className="ps-table-wrap">
+        <table className="ps-table">
           <thead>
             <tr>
-              <th className="px-4 py-3">Student Name</th>
-              <th className="px-4 py-3">Student ID</th>
-              <th className="px-4 py-3">Payment Status</th>
-              <th className="px-4 py-3">Payment Date</th>
-              <th className="px-4 py-3 text-right">Action</th>
+              <th>ስም / Name</th>
+              <th>እድሜ / Age</th>
+              <th>ደረጃ / Grade</th>
+              <th>የወላጅ ስልክ / Phone</th>
+              <th>መጠን / Amount</th>
+              <th>የክፍያ ሁኔታ / Status</th>
+              <th>ቀን / Date</th>
+              <th>እርምጃ / Action</th>
             </tr>
           </thead>
           <tbody>
-            {filteredStudents.length === 0 ? (
-              <tr>
-                <td colSpan={5} className="pay-empty">
-                  {loading ? 'Loading payment records...' : 'No students found'}
-                </td>
-              </tr>
-            ) : filteredStudents.map(student => (
-              <tr key={student._id}>
-                <td className="pay-student-cell">
-                  <img
-                    src={getAvatar(student.studentId)}
-                    alt={student.name}
-                    className="pay-avatar"
-                  />
+            {filtered.length === 0 && (
+              <tr><td colSpan={8} className="ps-empty">ምንም ተማሪ አልተገኘም / No students found</td></tr>
+            )}
+            {filtered.map((s, ri) => (
+              <tr key={s._id} className={ri % 2 === 1 ? 'ps-tr-alt' : ''}>
+                <td className="ps-td-name">
+                  <img src={getAvatar(s._id)} alt={s.name} className="ps-avatar" />
                   <div>
-                    <div className="pay-student-name">{student.name}</div>
-                    <div className="pay-student-id">{student.studentId}</div>
+                    <div className="ps-name">{s.name}</div>
+                    <div className="ps-id">{s._id}</div>
                   </div>
                 </td>
-                <td className="pay-student-code">{student.studentId}</td>
-                <td className="px-4 py-3">
-                  <span className={`pay-status-chip ${
-                    student.isPaid
-                      ? 'pay-paid'
-                      : 'pay-not-paid'
-                  }`}>
-                    {student.isPaid ? 'Paid' : 'Not Paid'}
+                <td className="ps-td-center">{s.age}</td>
+                <td className="ps-td-center">{s.grade}</td>
+                <td className="ps-td-phone">{s.phone}</td>
+                <td className="ps-td-center ps-amount">{fmtAmt(s.amount)}</td>
+                <td className="ps-td-center">
+                  <span className={`ps-badge ${s.isPaid ? 'ps-badge-paid' : 'ps-badge-unpaid'}`}>
+                    {s.isPaid ? '✓ ከፍለዋል / Paid' : '✗ አልከፈሉም / Not Paid'}
                   </span>
                 </td>
-                <td className="pay-date">{formatDate(student.paymentDate)}</td>
-                <td className="px-4 py-3 text-right">
-                  <button
-                    className="pay-action-btn"
-                    onClick={() => updatePaymentStatus(student)}
-                    disabled={updatingId === student._id}
-                  >
-                    {updatingId === student._id
-                      ? 'Updating...'
-                      : student.isPaid ? 'Mark Not Paid' : 'Mark Paid'}
+                <td className="ps-td-center ps-date">{fmtDate(s.paidDate)}</td>
+                <td className="ps-td-center">
+                  <button className={`ps-toggle-btn ${s.isPaid ? 'ps-toggle-unpaid' : 'ps-toggle-paid'}`} onClick={()=>togglePaid(s._id)}>
+                    {s.isPaid ? 'Mark Unpaid' : 'Mark Paid'}
                   </button>
                 </td>
               </tr>
@@ -595,42 +557,58 @@ function PaymentStatusPanel() {
         </table>
       </div>
 
-      <div className="pay-mobile-list">
-        {filteredStudents.length === 0 ? (
-          <div className="pay-empty">
-            {loading ? 'Loading payment records...' : 'No students found'}
-          </div>
-        ) : filteredStudents.map(student => (
-          <div key={student._id} className="pay-mobile-item">
-            <div className="pay-mobile-top">
-              <div className="pay-mobile-student">
-                <img
-                  src={getAvatar(student.studentId)}
-                  alt={student.name}
-                  className="pay-avatar"
-                />
-                <div>
-                  <div className="pay-mobile-name">{student.name}</div>
-                  <div className="pay-mobile-id">{student.studentId}</div>
-                </div>
+      {/* Add Student Modal */}
+      {showModal && (
+        <div className="ps-overlay" onClick={()=>{ setShowModal(false); setForm(EMPTY_FORM); setErrors({}) }}>
+          <div className="ps-modal" onClick={e=>e.stopPropagation()}>
+            {success ? (
+              <div className="ps-success">
+                <div className="ps-success-icon">✓</div>
+                <div className="ps-success-title">ተማሪ ተመዝግቧል!</div>
+                <div className="ps-success-sub">Student registered successfully</div>
               </div>
-              <span className={`pay-status-chip ${student.isPaid ? 'pay-paid' : 'pay-not-paid'}`}>
-                {student.isPaid ? 'Paid' : 'Not Paid'}
-              </span>
-            </div>
-            <div className="pay-mobile-date">Payment Date: {formatDate(student.paymentDate)}</div>
-            <button
-              className="pay-action-btn pay-mobile-btn"
-              onClick={() => updatePaymentStatus(student)}
-              disabled={updatingId === student._id}
-            >
-              {updatingId === student._id
-                ? 'Updating...'
-                : student.isPaid ? 'Mark Not Paid' : 'Mark Paid'}
-            </button>
+            ) : (
+              <>
+                <div className="ps-modal-header">
+                  <div>
+                    <div className="ps-modal-title">አዲስ ተማሪ / New Student</div>
+                    <div className="ps-modal-sub">Fill in all fields to register</div>
+                  </div>
+                  <button className="ps-modal-close" onClick={()=>{ setShowModal(false); setForm(EMPTY_FORM); setErrors({}) }}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  </button>
+                </div>
+                <div className="ps-modal-body">
+                  <div className="ps-form-grid">
+                    <Field label="Full Name" am="ሙሉ ስም" name="name" placeholder="e.g. Ali Hassan" />
+                    <Field label="Age" am="እድሜ" name="age" type="number" placeholder="e.g. 14" />
+                    <Field label="Grade / Class" am="ደረጃ" name="grade" placeholder="e.g. Grade 8" />
+                    <Field label="Parent Phone" am="የወላጅ ስልክ" name="phone" placeholder="+251911…" />
+                    <Field label="Amount (ETB)" am="መጠን" name="amount" type="number" placeholder="e.g. 1500" />
+                    <Field label="Payment Status" am="የክፍያ ሁኔታ" name="isPaid">
+                      <select
+                        className={`ps-input ${errors.isPaid ? 'ps-input-err' : ''}`}
+                        value={form.isPaid}
+                        onChange={e=>setForm(p=>({...p,isPaid:e.target.value}))}
+                      >
+                        <option value="false">✗ አልከፈሉም / Not Paid</option>
+                        <option value="true">✓ ከፍለዋል / Paid</option>
+                      </select>
+                    </Field>
+                  </div>
+                </div>
+                <div className="ps-modal-footer">
+                  <button className="ps-cancel-btn" onClick={()=>{ setShowModal(false); setForm(EMPTY_FORM); setErrors({}) }}>ሰርዝ / Cancel</button>
+                  <button className="ps-submit-btn" onClick={handleSubmit}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>
+                    አስቀምጥ / Register
+                  </button>
+                </div>
+              </>
+            )}
           </div>
-        ))}
-      </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -639,18 +617,21 @@ export default function ManagerDashboard() {
   const [active, setActive] = useState('overview')
   const [mobileOpen, setMobileOpen] = useState(false)
   const { t } = useLang()
+  const { sem1Data, sem2Data, sem1Submitted, sem2Submitted } = useTeacherStore()
 
   const sidebarItems = [
-    { id: 'overview',   icon: '⊞', label: t('overview') },
-    { id: 'students',   icon: '◎', label: t('students') },
-    { id: 'teachers',   icon: '◈', label: t('teachers') },
-    { id: 'assistants', icon: '◇', label: t('assistants') },
-    { id: 'tasks',      icon: '◆', label: t('assignTasks') },
-    { id: 'results',    icon: '▤', label: t('studentResultsLabel') },
-    { id: 'payment-status', icon: '💳', label: 'Payment Status' },
-    { id: 'reports',    icon: '▦', label: t('reports') },
+    { id: 'overview',       icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>, label: t('overview') },
+    { id: 'students',       icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>, label: t('students') },
+    { id: 'teachers',       icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a8.38 8.38 0 0 1 13 0"/><path d="M17 11l3-1.5v5"/><line x1="17" y1="14.5" x2="20" y2="14.5"/></svg>, label: t('teachers') },
+    { id: 'assistants',     icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="14" y1="14" x2="16" y2="14"/></svg>, label: t('assistants') },
+    { id: 'tasks',          icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>, label: t('assignTasks') },
+    { id: 'results',        icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>, label: t('studentResultsLabel') },
+    { id: 'payment-status', icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>, label: 'Payment Status' },
+    { id: 'reports',        icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>, label: t('reports') },
   ]
   const [resTerm, setResTerm] = useState('sem1')
+  const [resSearch, setResSearch] = useState('')
+  const [resExpanded, setResExpanded] = useState({})
   const [taskForm, setTaskForm] = useState({ assignee:'', task:'', due:'' })
   const [tasks, setTasks] = useState([])
   const [selectedStudent, setSelectedStudent] = useState(null)
@@ -1151,170 +1132,351 @@ export default function ManagerDashboard() {
 
       case 'payment-status': return (
         <div className="dash-content page-enter">
-          <h2 className="mgr-section-title">Payment Status</h2>
+          <div className="mgr-list-header" style={{ marginBottom: 16 }}>
+            <div>
+              <h2 className="mgr-section-title">የክፍያ ሁኔታ / Payment Status</h2>
+              <p className="mgr-section-sub">ተማሪዎችን ያስተዳድሩ · Manage student payments</p>
+            </div>
+          </div>
           <PaymentStatusPanel />
         </div>
       )
 
       case 'results': {
-        const semesterData = {
-          sem1: [
-            { id:'S001', name:'Ali Hassan',    grade:'Grade 8', img:'https://i.pravatar.cc/80?img=12', subjects:[{n:'Math',s:88},{n:'Science',s:82},{n:'English',s:85},{n:'Arabic',s:90},{n:'History',s:78}] },
-            { id:'S002', name:'Sara Ahmed',    grade:'Grade 8', img:'https://i.pravatar.cc/80?img=45', subjects:[{n:'Math',s:76},{n:'Science',s:80},{n:'English',s:84},{n:'Arabic',s:78},{n:'History',s:79}] },
-            { id:'S003', name:'Omar Khalid',   grade:'Grade 9', img:'https://i.pravatar.cc/80?img=33', subjects:[{n:'Math',s:72},{n:'Science',s:77},{n:'English',s:80},{n:'Arabic',s:75},{n:'History',s:74}] },
-            { id:'S004', name:'Fatima Noor',   grade:'Grade 9', img:'https://i.pravatar.cc/80?img=47', subjects:[{n:'Math',s:93},{n:'Science',s:90},{n:'English',s:87},{n:'Arabic',s:92},{n:'History',s:85}] },
-            { id:'S005', name:'Yusuf Ibrahim', grade:'Grade 7', img:'https://i.pravatar.cc/80?img=68', subjects:[{n:'Math',s:68},{n:'Science',s:72},{n:'English',s:75},{n:'Arabic',s:70},{n:'History',s:71}] },
-          ],
-          sem2: [
-            { id:'S001', name:'Ali Hassan',    grade:'Grade 8', img:'https://i.pravatar.cc/80?img=12', subjects:[{n:'Math',s:90},{n:'Science',s:85},{n:'English',s:88},{n:'Arabic',s:92},{n:'History',s:80}] },
-            { id:'S002', name:'Sara Ahmed',    grade:'Grade 8', img:'https://i.pravatar.cc/80?img=45', subjects:[{n:'Math',s:78},{n:'Science',s:84},{n:'English',s:88},{n:'Arabic',s:80},{n:'History',s:82}] },
-            { id:'S003', name:'Omar Khalid',   grade:'Grade 9', img:'https://i.pravatar.cc/80?img=33', subjects:[{n:'Math',s:75},{n:'Science',s:80},{n:'English',s:82},{n:'Arabic',s:78},{n:'History',s:79}] },
-            { id:'S004', name:'Fatima Noor',   grade:'Grade 9', img:'https://i.pravatar.cc/80?img=47', subjects:[{n:'Math',s:95},{n:'Science',s:92},{n:'English',s:89},{n:'Arabic',s:94},{n:'History',s:88}] },
-            { id:'S005', name:'Yusuf Ibrahim', grade:'Grade 7', img:'https://i.pravatar.cc/80?img=68', subjects:[{n:'Math',s:70},{n:'Science',s:75},{n:'English',s:78},{n:'Arabic',s:72},{n:'History',s:74}] },
-          ],
-        }
-        const avg = (subjects) => Math.round(subjects.reduce((a,s)=>a+s.s,0)/subjects.length)
-        const gradeColor = (a) => a>=85?'#16a34a':a>=70?'#0891b2':a>=60?'#d97706':'#dc2626'
-
-        const sem1 = semesterData.sem1
-        const sem2 = semesterData.sem2
-        const final = sem1.map((s,i) => ({
-          ...s,
-          subjects: s.subjects.map((sub,j) => ({
-            n: sub.n,
-            s1: sub.s,
-            s2: sem2[i].subjects[j].s,
-            final: Math.round((sub.s + sem2[i].subjects[j].s) / 2)
-          }))
-        }))
-
-        const tabs = [
-          { key:'sem1', label:'Semester One' },
-          { key:'sem2', label:'Semester Two' },
-          { key:'final', label:'Final Year Result' },
+        const SUBJECTS = [
+          { key: 'math',      en: 'Math',      am: 'ሒሳብ' },
+          { key: 'english',   en: 'English',   am: 'እንግሊዝኛ' },
+          { key: 'physics',   en: 'Physics',   am: 'ፊዚክስ' },
+          { key: 'chemistry', en: 'Chemistry', am: 'ኬሚስትሪ' },
+          { key: 'biology',   en: 'Biology',   am: 'ባዮሎጂ' },
+          { key: 'history',   en: 'History',   am: 'ታሪክ' },
         ]
-
-        const currentData = resTerm === 'sem1' ? sem1 : resTerm === 'sem2' ? sem2 : final
-
-        // Compute total out of 100 for each student: sum of scores / (num subjects * 100) * 100
-        const getTotal = (student) => {
-          const subjects = student.subjects
-          const sum = resTerm === 'final'
-            ? subjects.reduce((a,s) => a + s.final, 0)
-            : subjects.reduce((a,s) => a + s.s, 0)
-          return Math.round((sum / (subjects.length * 100)) * 100)
+        const MARK_COLS = [
+          { label: 'Assign.', max: 10 },
+          { label: 'C.Work',  max: 10 },
+          { label: 'Mid',     max: 30 },
+          { label: 'Final',   max: 50 },
+        ]
+        const STUDENT_LIST = [
+          { name: 'Fatima Noor',    am: 'ፋጢማ ኑር',      img: 'https://i.pravatar.cc/80?img=47' },
+          { name: 'Ali Hassan',     am: 'አሊ ሃሰን',       img: 'https://i.pravatar.cc/80?img=12' },
+          { name: 'Amina Tesfaye',  am: 'አሚና ተስፋዬ',    img: 'https://i.pravatar.cc/80?img=25' },
+          { name: 'Sara Ahmed',     am: 'ሳራ አህመድ',      img: 'https://i.pravatar.cc/80?img=45' },
+          { name: 'Dawit Alemu',    am: 'ዳዊት አለሙ',      img: 'https://i.pravatar.cc/80?img=52' },
+          { name: 'Hana Bekele',    am: 'ሃና በቀለ',       img: 'https://i.pravatar.cc/80?img=29' },
+          { name: 'Omar Khalid',    am: 'ዑመር ካሊድ',     img: 'https://i.pravatar.cc/80?img=33' },
+          { name: 'Meron Abate',    am: 'ሜሮን አባተ',      img: 'https://i.pravatar.cc/80?img=48' },
+          { name: 'Bilal Mohammed', am: 'ቢላል መሐመድ',    img: 'https://i.pravatar.cc/80?img=57' },
+          { name: 'Yusuf Ibrahim',  am: 'ዩሱፍ ኢብራሂም',  img: 'https://i.pravatar.cc/80?img=68' },
+        ]
+        const seedData = {
+          // Rank 1 — top scorer
+          'Fatima Noor': {
+            sem1: { math:[10,10,29,49], english:[9,10,28,48], physics:[10,9,29,48], chemistry:[9,10,28,47], biology:[10,10,30,50], history:[9,9,27,46] },
+            sem2: { math:[10,10,30,50], english:[10,10,29,49], physics:[10,10,30,49], chemistry:[10,10,29,48], biology:[10,10,30,50], history:[10,10,28,48] },
+          },
+          // Rank 2
+          'Amina Tesfaye': {
+            sem1: { math:[9,9,27,47], english:[9,9,26,46], physics:[9,9,27,46], chemistry:[9,9,26,45], biology:[9,9,27,46], history:[9,9,26,45] },
+            sem2: { math:[10,9,28,48], english:[9,10,27,47], physics:[9,9,28,47], chemistry:[9,9,27,46], biology:[10,9,28,47], history:[9,9,27,46] },
+          },
+          // Rank 3
+          'Ali Hassan': {
+            sem1: { math:[8,9,25,44], english:[7,8,22,40], physics:[9,8,27,46], chemistry:[6,9,24,42], biology:[8,7,26,45], history:[9,9,28,47] },
+            sem2: { math:[9,9,27,46], english:[8,9,24,43], physics:[9,9,28,47], chemistry:[7,9,25,44], biology:[9,8,27,46], history:[9,10,29,48] },
+          },
+          // Rank 4
+          'Hana Bekele': {
+            sem1: { math:[8,8,24,42], english:[8,8,23,41], physics:[8,7,23,41], chemistry:[8,8,22,40], biology:[8,8,24,42], history:[8,8,23,41] },
+            sem2: { math:[8,9,25,43], english:[8,8,24,42], physics:[8,8,24,42], chemistry:[8,8,23,41], biology:[8,9,25,43], history:[8,8,24,42] },
+          },
+          // Rank 5
+          'Sara Ahmed': {
+            sem1: { math:[7,7,20,38], english:[8,9,24,43], physics:[6,7,21,37], chemistry:[8,8,23,41], biology:[7,9,25,44], history:[8,8,22,40] },
+            sem2: { math:[8,8,22,40], english:[9,9,25,44], physics:[7,8,22,39], chemistry:[8,9,24,43], biology:[8,9,26,45], history:[8,9,23,42] },
+          },
+          // Rank 6
+          'Dawit Alemu': {
+            sem1: { math:[7,7,19,36], english:[7,7,20,36], physics:[6,7,18,34], chemistry:[7,7,19,35], biology:[7,7,20,36], history:[7,7,19,35] },
+            sem2: { math:[7,8,21,38], english:[7,8,21,38], physics:[7,7,19,36], chemistry:[7,7,20,37], biology:[7,8,21,38], history:[7,7,20,37] },
+          },
+          // Rank 7
+          'Meron Abate': {
+            sem1: { math:[6,7,18,34], english:[7,6,19,35], physics:[6,6,17,33], chemistry:[6,7,18,34], biology:[6,7,18,34], history:[7,6,19,35] },
+            sem2: { math:[7,7,19,36], english:[7,7,20,36], physics:[6,7,18,34], chemistry:[7,6,19,35], biology:[7,7,19,36], history:[7,7,20,36] },
+          },
+          // Rank 8
+          'Omar Khalid': {
+            sem1: { math:[6,6,18,34], english:[7,7,20,36], physics:[5,6,17,32], chemistry:[7,6,19,35], biology:[6,7,20,36], history:[7,7,21,38] },
+            sem2: { math:[7,7,20,36], english:[7,8,21,38], physics:[6,7,18,34], chemistry:[7,7,20,37], biology:[7,7,21,38], history:[7,8,22,39] },
+          },
+          // Rank 9
+          'Bilal Mohammed': {
+            sem1: { math:[5,6,15,29], english:[6,5,16,30], physics:[5,5,14,27], chemistry:[5,6,15,28], biology:[5,5,15,28], history:[6,5,16,30] },
+            sem2: { math:[6,6,16,31], english:[6,6,17,32], physics:[5,6,15,29], chemistry:[6,5,16,30], biology:[6,6,16,30], history:[6,6,17,32] },
+          },
+          // Rank 10 — lowest scorer
+          'Yusuf Ibrahim': {
+            sem1: { math:[5,6,16,30], english:[6,6,18,33], physics:[5,5,15,28], chemistry:[6,5,17,31], biology:[5,6,16,30], history:[6,6,18,33] },
+            sem2: { math:[6,6,17,32], english:[6,7,19,34], physics:[5,6,16,30], chemistry:[6,6,18,33], biology:[6,6,17,31], history:[6,7,19,35] },
+          },
         }
+        const subjectTotal = (marks) => {
+          if (!marks) return null
+          const filled = marks.filter(m => m !== null && m !== '' && !isNaN(Number(m)))
+          if (!filled.length) return null
+          return filled.reduce((a, b) => a + Number(b), 0)
+        }
+        const semesterAvg = (studentName, sem) => {
+          const d = seedData[studentName]?.[sem]
+          if (!d) return null
+          const totals = SUBJECTS.map(s => subjectTotal(d[s.key])).filter(v => v !== null)
+          if (!totals.length) return null
+          return Math.round(totals.reduce((a, b) => a + b, 0) / totals.length)
+        }
+        const finalYearAvg = (studentName) => {
+          const s1 = semesterAvg(studentName, 'sem1')
+          const s2 = semesterAvg(studentName, 'sem2')
+          if (s1 === null || s2 === null) return null
+          return Math.round((s1 + s2) / 2)
+        }
+        const gradeColor = (v) => {
+          if (v === null || v === undefined) return '#94a3b8'
+          if (v >= 80) return '#16a34a'; if (v >= 65) return '#0891b2'
+          if (v >= 50) return '#d97706'; return '#dc2626'
+        }
+        const gradeLabel = (v) => {
+          if (v === null || v === undefined) return '—'
+          if (v >= 90) return 'A+'; if (v >= 85) return 'A'; if (v >= 80) return 'A-'
+          if (v >= 75) return 'B+'; if (v >= 70) return 'B'; if (v >= 65) return 'B-'
+          if (v >= 60) return 'C'; return 'F'
+        }
+        const SEM_BTNS = [
+          { key: 'sem1',  en: 'Semester 1', am: 'ሴሚስተር 1' },
+          { key: 'sem2',  en: 'Semester 2', am: 'ሴሚስተር 2' },
+          { key: 'final', en: 'Final Year', am: 'የመጨረሻ አመት' },
+        ]
+        const filtered = STUDENT_LIST.filter(s =>
+          s.name.toLowerCase().includes((resSearch || '').toLowerCase()) ||
+          s.am.includes(resSearch || '')
+        )
 
-        // Rank students by total (highest = #1)
-        const ranked = [...currentData]
-          .map(s => ({ ...s, total: getTotal(s) }))
-          .sort((a,b) => b.total - a.total)
-          .map((s, i) => ({ ...s, rank: i + 1 }))
-          .sort((a,b) => a.id.localeCompare(b.id)) // restore original order for display
+        // Pre-compute all 3 rank maps from the FULL list (not filtered)
+        const makeRankMap = (sem) => Object.fromEntries(
+          [...STUDENT_LIST]
+            .map(s => ({ name: s.name, avg: sem === 'final' ? finalYearAvg(s.name) : semesterAvg(s.name, sem) }))
+            .sort((a, b) => (b.avg ?? -1) - (a.avg ?? -1))
+            .map((s, i) => [s.name, i + 1])
+        )
+        const rankSem1  = makeRankMap('sem1')
+        const rankSem2  = makeRankMap('sem2')
+        const rankFinal = makeRankMap('final')
+
+        const rankIcon = (r) => r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : null
+        const rankStyle = (r) => r === 1
+          ? { bg: '#fef9c3', color: '#854d0e', border: '#fde047' }
+          : r === 2
+          ? { bg: '#f1f5f9', color: '#334155', border: '#94a3b8' }
+          : r === 3
+          ? { bg: '#fdf2f8', color: '#86198f', border: '#e879f9' }
+          : { bg: 'var(--hover,#f8fafc)', color: 'var(--text-muted,#64748b)', border: 'var(--border,#e2e8f0)' }
 
         return (
           <div className="dash-content page-enter">
-            <div className="mgr-list-header">
-              <h2 className="mgr-section-title">Student Results</h2>
-            </div>
-
-            {/* Term tabs */}
-            <div className="res-tabs">
-              {tabs.map(t => (
-                <button
-                  key={t.key}
-                  className={`res-tab ${resTerm === t.key ? 'res-tab-active' : ''}`}
-                  onClick={() => setResTerm(t.key)}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-
-            {/* Results table */}
-            <div className="res-table-outer">
-            <div className="res-table-wrap">
-              <div className="res-table-head">
-                <div className="res-col-name">Student</div>
-                <div className="res-col-grade">Grade</div>
-                {(resTerm === 'final' ? final[0] : sem1[0]).subjects.map(s => (
-                  <div key={s.n} className="res-col-subj">{s.n}</div>
-                ))}
-                <div className="res-col-avg">Total /100</div>
-                <div className="res-col-grade2">Rank</div>
+            <div className="mgr-list-header" style={{ marginBottom: 16 }}>
+              <div>
+                <h2 className="mgr-section-title">ውጤቶች / Student Results</h2>
+                <p className="mgr-section-sub">እይታ ብቻ · View-only &nbsp;·&nbsp; 6 ርዕሶች / Subjects &nbsp;·&nbsp; Assign /10 · C.Work /10 · Mid /30 · Final /50</p>
               </div>
+              <div className="mgr-res-search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="15" height="15"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input className="mgr-res-search" placeholder="ስም ፈልግ / Search student…" value={resSearch || ''} onChange={e => setResSearch(e.target.value)} />
+              </div>
+            </div>
+            <div className="sr-list">
+              {filtered.map((student) => {
+                const fin   = finalYearAvg(student.name)
+                const s1avg = semesterAvg(student.name, 'sem1')
+                const s2avg = semesterAvg(student.name, 'sem2')
+                const r1 = rankSem1[student.name]
+                const r2 = rankSem2[student.name]
+                const rf = rankFinal[student.name]
+                const rs = rankStyle(rf)
+                const activeKey = resExpanded?.[student.name] || null
+                const toggle = (key) => setResExpanded(prev => ({ ...prev, [student.name]: prev?.[student.name] === key ? null : key }))
 
-              {ranked.map(student => {
-                const subjects = student.subjects
-                const gc = gradeColor(student.total)
                 return (
-                  <div key={student.id} className="res-table-row">
-                    {/* Student info */}
-                    <div className="res-col-name">
-                      <img src={student.img} alt={student.name} className="res-student-img" />
-                      <div>
-                        <div className="res-student-name">{student.name}</div>
-                        <div className="res-student-id">{student.id}</div>
+                  <div key={student.name} className={`sr-card ${rf <= 3 ? `sr-card-top${rf}` : ''}`}>
+                    <div className="sr-row">
+
+                      {/* ── Left: profile + ranks ── */}
+                      <div className="sr-profile-block">
+                        {/* Final rank medal */}
+                        <div className="sr-medal" style={{ background: rs.bg, color: rs.color, border: `2px solid ${rs.border}` }}>
+                          {rankIcon(rf) ?? `#${rf}`}
+                        </div>
+                        <img src={student.img} alt={student.name} className="sr-avatar" />
+                        <div className="sr-profile-info">
+                          <div className="sr-name-en">{student.name}</div>
+                          <div className="sr-name-am">{student.am}</div>
+                          {/* Per-semester ranks */}
+                          <div className="sr-rank-pills">
+                            <span className="sr-rank-pill">
+                              <span className="sr-rank-pill-label">ሴሚስተር 1</span>
+                              <span className="sr-rank-pill-val" style={{ color: r1 <= 3 ? '#d97706' : 'var(--text-muted,#64748b)' }}>
+                                {rankIcon(r1) ?? `#${r1}`}
+                              </span>
+                            </span>
+                            <span className="sr-rank-pill">
+                              <span className="sr-rank-pill-label">ሴሚስተር 2</span>
+                              <span className="sr-rank-pill-val" style={{ color: r2 <= 3 ? '#d97706' : 'var(--text-muted,#64748b)' }}>
+                                {rankIcon(r2) ?? `#${r2}`}
+                              </span>
+                            </span>
+                            <span className="sr-rank-pill sr-rank-pill-final">
+                              <span className="sr-rank-pill-label">የመጨረሻ</span>
+                              <span className="sr-rank-pill-val" style={{ color: rf <= 3 ? '#d97706' : 'var(--text-muted,#64748b)' }}>
+                                {rankIcon(rf) ?? `#${rf}`}
+                              </span>
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* ── Right: buttons + AVG ── */}
+                      <div className="sr-actions">
+                        {SEM_BTNS.map(btn => (
+                          <button key={btn.key} className={`sr-btn ${activeKey === btn.key ? 'sr-btn-active' : ''}`} onClick={() => toggle(btn.key)}>
+                            <span className="sr-btn-am">{btn.am}</span>
+                            <span className="sr-btn-en">{btn.en}</span>
+                            <span className="sr-btn-avg" style={{ color: gradeColor(btn.key === 'sem1' ? s1avg : btn.key === 'sem2' ? s2avg : fin) }}>
+                              {(btn.key === 'sem1' ? s1avg : btn.key === 'sem2' ? s2avg : fin) ?? '—'}
+                            </span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="10" height="10" style={{ transform: activeKey === btn.key ? 'rotate(180deg)' : 'rotate(0)', transition: 'transform .2s', marginTop: 2 }}><polyline points="6 9 12 15 18 9"/></svg>
+                          </button>
+                        ))}
+                        <span className="sr-final-pill" style={{ background: gradeColor(fin) + '18', color: gradeColor(fin) }}>
+                          🏆 {fin ?? '—'} <strong>{gradeLabel(fin)}</strong>
+                        </span>
                       </div>
                     </div>
-                    <div className="res-col-grade">{student.grade}</div>
-
-                    {/* Subjects as horizontal pills */}
-                    <div className="res-subjects-wrap">
-                    {subjects.map(s => {
-                      const score = resTerm === 'final' ? s.final : s.s
-                      const sc = gradeColor(score)
-                      return (
-                        <div key={s.n} className="res-col-subj">
-                          <span className="res-subj-label-mob">{s.n}</span>
-                          <span className="res-score" style={{color:sc}}>{score}</span>
-                          {resTerm === 'final' && (
-                            <div className="res-final-detail">
-                              <span>{s.s1}</span>
-                              <span className="res-sep">/</span>
-                              <span>{s.s2}</span>
-                            </div>
-                          )}
+                    {activeKey && (
+                      <div className="sr-expand">
+                        <div className="sr-expand-title">
+                          {SEM_BTNS.find(b => b.key === activeKey)?.am} / {SEM_BTNS.find(b => b.key === activeKey)?.en}
                         </div>
-                      )
-                    })}
-                    </div>
-
-                    {/* Total + Rank */}
-                    <div className="res-col-avg">
-                      <span className="res-avg-val" style={{color:gc}}>{student.total}/100</span>
-                      {/* Rank shown here on mobile (grade2 col hidden) */}
-                      <span className="res-rank-badge res-rank-mob" style={{
-                        background: student.rank===1?'#fef3c7':student.rank===2?'#f1f5f9':student.rank===3?'#fce7f3':'var(--bg)',
-                        color: student.rank===1?'#92400e':student.rank===2?'#475569':student.rank===3?'#9d174d':'var(--text-muted)',
-                        border: `1.5px solid ${student.rank===1?'#fcd34d':student.rank===2?'#cbd5e1':student.rank===3?'#f9a8d4':'var(--border)'}`,
-                      }}>#{student.rank}</span>
-                    </div>
-                    <div className="res-col-grade2">
-                      <span className="res-rank-badge" style={{
-                        background: student.rank===1?'#fef3c7':student.rank===2?'#f1f5f9':student.rank===3?'#fce7f3':'var(--bg)',
-                        color: student.rank===1?'#92400e':student.rank===2?'#475569':student.rank===3?'#9d174d':'var(--text-muted)',
-                        border: `1.5px solid ${student.rank===1?'#fcd34d':student.rank===2?'#cbd5e1':student.rank===3?'#f9a8d4':'var(--border)'}`,
-                      }}>
-                        #{student.rank}
-                      </span>
-                    </div>
+                        {activeKey === 'final' ? (
+                          <div className="sr-final-panel">
+                            <div className="sr-final-row">
+                              {['sem1','sem2'].map((sk) => {
+                                const sv = semesterAvg(student.name, sk)
+                                return (
+                                  <div key={sk} className="sr-final-sem">
+                                    <div className="sr-final-sem-label">{sk === 'sem1' ? 'ሴሚስተር 1 / Semester 1' : 'ሴሚስተር 2 / Semester 2'}</div>
+                                    <span className="sr-avg-badge sr-avg-total" style={{ background: gradeColor(sv) + '18', color: gradeColor(sv) }}>{sv ?? '—'}</span>
+                                  </div>
+                                )
+                              })}
+                              <div className="sr-final-sem">
+                                <div className="sr-final-sem-label">የመጨረሻ አማካይ / Final AVG</div>
+                                <span className="sr-avg-badge sr-avg-final" style={{ background: gradeColor(fin) + '22', color: gradeColor(fin) }}>{fin ?? '—'} <strong>{gradeLabel(fin)}</strong></span>
+                              </div>
+                            </div>
+                            <div className="sr-subject-table-wrap" style={{ marginTop: 14 }}>
+                              <table className="sr-subject-table">
+                                <thead>
+                                  <tr>
+                                    <th className="sr-th-subj">ርዕስ / Subject</th>
+                                    <th className="sr-th-avg">Sem 1</th>
+                                    <th className="sr-th-avg">Sem 2</th>
+                                    <th className="sr-th-avg" style={{ color: 'var(--primary,#6366f1)' }}>AVG</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {SUBJECTS.map((s, si) => {
+                                    const t1 = subjectTotal(seedData[student.name]?.sem1?.[s.key])
+                                    const t2 = subjectTotal(seedData[student.name]?.sem2?.[s.key])
+                                    const avg = t1 !== null && t2 !== null ? Math.round((t1 + t2) / 2) : null
+                                    return (
+                                      <tr key={s.key} className={si % 2 === 1 ? 'sr-tr-alt' : ''}>
+                                        <td className="sr-td-subj"><div className="sr-subj-en">{s.en}</div><div className="sr-subj-am">{s.am}</div></td>
+                                        <td className="sr-td-avg"><span style={{ color: gradeColor(t1), fontWeight: 600 }}>{t1 ?? '—'}</span></td>
+                                        <td className="sr-td-avg"><span style={{ color: gradeColor(t2), fontWeight: 600 }}>{t2 ?? '—'}</span></td>
+                                        <td className="sr-td-avg"><span className="sr-avg-badge" style={{ background: gradeColor(avg) + '18', color: gradeColor(avg) }}>{avg ?? '—'}</span></td>
+                                      </tr>
+                                    )
+                                  })}
+                                </tbody>
+                              </table>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="sr-subject-table-wrap">
+                            <table className="sr-subject-table">
+                              <thead>
+                                <tr>
+                                  <th className="sr-th-subj">ርዕስ / Subject</th>
+                                  {MARK_COLS.map(c => (
+                                    <th key={c.label} className="sr-th-col">
+                                      <div className="sr-th-max">{c.max}</div>
+                                      <div className="sr-th-lbl">{c.label}</div>
+                                    </th>
+                                  ))}
+                                  <th className="sr-th-avg">AVG</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {SUBJECTS.map((s, si) => {
+                                  const marks = seedData[student.name]?.[activeKey]?.[s.key] || [null,null,null,null]
+                                  const total = subjectTotal(marks)
+                                  return (
+                                    <tr key={s.key} className={si % 2 === 1 ? 'sr-tr-alt' : ''}>
+                                      <td className="sr-td-subj"><div className="sr-subj-en">{s.en}</div><div className="sr-subj-am">{s.am}</div></td>
+                                      {MARK_COLS.map((c, ci) => (
+                                        <td key={ci} className="sr-td-mark">
+                                          <span style={{ color: marks[ci] !== null ? gradeColor(Number(marks[ci]) / c.max * 100) : '#94a3b8', fontWeight: 600 }}>
+                                            {marks[ci] ?? '—'}
+                                          </span>
+                                        </td>
+                                      ))}
+                                      <td className="sr-td-avg">
+                                        <span className="sr-avg-badge" style={{ background: gradeColor(total) + '18', color: gradeColor(total) }}>{total ?? '—'}</span>
+                                      </td>
+                                    </tr>
+                                  )
+                                })}
+                              </tbody>
+                              <tfoot>
+                                <tr className="sr-tfoot">
+                                  <td colSpan={MARK_COLS.length + 1} className="sr-tfoot-label">አማካይ / Semester Average</td>
+                                  <td className="sr-td-avg">
+                                    <span className="sr-avg-badge sr-avg-total" style={{ background: gradeColor(semesterAvg(student.name, activeKey)) + '22', color: gradeColor(semesterAvg(student.name, activeKey)) }}>
+                                      {semesterAvg(student.name, activeKey) ?? '—'}
+                                    </span>
+                                  </td>
+                                </tr>
+                              </tfoot>
+                            </table>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 )
               })}
+              {filtered.length === 0 && <div className="sr-empty">ምንም ተማሪ አልተገኘም / No students found</div>}
             </div>
+            <div className="mgr-res-legend">
+              <span style={{color:'#16a34a'}}>■</span> ≥80 A &nbsp;
+              <span style={{color:'#0891b2'}}>■</span> ≥65 B &nbsp;
+              <span style={{color:'#d97706'}}>■</span> ≥50 C &nbsp;
+              <span style={{color:'#dc2626'}}>■</span> &lt;50 F
             </div>
-
-            {resTerm === 'final' && (
-              <div className="res-final-note">
-                S1 / S2 shown below each score &middot; Total = sum of all subjects &divide; (subjects &times; 100) &times; 100
-              </div>
-            )}
           </div>
         )
       }
 
-      default: return null
+            default: return null
     }
   }
 
