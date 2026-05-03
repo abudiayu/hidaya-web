@@ -39,6 +39,16 @@
 }
 .navbar-brand:hover .brand-emblem { transform: rotate(-8deg) scale(1.1); }
 
+.brand-logo-img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  border-radius: 50%;
+  transition: transform 0.3s;
+  filter: drop-shadow(0 0 6px rgba(201,168,76,0.4));
+}
+.navbar-brand:hover .brand-logo-img { transform: scale(1.08); }
+
 .brand-text { display: flex; flex-direction: column; line-height: 1.2; }
 .brand-arabic { font-size: 1rem; color: #c9a84c; font-weight: 700; }
 .brand-name   { font-size: 0.75rem; color: rgba(255,255,255,0.6); font-weight: 500; }
@@ -62,8 +72,14 @@
   border-radius: 30px;
   transition: all 0.2s;
   white-space: nowrap;
+  text-decoration: none;
 }
 .navbar-links a:hover { color: #fff; background: rgba(201,168,76,0.15); }
+.navbar-links a.nav-link-active {
+  color: #0a2416;
+  background: linear-gradient(135deg, #c9a84c, #e8c96a);
+  font-weight: 700;
+}
 
 /* Desktop actions */
 .navbar-actions { display: flex; align-items: center; gap: 10px; }
@@ -332,3 +348,17 @@
 
 .lang-toggle-mobile .lang-btn { flex: 1; text-align: center; padding: 8px; font-size: 0.82rem; }
 .lang-toggle-mobile .lang-active { background: #c9a84c; color: #0a2416 !important; }
+
+/* Active drawer link */
+.nav-drawer-active {
+  background: rgba(201,168,76,0.12) !important;
+  color: #e8c96a !important;
+}
+
+.nav-drawer-logo-img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 6px rgba(201,168,76,0.4));
+}

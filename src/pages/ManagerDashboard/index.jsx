@@ -632,6 +632,9 @@ export default function ManagerDashboard() {
   const [resTerm, setResTerm] = useState('sem1')
   const [resSearch, setResSearch] = useState('')
   const [resExpanded, setResExpanded] = useState({})
+  const [xlsSem, setXlsSem] = useState('')
+  const [xlsError, setXlsError] = useState('')
+  const [xlsLoading, setXlsLoading] = useState(false)
   const [taskForm, setTaskForm] = useState({ assignee:'', task:'', due:'' })
   const [tasks, setTasks] = useState([])
   const [selectedStudent, setSelectedStudent] = useState(null)
@@ -1281,6 +1284,85 @@ export default function ManagerDashboard() {
           ? { bg: '#fdf2f8', color: '#86198f', border: '#e879f9' }
           : { bg: 'var(--hover,#f8fafc)', color: 'var(--text-muted,#64748b)', border: 'var(--border,#e2e8f0)' }
 
+        // ── Excel Export ──
+        const SUBJECTS_XLS = [
+          { key: 'math',      label: 'Math' },
+          { key: 'english',   label: 'English' },
+          { key: 'physics',   label: 'Physics' },
+          { key: 'chemistry', label: 'Chemistry' },
+          { key: 'biology',   label: 'Biology' },
+          { key: 'history',   label: 'History' },
+        ]
+
+        const handleExport = async () => {
+          if (!xlsSem) { setXlsError('Please select a semester option first'); return }
+          setXlsError('')
+          setXlsLoading(true)
+          try {
+            const XLSX = await import('xlsx')
+            const wb = XLSX.utils.book_new()
+
+            const buildSheet = (sem) => {
+              // Header: Student | Class | Math | English | Physics | Chemistry | Biology | History | Total AVG
+              const header = ['Student Name', 'Class', ...SUBJECTS_XLS.map(s => s.label), 'Total AVG', 'Grade']
+              const rows = [header]
+              STUDENT_LIST.forEach(student => {
+                const d = seedData[student.name]?.[sem] || {}
+                const subTotals = SUBJECTS_XLS.map(s => {
+                  const marks = d[s.key]
+                  if (!marks) return ''
+                  const filled = marks.filter(m => m !== null && m !== '')
+                  return filled.length ? filled.reduce((a, b) => a + Number(b), 0) : ''
+                })
+                const numericTotals = subTotals.filter(v => v !== '')
+                const avg = numericTotals.length
+                  ? Math.round(numericTotals.reduce((a, b) => a + b, 0) / numericTotals.length)
+                  : ''
+                const gl = avg !== '' ? gradeLabel(avg) : ''
+                rows.push([student.name, 'Grade 8', ...subTotals, avg, gl])
+              })
+              return rows
+            }
+
+            if (xlsSem === 'all') {
+              const ws1 = XLSX.utils.aoa_to_sheet(buildSheet('sem1'))
+              const ws2 = XLSX.utils.aoa_to_sheet(buildSheet('sem2'))
+              // Final sheet: Student | Class | Sem1 AVG | Sem2 AVG | Final AVG | Grade
+              const finalHeader = ['Student Name', 'Class', 'Semester 1 AVG', 'Semester 2 AVG', 'Final AVG', 'Grade']
+              const finalRows = [finalHeader]
+              STUDENT_LIST.forEach(student => {
+                const s1 = semesterAvg(student.name, 'sem1')
+                const s2 = semesterAvg(student.name, 'sem2')
+                const fin = finalYearAvg(student.name)
+                finalRows.push([student.name, 'Grade 8', s1 ?? '', s2 ?? '', fin ?? '', gradeLabel(fin)])
+              })
+              const ws3 = XLSX.utils.aoa_to_sheet(finalRows)
+              ;[ws1, ws2, ws3].forEach(ws => {
+                ws['!cols'] = [{ wch: 22 }, { wch: 10 }, ...Array(7).fill({ wch: 12 })]
+              })
+              XLSX.utils.book_append_sheet(wb, ws1, 'Semester 1')
+              XLSX.utils.book_append_sheet(wb, ws2, 'Semester 2')
+              XLSX.utils.book_append_sheet(wb, ws3, 'Final Results')
+            } else {
+              const rows = buildSheet(xlsSem)
+              const ws = XLSX.utils.aoa_to_sheet(rows)
+              ws['!cols'] = [{ wch: 22 }, { wch: 10 }, ...Array(7).fill({ wch: 12 })]
+              XLSX.utils.book_append_sheet(wb, ws, xlsSem === 'sem1' ? 'Semester 1' : 'Semester 2')
+            }
+
+            const filename = xlsSem === 'all'
+              ? 'Student_Results_All.xlsx'
+              : xlsSem === 'sem1'
+                ? 'Student_Results_Sem1.xlsx'
+                : 'Student_Results_Sem2.xlsx'
+            XLSX.writeFile(wb, filename)
+          } catch (e) {
+            setXlsError('Export failed. Please try again.')
+          } finally {
+            setXlsLoading(false)
+          }
+        }
+
         return (
           <div className="dash-content page-enter">
             <div className="mgr-list-header" style={{ marginBottom: 16 }}>
@@ -1288,11 +1370,44 @@ export default function ManagerDashboard() {
                 <h2 className="mgr-section-title">ውጤቶች / Student Results</h2>
                 <p className="mgr-section-sub">እይታ ብቻ · View-only &nbsp;·&nbsp; 6 ርዕሶች / Subjects &nbsp;·&nbsp; Assign /10 · C.Work /10 · Mid /30 · Final /50</p>
               </div>
-              <div className="mgr-res-search-wrap">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="15" height="15"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <input className="mgr-res-search" placeholder="ስም ፈልግ / Search student…" value={resSearch || ''} onChange={e => setResSearch(e.target.value)} />
+              <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+                <div className="mgr-res-search-wrap">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="15" height="15"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input className="mgr-res-search" placeholder="ስም ፈልግ / Search student…" value={resSearch || ''} onChange={e => setResSearch(e.target.value)} />
+                </div>
+                {/* Export controls */}
+                <div className="xls-export-group">
+                  <select
+                    className={`xls-sem-select ${xlsError ? 'xls-select-err' : ''}`}
+                    value={xlsSem}
+                    onChange={e => { setXlsSem(e.target.value); setXlsError('') }}
+                  >
+                    <option value="">— Select Semester —</option>
+                    <option value="sem1">Semester 1</option>
+                    <option value="sem2">Semester 2</option>
+                    <option value="all">All (Sem 1 + Sem 2 + Final)</option>
+                  </select>
+                  <button
+                    className={`xls-export-btn ${!xlsSem || xlsLoading ? 'xls-btn-disabled' : ''}`}
+                    onClick={handleExport}
+                    disabled={!xlsSem || xlsLoading}
+                  >
+                    {xlsLoading ? (
+                      <span className="xls-spinner" />
+                    ) : (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="15" height="15"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    )}
+                    {xlsLoading ? 'Generating…' : 'Export Excel'}
+                  </button>
+                </div>
               </div>
             </div>
+            {xlsError && (
+              <div className="xls-error-msg">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                {xlsError}
+              </div>
+            )}
             <div className="sr-list">
               {filtered.map((student) => {
                 const fin   = finalYearAvg(student.name)

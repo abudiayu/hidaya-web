@@ -3669,3 +3669,120 @@
 }
 .ps-success-title { font-size: 1.1rem; font-weight: 800; color: var(--text); }
 .ps-success-sub   { font-size: 0.82rem; color: var(--text-muted, #94a3b8); }
+
+/* ── Excel Export Button ── */
+.xls-export-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.xls-export-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  background: linear-gradient(135deg, #16a34a, #22c55e);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 3px 12px rgba(22,163,74,0.3);
+  transition: all .15s;
+}
+
+.xls-export-btn:hover {
+  background: linear-gradient(135deg, #15803d, #16a34a);
+  box-shadow: 0 5px 18px rgba(22,163,74,0.4);
+  transform: translateY(-1px);
+}
+
+.xls-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  background: var(--card-bg, #fff);
+  border: 1.5px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  min-width: 180px;
+  z-index: 50;
+  overflow: hidden;
+}
+
+.xls-export-wrap:hover .xls-dropdown { display: flex; flex-direction: column; }
+
+.xls-dropdown button {
+  padding: 10px 16px;
+  text-align: left;
+  background: none;
+  border: none;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  transition: background .12s;
+  border-bottom: 1px solid var(--border, #f1f5f9);
+}
+
+.xls-dropdown button:last-child { border-bottom: none; }
+.xls-dropdown button:hover { background: var(--hover, #f8fafc); color: #16a34a; }
+
+/* ── Excel Export — controlled UI ── */
+.xls-export-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.xls-sem-select {
+  padding: 8px 12px;
+  border: 1.5px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  font-size: 0.84rem;
+  background: var(--card-bg, #fff);
+  color: var(--text);
+  outline: none;
+  cursor: pointer;
+  transition: border-color .15s;
+}
+
+.xls-sem-select:focus { border-color: #16a34a; }
+.xls-select-err { border-color: #dc2626 !important; }
+
+.xls-btn-disabled {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.xls-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255,255,255,0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: xlsSpin .7s linear infinite;
+}
+
+@keyframes xlsSpin { to { transform: rotate(360deg); } }
+
+.xls-error-msg {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #fee2e2;
+  border: 1.5px solid #fca5a5;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #dc2626;
+  margin-bottom: 14px;
+}

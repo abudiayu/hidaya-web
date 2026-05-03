@@ -481,3 +481,12 @@
   .pp-pstat-icon { margin-bottom: 0; }
   .pp-pstat-val { font-size: 1.4rem; }
 }
+
+.pp-logo-img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: 50%;
+  filter: drop-shadow(0 2px 8px rgba(201,168,76,0.4));
+  flex-shrink: 0;
+}

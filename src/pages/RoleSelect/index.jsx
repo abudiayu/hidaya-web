@@ -89,7 +89,7 @@ export default function RoleSelectPage() {
           {/* Header */}
           <div className="rs-header">
             <div className="rs-emblem-wrap">
-              <span className="rs-emblem">☪</span>
+              <img src="https://png.pngtree.com/png-vector/20230130/ourmid/pngtree-education-logo-and-school-badge-design-template-png-image_6576036.png" alt="Hidaya Logo" className="rs-logo-img" />
             </div>
             <div className="rs-arabic">هداية</div>
             <h1 className="rs-title">Hidaya Islamic Academy</h1>

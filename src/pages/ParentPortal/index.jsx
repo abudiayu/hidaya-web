@@ -70,7 +70,7 @@ export default function ParentPortal() {
           Back to Home
         </button>
         <div className="pp-logo">
-          <span className="pp-logo-emblem">☪</span>
+          <img src="https://png.pngtree.com/png-vector/20230130/ourmid/pngtree-education-logo-and-school-badge-design-template-png-image_6576036.png" alt="Hidaya Logo" className="pp-logo-img" />
           <div>
             <div className="pp-logo-arabic">هداية</div>
             <div className="pp-logo-name">Hidaya Parent Portal</div>

@@ -421,7 +421,7 @@ export default function HomePage() {
       </section>
 
       {/* Our Services */}
-      <section className="services-section">
+      <section className="services-section" id="services">
         <div className="services-bg-pattern" />
         <div className="section-container" style={{position:'relative',zIndex:1}}>
           <div className="services-label">What We Offer</div>
