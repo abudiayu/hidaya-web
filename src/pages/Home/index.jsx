@@ -260,103 +260,6 @@ export default function HomePage() {
         <div className="hero-ornament hero-ornament-left">❋</div>
         <div className="hero-ornament hero-ornament-right">❋</div>
 
-        {/* ── Media Player Bar ── */}
-        <div className="vid-player-bar">
-          {/* Left: icon + track info */}
-          <div className="vpb-info">
-            <div className="vpb-icon">
-              <svg viewBox="0 0 28 28" fill="none">
-                <circle cx="14" cy="14" r="12" stroke="#c9a84c" strokeWidth="1.5"/>
-                <circle cx="14" cy="14" r="4" fill="#c9a84c"/>
-                <path d="M14 2 C9 2 6 7 6 14 C6 21 9 26 14 26" stroke="#c9a84c" strokeWidth="1.5" strokeLinecap="round"/>
-                <path d="M14 2 C19 2 22 7 22 14 C22 21 19 26 14 26" stroke="#c9a84c" strokeWidth="1.5" strokeLinecap="round"/>
-              </svg>
-            </div>
-            <div className="vpb-track">
-              <span className="vpb-title">Hidaya Academy</span>
-              <span className="vpb-sub">Background Video</span>
-            </div>
-          </div>
-
-          {/* Center: controls + progress inline */}
-          <div className="vpb-center">
-            <div className="vpb-controls">
-              <button className="vpb-btn" onClick={() => seek(-10)} title="Rewind 10s">
-                <svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13">
-                  <path d="M11 5V1L6 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H3c0 4.97 4.03 9 9 9s9-4.03 9-9-4.03-9-9-9z"/>
-                </svg>
-              </button>
-              <button className="vpb-btn vpb-play" onClick={togglePlay} title={playing ? 'Pause' : 'Play'}>
-                {playing ? (
-                  <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14">
-                    <rect x="5" y="3" width="4" height="18" rx="1"/>
-                    <rect x="15" y="3" width="4" height="18" rx="1"/>
-                  </svg>
-                ) : (
-                  <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14">
-                    <polygon points="5,3 19,12 5,21"/>
-                  </svg>
-                )}
-              </button>
-              <button className="vpb-btn" onClick={() => seek(10)} title="Forward 10s">
-                <svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13">
-                  <path d="M13 5V1l5 5-5 5V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9z"/>
-                </svg>
-              </button>
-              <button className="vpb-btn" onClick={stop} title="Stop">
-                <svg viewBox="0 0 24 24" fill="currentColor" width="12" height="12">
-                  <rect x="4" y="4" width="16" height="16" rx="2"/>
-                </svg>
-              </button>
-            </div>
-
-            <div className="vpb-progress-row">
-              <span className="vpb-time">{fmt(current)}</span>
-              <div className="vpb-progress-track" onClick={onProgressClick}>
-                <div className="vpb-progress-fill" style={{width: `${pct}%`}} />
-                <div className="vpb-progress-thumb" style={{left: `${pct}%`}} />
-              </div>
-              <span className="vpb-time">{fmt(duration)}</span>
-            </div>
-          </div>
-
-          {/* Right: volume */}
-          <div className="vpb-vol-wrap">
-            <button
-              className={`vpb-vol-btn${muted ? ' vpb-vol-muted' : ''}`}
-              onClick={toggleMute}
-              onMouseEnter={() => setShowVolume(true)}
-              onMouseLeave={() => setShowVolume(false)}
-              title={muted ? 'Unmute' : 'Mute'}
-            >
-              {muted ? (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16">
-                  <polygon points="11,5 6,9 2,9 2,15 6,15 11,19"/>
-                  <line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
-                </svg>
-              ) : (
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16">
-                  <polygon points="11,5 6,9 2,9 2,15 6,15 11,19"/>
-                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
-                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
-                </svg>
-              )}
-            </button>
-            {showVolume && (
-              <div
-                className="vpb-vol-slider-wrap"
-                onMouseEnter={() => setShowVolume(true)}
-                onMouseLeave={() => setShowVolume(false)}
-              >
-                <input
-                  type="range" min="0" max="100" value={muted ? 0 : volume}
-                  onChange={onVolumeChange}
-                  className="vpb-vol-slider"
-                />
-              </div>
-            )}
-          </div>
-        </div>
       </section>
 
       {/* Islamic Banner */}
@@ -471,14 +374,14 @@ export default function HomePage() {
                 desc: 'Core numeracy and advanced maths',
               },
               {
-                img: 'https://images.unsplash.com/photo-1532094349884-543559059a6b?w=500&h=300&fit=crop&auto=format',
+                img: 'https://images.unsplash.com/photo-1628595351029-c2bf17511435?w=500&h=300&fit=crop&auto=format',
                 color: '#16a34a',
                 svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>`,
                 title: 'Sciences',
                 desc: 'Physics, Chemistry & Biology',
               },
               {
-                img: 'https://images.unsplash.com/photo-1585036156171-384164a8c675?w=500&h=300&fit=crop&auto=format',
+                img: 'https://images.unsplash.com/photo-1579547945413-497e1b99dac0?w=500&h=300&fit=crop&auto=format',
                 color: '#d97706',
                 svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 0 1 6.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>`,
                 title: 'Arabic Language',
@@ -531,55 +434,60 @@ export default function HomePage() {
           <div className="services-grid">
             {[
               {
+                img: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=500&h=300&fit=crop&auto=format',
                 color: '#c9a84c',
-                bg: 'rgba(201,168,76,0.1)',
-                svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="16" r="10"/><path d="M12 56c0-11 9-20 20-20s20 9 20 20"/><path d="M44 28l8-4v10M44 38h8"/></svg>`,
+                svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><polyline points="16 11 18 13 22 9"/></svg>`,
                 title: 'Teacher Management',
                 desc: 'Monitor teacher attendance, daily topics, task completion and performance ratings in real time.',
               },
               {
+                img: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=500&h=300&fit=crop&auto=format',
                 color: '#0891b2',
-                bg: 'rgba(8,145,178,0.1)',
-                svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="16" r="8"/><circle cx="44" cy="20" r="6"/><path d="M8 52c0-9 7-16 16-16s16 7 16 16"/><path d="M44 30c6 0 12 5 12 12"/></svg>`,
+                svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
                 title: 'Student Records',
                 desc: 'Manage student profiles, grades, attendance history and performance analytics per term.',
               },
               {
+                img: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=500&h=300&fit=crop&auto=format',
                 color: '#16a34a',
-                bg: 'rgba(22,163,74,0.1)',
-                svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="10" width="44" height="44" rx="4"/><path d="M10 26h44M26 10v44M18 18h4M18 34h4M34 18h12M34 34h12M18 42h4M34 42h12"/></svg>`,
+                svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
                 title: 'Result Management',
                 desc: 'CA and final exam grading system with automatic score calculation and grade assignment.',
               },
               {
+                img: 'https://images.unsplash.com/photo-1491013516836-7db643ee125a?w=500&h=300&fit=crop&auto=format',
                 color: '#e87c4e',
-                bg: 'rgba(232,124,78,0.1)',
-                svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8l4 12h12l-10 7 4 12-10-7-10 7 4-12-10-7h12z"/><circle cx="32" cy="32" r="22"/></svg>`,
+                svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
                 title: 'Parent Portal',
                 desc: "Parents can view their child's grades, rank, attendance and performance history anytime.",
               },
               {
+                img: 'https://images.unsplash.com/photo-1506784983877-45594efa4cbe?w=500&h=300&fit=crop&auto=format',
                 color: '#7c3aed',
-                bg: 'rgba(124,58,237,0.1)',
-                svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="14" width="44" height="40" rx="4"/><path d="M22 10v8M42 10v8M10 28h44M22 38h6M36 38h6M22 46h6"/></svg>`,
+                svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
                 title: 'Schedule & Calendar',
                 desc: 'Weekly timetable management, teacher assignments and class scheduling by assistants.',
               },
               {
+                img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=500&h=300&fit=crop&auto=format',
                 color: '#d97706',
-                bg: 'rgba(217,119,6,0.1)',
-                svg: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 50l12-20 10 12 8-14 14 22z"/><path d="M10 10h44M10 20h20"/></svg>`,
+                svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
                 title: 'Reports & Analytics',
                 desc: 'Comprehensive reports on school performance, rankings and yearly academic comparisons.',
               },
             ].map((s, i) => (
-              <div key={i} className="service-card" style={{'--sc':s.color,'--sbg':s.bg}}>
-                <div className="service-icon-wrap">
-                  <span className="service-svg" style={{color:s.color}} dangerouslySetInnerHTML={{__html:s.svg}} />
+              <div key={i} className="svc-card" style={{'--sc': s.color}}>
+                <div className="svc-img-wrap">
+                  <img src={s.img} alt={s.title} className="svc-img" />
+                  <div className="svc-img-overlay" />
+                  <div className="svc-icon-badge" style={{background: s.color}}>
+                    <span dangerouslySetInnerHTML={{__html: s.svg}} />
+                  </div>
                 </div>
-                <h3 className="service-title">{s.title}</h3>
-                <div className="service-divider" />
-                <p className="service-desc">{s.desc}</p>
+                <div className="svc-info">
+                  <div className="svc-title">{s.title}</div>
+                  <div className="svc-desc">{s.desc}</div>
+                </div>
               </div>
             ))}
           </div>
@@ -612,79 +520,77 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Features */}
-      <section className="features-section">
-        <div className="section-container">
-          <div className="section-label-gold center">Core Features</div>
-          <h2 className="section-title-dark center">Everything You Need</h2>
-          <div className="features-grid">
-            {features.map(f => (
-              <div key={f.title} className="feature-card">
-                <div className="feature-icon-wrap" dangerouslySetInnerHTML={{__html: f.svg}} />
-                <div className="feature-title">{f.title}</div>
-                <div className="feature-desc">{f.desc}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Meet Our Team */}
       <section className="team-section" id="announcements">
         <div className="section-container">
-          <div className="team-top-label">Meet The Experts</div>
-          <h2 className="team-title">Our Management Team</h2>
-          <div className="team-ornament">❖</div>
-          <p className="team-sub">
-            Dedicated professionals committed to nurturing the next generation with Islamic values and academic excellence.
-          </p>
+          {/* Header */}
+          <div className="team-header">
+            <div className="team-top-label">✦ Meet The Experts ✦</div>
+            <h2 className="team-title">Our Management Team</h2>
+            <div className="team-ornament">❖</div>
+            <p className="team-sub">
+              Dedicated professionals committed to nurturing the next generation with Islamic values and academic excellence.
+            </p>
+          </div>
+
+          {/* Cards */}
           <div className="team-grid">
             {[
               {
-                img: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=480&fit=crop&auto=format&facepad=3',
+                img: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop&auto=format&facepad=3',
                 name: 'Dr. Ahmad Al-Rashid',
                 role: 'School Owner & Director',
+                quote: 'Building futures rooted in faith and knowledge.',
                 color: '#c9a84c',
+                grad: 'linear-gradient(135deg,#c9a84c,#f0d080)',
               },
               {
-                img: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=480&fit=crop&auto=format&facepad=3',
+                img: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&h=400&fit=crop&auto=format&facepad=3',
                 name: 'Ustaz Khalid Hassan',
                 role: 'Academic Manager',
+                quote: 'Excellence in education starts with strong leadership.',
                 color: '#0891b2',
+                grad: 'linear-gradient(135deg,#0891b2,#38bdf8)',
               },
               {
-                img: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&h=480&fit=crop&auto=format&facepad=3',
+                img: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&h=400&fit=crop&auto=format&facepad=3',
                 name: 'Ustazah Noor Fatima',
                 role: 'Senior Assistant',
+                quote: 'Every student deserves a caring and structured environment.',
                 color: '#16a34a',
+                grad: 'linear-gradient(135deg,#16a34a,#4ade80)',
               },
               {
-                img: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=480&fit=crop&auto=format&facepad=3',
+                img: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=400&fit=crop&auto=format&facepad=3',
                 name: 'Mr. Yusuf Ibrahim',
                 role: 'Operations Manager',
+                quote: 'Smooth operations create the foundation for great learning.',
                 color: '#7c3aed',
+                grad: 'linear-gradient(135deg,#7c3aed,#a78bfa)',
               },
             ].map((m, i) => (
-              <div key={m.name} className="team-card" style={{'--tc': m.color}}>
-                <div className="team-img-wrap">
-                  <img src={m.img} alt={m.name} className="team-img" />
-                  <div className="team-img-overlay" />
+              <div key={m.name} className="team-card-v2" style={{'--tc': m.color, '--tg': m.grad}}>
+                {/* Accent left bar */}
+                <div className="team-card-bar" />
+                {/* Avatar */}
+                <div className="team-avatar-ring">
+                  <img src={m.img} alt={m.name} className="team-avatar-img" />
                 </div>
-                <div className="team-info">
-                  <div className="team-social">
-                    <a href="#" className="team-social-link" aria-label="Twitter">
-                      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.259 5.63zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-                    </a>
-                    <a href="#" className="team-social-link" aria-label="Facebook">
-                      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
-                    </a>
-                    <a href="#" className="team-social-link" aria-label="LinkedIn">
-                      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-                    </a>
+                {/* Content */}
+                <div className="team-card-body">
+                  <div className="team-card-name">{m.name}</div>
+                  <div className="team-card-role">{m.role}</div>
+                  <div className="team-card-quote">"{m.quote}"</div>
+                  {/* Social */}
+                  <div className="team-card-social">
+                    {[
+                      <svg key="x" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.73-8.835L1.254 2.25H8.08l4.259 5.63zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>,
+                      <svg key="fb" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>,
+                      <svg key="li" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>,
+                    ].map((icon, si) => (
+                      <a key={si} href="#" className="team-card-social-btn" aria-label="social">{icon}</a>
+                    ))}
                   </div>
-                  <div className="team-name">{m.name}</div>
-                  <div className="team-divider" />
-                  <div className="team-role">{m.role}</div>
                 </div>
               </div>
             ))}
