@@ -386,6 +386,25 @@ function AssistantModal({ assistant, onClose }) {
   )
 }
 
+// Field component defined OUTSIDE PaymentStatusPanel to prevent focus loss on re-render
+function PsField({ label, am, name, type = 'text', placeholder, form, errors, setForm, setErrors, children }) {
+  return (
+    <div className="ps-field">
+      <label className="ps-label">{am} <span className="ps-label-en">/ {label}</span></label>
+      {children || (
+        <input
+          type={type}
+          className={`ps-input ${errors[name] ? 'ps-input-err' : ''}`}
+          placeholder={placeholder}
+          value={form[name]}
+          onChange={e => { setForm(p => ({ ...p, [name]: e.target.value })); setErrors(p => ({ ...p, [name]: '' })) }}
+        />
+      )}
+      {errors[name] && <div className="ps-err">{errors[name]}</div>}
+    </div>
+  )
+}
+
 function PaymentStatusPanel() {
   const SEED = [
     { _id:'S001', name:'Ali Hassan',    am:'አሊ ሃሰን',    age:14, grade:'Grade 8', phone:'+251911001001', amount:1500, isPaid:true,  paidDate:'2026-01-09' },
@@ -464,22 +483,6 @@ function PaymentStatusPanel() {
   const togglePaid = (id) => setStudents(prev => prev.map(s =>
     s._id === id ? { ...s, isPaid: !s.isPaid, paidDate: !s.isPaid ? new Date().toISOString() : null } : s
   ))
-
-  const Field = ({ label, am, name, type='text', placeholder, children }) => (
-    <div className="ps-field">
-      <label className="ps-label">{am} <span className="ps-label-en">/ {label}</span></label>
-      {children || (
-        <input
-          type={type}
-          className={`ps-input ${errors[name] ? 'ps-input-err' : ''}`}
-          placeholder={placeholder}
-          value={form[name]}
-          onChange={e => { setForm(p => ({...p,[name]:e.target.value})); setErrors(p=>({...p,[name]:''})) }}
-        />
-      )}
-      {errors[name] && <div className="ps-err">{errors[name]}</div>}
-    </div>
-  )
 
   return (
     <div className="ps-wrap">
@@ -580,21 +583,21 @@ function PaymentStatusPanel() {
                 </div>
                 <div className="ps-modal-body">
                   <div className="ps-form-grid">
-                    <Field label="Full Name" am="ሙሉ ስም" name="name" placeholder="e.g. Ali Hassan" />
-                    <Field label="Age" am="እድሜ" name="age" type="number" placeholder="e.g. 14" />
-                    <Field label="Grade / Class" am="ደረጃ" name="grade" placeholder="e.g. Grade 8" />
-                    <Field label="Parent Phone" am="የወላጅ ስልክ" name="phone" placeholder="+251911…" />
-                    <Field label="Amount (ETB)" am="መጠን" name="amount" type="number" placeholder="e.g. 1500" />
-                    <Field label="Payment Status" am="የክፍያ ሁኔታ" name="isPaid">
+                    <PsField label="Full Name" am="ሙሉ ስም" name="name" placeholder="e.g. Ali Hassan" form={form} errors={errors} setForm={setForm} setErrors={setErrors} />
+                    <PsField label="Age" am="እድሜ" name="age" type="number" placeholder="e.g. 14" form={form} errors={errors} setForm={setForm} setErrors={setErrors} />
+                    <PsField label="Grade / Class" am="ደረጃ" name="grade" placeholder="e.g. Grade 8" form={form} errors={errors} setForm={setForm} setErrors={setErrors} />
+                    <PsField label="Parent Phone" am="የወላጅ ስልክ" name="phone" placeholder="+251911…" form={form} errors={errors} setForm={setForm} setErrors={setErrors} />
+                    <PsField label="Amount (ETB)" am="መጠን" name="amount" type="number" placeholder="e.g. 1500" form={form} errors={errors} setForm={setForm} setErrors={setErrors} />
+                    <PsField label="Payment Status" am="የክፍያ ሁኔታ" name="isPaid" form={form} errors={errors} setForm={setForm} setErrors={setErrors}>
                       <select
                         className={`ps-input ${errors.isPaid ? 'ps-input-err' : ''}`}
                         value={form.isPaid}
-                        onChange={e=>setForm(p=>({...p,isPaid:e.target.value}))}
+                        onChange={e => setForm(p => ({ ...p, isPaid: e.target.value }))}
                       >
                         <option value="false">✗ አልከፈሉም / Not Paid</option>
                         <option value="true">✓ ከፍለዋል / Paid</option>
                       </select>
-                    </Field>
+                    </PsField>
                   </div>
                 </div>
                 <div className="ps-modal-footer">
