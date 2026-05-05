@@ -96,6 +96,26 @@ export const translations = {
     visitDesc: 'Come visit us — we would love to welcome you to our campus.',
     joinUs: 'Join Us', contactManager: 'Contact Manager',
 
+    // Home page sections
+    ourHistory: 'Our History',
+    aboutTitle: 'About Hidaya Islamic Academy',
+    aboutPara1: 'Hidaya Islamic Academy has been a beacon of Islamic education since 2010. We combine rigorous academic curriculum with deep-rooted Islamic values, preparing students to be confident, knowledgeable and God-conscious individuals.',
+    aboutPara2: 'Our school management system ensures full transparency for parents, accountability for teachers, and seamless administration for management — all in one unified platform.',
+    ourValues: 'Our Values',
+    exploreMore: 'Explore More →',
+    curriculumLabel: 'Curriculum',
+    academicProgrammes: 'Academic Programmes',
+    academicSub: 'A balanced blend of Islamic and modern sciences, designed to nurture well-rounded, God-conscious graduates.',
+    servicesLabel: 'What We Offer',
+    servicesTitle: 'OUR SERVICES',
+    servicesSub: 'Hidaya Islamic Academy provides a complete range of educational services, combining Islamic values with modern academic excellence.',
+    rolesLabel: 'Role-Based Access',
+    rolesTitle: 'One Platform, Every Role',
+    teamLabel: '✦ Meet The Experts ✦',
+    teamTitle: 'Our Management Team',
+    teamSub: 'Dedicated professionals committed to nurturing the next generation with Islamic values and academic excellence.',
+    islamicBanner: 'Knowledge is the light that guides the believer on the path of righteousness',
+
     // Manager dashboard
     manageStudents: 'Manage Students', manageTeachers: 'Manage Teachers',
     manageAssistants: 'Manage Assistants', assignTasksTitle: 'Assign Tasks',
@@ -220,6 +240,26 @@ export const translations = {
     findUs: 'ያግኙን', visitUs: 'ሂዳያ እስላማዊ አካዳሚን ይጎብኙ',
     visitDesc: 'ጎብኙን — ወደ ካምፓሳችን እንኳን ደህና መጡ።',
     joinUs: 'ይቀላቀሉን', contactManager: 'አስተዳዳሪን ያግኙ',
+
+    // Home page sections
+    ourHistory: 'ታሪካችን',
+    aboutTitle: 'ስለ ሂዳያ እስላማዊ አካዳሚ',
+    aboutPara1: 'ሂዳያ እስላማዊ አካዳሚ ከ2010 ጀምሮ የእስላማዊ ትምህርት ምሰሶ ሆኖ አገልግሏል። ጠንካራ ትምህርታዊ ሥርዓትን ከጥልቅ እስላማዊ እሴቶች ጋር አጣምረን ተማሪዎቻችንን ብቁ፣ ዕውቀት ያላቸው እና አምላክን የሚፈሩ ዜጎች እናደርጋቸዋለን።',
+    aboutPara2: 'የትምህርት ቤቱ አስተዳደር ስርዓታችን ለወላጆች ሙሉ ግልጽነት፣ ለአስተማሪዎች ተጠያቂነት እና ለአስተዳደር ቀልጣፋ አሠራር ያረጋግጣል — ሁሉም በአንድ የተዋሃደ መድረክ።',
+    ourValues: 'እሴቶቻችን',
+    exploreMore: 'ተጨማሪ ያስሱ →',
+    curriculumLabel: 'ሥርዓተ ትምህርት',
+    academicProgrammes: 'የትምህርት ፕሮግራሞች',
+    academicSub: 'ሚዛናዊ የእስላማዊ እና ዘመናዊ ሳይንሶች ጥምረት፣ ሁለንተናዊ ምሩቃን ለማፍራት የተዘጋጀ።',
+    servicesLabel: 'የምናቀርበው',
+    servicesTitle: 'አገልግሎቶቻችን',
+    servicesSub: 'ሂዳያ እስላማዊ አካዳሚ እስላማዊ እሴቶችን ከዘመናዊ ትምህርታዊ ብቃት ጋር አጣምሮ ሙሉ የትምህርት አገልግሎቶችን ያቀርባል።',
+    rolesLabel: 'ሚና ላይ የተመሰረተ ተደራሽነት',
+    rolesTitle: 'አንድ መድረክ፣ ሁሉም ሚናዎች',
+    teamLabel: '✦ ባለሙያዎቹን ያግኙ ✦',
+    teamTitle: 'የአስተዳደር ቡድናችን',
+    teamSub: 'ቀጣዩን ትውልድ በእስላማዊ እሴቶች እና ትምህርታዊ ብቃት ለማሳደግ ቁርጠኛ የሆኑ ባለሙያዎች።',
+    islamicBanner: 'እውቀት ምዕምኑን በጽድቅ መንገድ የሚመራ ብርሃን ነው',
 
     // Manager dashboard
     manageStudents: 'ተማሪዎችን አስተዳድር', manageTeachers: 'አስተማሪዎችን አስተዳድር',

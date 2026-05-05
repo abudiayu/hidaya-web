@@ -81,7 +81,7 @@ const academics = [
 
 export default function HomePage() {
   const navigate = useNavigate()
-  const { t } = useLang()
+  const { t, lang } = useLang()
   const iframeRef = useRef(null)
   const playerRef = useRef(null)
   const progressInterval = useRef(null)
@@ -216,7 +216,7 @@ export default function HomePage() {
       {/* Hero */}
       <section className="hero">
         <div className="hero-video-wrap">
-          <div id="yt-bg-player" className="hero-yt-iframe" />
+          <img src="/home.png" alt="Hidaya Islamic Academy" className="hero-bg-img" />
           <div className="hero-video-overlay" />
         </div>
         <div className="hero-pattern" />
@@ -266,8 +266,19 @@ export default function HomePage() {
       {/* Islamic Banner */}
       <div className="islamic-banner">
         <span>❋</span>
-        <span>Knowledge is the light that guides the believer on the path of righteousness</span>
+        <span>{t('islamicBanner')}</span>
         <span>❋</span>
+      </div>
+
+      {/* Wave divider between Hero/Banner and About */}
+      <div className="wave-divider-hero">
+        <svg viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M0,0 C360,120 1080,0 1440,80 L1440,120 L0,120 Z" fill="#faf8f3" />
+          <path d="M0,20 C300,110 900,10 1440,70" fill="none" stroke="#1a4a8a" strokeWidth="18" strokeLinecap="round" opacity="0.9"/>
+          <path d="M0,24 C300,114 900,14 1440,74" fill="none" stroke="#2196f3" strokeWidth="8" strokeLinecap="round" opacity="0.7"/>
+          <path d="M0,16 C300,106 900,6 1440,66" fill="none" stroke="#c9a84c" strokeWidth="5" strokeLinecap="round" opacity="0.9"/>
+          <path d="M0,22 C300,112 900,12 1440,72" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="3" strokeLinecap="round"/>
+        </svg>
       </div>
 
       {/* About */}
@@ -275,14 +286,11 @@ export default function HomePage() {
         <div className="about-bg-pattern" />
         <div className="section-container" style={{position:'relative',zIndex:1}}>
 
-          {/* Top label */}
-          <div className="about-top-label">Our History</div>
-          <h2 className="about-main-title">About Hidaya Islamic Academy</h2>
+          <div className="about-top-label">{t('ourHistory')}</div>
+          <h2 className="about-main-title">{t('aboutTitle')}</h2>
           <div className="about-ornament">❖</div>
 
-          {/* Main grid */}
           <div className="about-grid">
-            {/* Left — framed image */}
             <div className="about-img-side">
               <div className="about-img-frame">
                 <div className="about-img-badge">Est. 2010</div>
@@ -293,44 +301,26 @@ export default function HomePage() {
                 />
                 <div className="about-img-overlay" />
               </div>
-              {/* Floating stat */}
               <div className="about-float-stat">
                 <div className="about-float-val">500+</div>
-                <div className="about-float-lbl">Students Enrolled</div>
+                <div className="about-float-lbl">{lang === 'am' ? 'ተማሪዎች ተመዝግበዋል' : 'Students Enrolled'}</div>
               </div>
             </div>
 
-            {/* Right — text */}
             <div className="about-text-side">
-              <p className="about-para">
-                Hidaya Islamic Academy has been a beacon of Islamic education since 2010. We combine
-                rigorous academic curriculum with deep-rooted Islamic values, preparing students to be
-                confident, knowledgeable and God-conscious individuals.
-              </p>
-              <p className="about-para">
-                Our school management system ensures full transparency for parents, accountability for
-                teachers, and seamless administration for management — all in one unified platform.
-              </p>
+              <p className="about-para">{t('aboutPara1')}</p>
+              <p className="about-para">{t('aboutPara2')}</p>
 
-              {/* Feature list */}
               <div className="about-features">
                 {[
-                  {
-                    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
-                    text: 'Quran & Islamic Studies integrated into curriculum',
-                  },
-                  {
-                    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>`,
-                    text: '98% pass rate with consistent academic excellence',
-                  },
-                  {
-                    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
-                    text: 'Parent portal for real-time progress tracking',
-                  },
-                  {
-                    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
-                    text: 'Secure role-based management system',
-                  },
+                  { svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
+                    text: lang === 'am' ? 'ቁርዓን እና የእስልምና ትምህርቶች ወደ ሥርዓተ ትምህርቱ ተካተዋል' : 'Quran & Islamic Studies integrated into curriculum' },
+                  { svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>`,
+                    text: lang === 'am' ? '98% የማለፍ ምጣኔ ከቋሚ ትምህርታዊ ብቃት ጋር' : '98% pass rate with consistent academic excellence' },
+                  { svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+                    text: lang === 'am' ? 'ለወላጆች የቀጥታ ክትትል የወላጅ ፖርታል' : 'Parent portal for real-time progress tracking' },
+                  { svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+                    text: lang === 'am' ? 'ደህንነቱ የተጠበቀ ሚና ላይ የተመሰረተ አስተዳደር ስርዓት' : 'Secure role-based management system' },
                 ].map((f, i) => (
                   <div key={i} className="about-feature-item">
                     <span className="about-feature-icon" dangerouslySetInnerHTML={{__html: f.svg}} />
@@ -340,23 +330,42 @@ export default function HomePage() {
               </div>
 
               <div className="about-values">
-                {['Taqwa', 'Excellence', 'Character', 'Community'].map(v => (
+                {(lang === 'am'
+                  ? ['ተቅዋ', 'ብቃት', 'ባህሪ', 'ማህበረሰብ']
+                  : ['Taqwa', 'Excellence', 'Character', 'Community']
+                ).map(v => (
                   <div key={v} className="value-chip">✦ {v}</div>
                 ))}
               </div>
-              <button className="about-read-more">Explore More →</button>
+              <button className="about-read-more">{t('exploreMore')}</button>
             </div>
           </div>
 
         </div>
       </section>
 
+      {/* Wave divider between About and Academics */}
+      <div className="wave-divider">
+        <svg viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          {/* Dark navy fill */}
+          <path d="M0,0 C360,120 1080,0 1440,80 L1440,120 L0,120 Z" fill="#0a1628" />
+          {/* Blue wave */}
+          <path d="M0,20 C300,110 900,10 1440,70" fill="none" stroke="#1a4a8a" strokeWidth="18" strokeLinecap="round" opacity="0.9"/>
+          {/* Cyan highlight */}
+          <path d="M0,24 C300,114 900,14 1440,74" fill="none" stroke="#2196f3" strokeWidth="8" strokeLinecap="round" opacity="0.7"/>
+          {/* Gold accent */}
+          <path d="M0,16 C300,106 900,6 1440,66" fill="none" stroke="#c9a84c" strokeWidth="5" strokeLinecap="round" opacity="0.85"/>
+          {/* White shimmer */}
+          <path d="M0,22 C300,112 900,12 1440,72" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="3" strokeLinecap="round"/>
+        </svg>
+      </div>
+
       {/* Academics */}
       <section className="academics-section" id="academics">
         <div className="academics-bg" />
         <div className="section-container" style={{position:'relative',zIndex:1}}>
-          <div className="section-label-gold center">Curriculum</div>
-          <h2 className="academics-title">Academic Programmes</h2>
+          <div className="section-label-gold center">{t('curriculumLabel')}</div>
+          <h2 className="academics-title">{t('academicProgrammes')}</h2>
           <div className="academics-ornament">❖</div>
           <div className="academics-grid">
             {[
@@ -364,43 +373,43 @@ export default function HomePage() {
                 img: 'https://images.unsplash.com/photo-1609599006353-e629aaabfeae?w=500&h=300&fit=crop&auto=format',
                 color: '#c9a84c',
                 svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
-                title: 'Islamic Studies',
-                desc: 'Quran, Hadith, Fiqh & Seerah',
+                title: lang === 'am' ? 'የእስልምና ትምህርቶች' : 'Islamic Studies',
+                desc:  lang === 'am' ? 'ቁርዓን፣ ሐዲስ፣ ፊቅህ እና ሲራ' : 'Quran, Hadith, Fiqh & Seerah',
               },
               {
                 img: 'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=500&h=300&fit=crop&auto=format',
                 color: '#0891b2',
                 svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>`,
-                title: 'Mathematics',
-                desc: 'Core numeracy and advanced maths',
+                title: lang === 'am' ? 'ሒሳብ' : 'Mathematics',
+                desc:  lang === 'am' ? 'መሠረታዊ ቁጥር እና የላቀ ሒሳብ' : 'Core numeracy and advanced maths',
               },
               {
                 img: 'https://images.unsplash.com/photo-1628595351029-c2bf17511435?w=500&h=300&fit=crop&auto=format',
                 color: '#16a34a',
                 svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/></svg>`,
-                title: 'Sciences',
-                desc: 'Physics, Chemistry & Biology',
+                title: lang === 'am' ? 'ሳይንስ' : 'Sciences',
+                desc:  lang === 'am' ? 'ፊዚክስ፣ ኬሚስትሪ እና ባዮሎጂ' : 'Physics, Chemistry & Biology',
               },
               {
                 img: 'https://images.unsplash.com/photo-1579547945413-497e1b99dac0?w=500&h=300&fit=crop&auto=format',
                 color: '#d97706',
                 svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 0 1 6.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>`,
-                title: 'Arabic Language',
-                desc: 'Classical and modern Arabic',
+                title: lang === 'am' ? 'አረብኛ ቋንቋ' : 'Arabic Language',
+                desc:  lang === 'am' ? 'ክላሲካል እና ዘመናዊ አረብኛ' : 'Classical and modern Arabic',
               },
               {
                 img: 'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=500&h=300&fit=crop&auto=format',
                 color: '#7c3aed',
                 svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
-                title: 'Social Studies',
-                desc: 'History, geography & civics',
+                title: lang === 'am' ? 'ማህበራዊ ጥናቶች' : 'Social Studies',
+                desc:  lang === 'am' ? 'ታሪክ፣ ጂኦግራፊ እና ሲቪክስ' : 'History, geography & civics',
               },
               {
                 img: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=500&h=300&fit=crop&auto=format',
                 color: '#0891b2',
                 svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
-                title: 'ICT & Technology',
-                desc: 'Digital literacy and computing',
+                title: lang === 'am' ? 'ICT እና ቴክኖሎጂ' : 'ICT & Technology',
+                desc:  lang === 'am' ? 'ዲጂታል ማንበብ ጻፍ እና ኮምፒውቲንግ' : 'Digital literacy and computing',
               },
             ].map((a, i) => (
               <div key={a.title} className="ac-card" style={{'--acc': a.color}}>
@@ -425,56 +434,53 @@ export default function HomePage() {
       <section className="services-section" id="services">
         <div className="services-bg-pattern" />
         <div className="section-container" style={{position:'relative',zIndex:1}}>
-          <div className="services-label">What We Offer</div>
-          <h2 className="services-title">OUR SERVICES</h2>
+          <div className="services-label">{t('servicesLabel')}</div>
+          <h2 className="services-title">{t('servicesTitle')}</h2>
           <div className="services-ornament">❖</div>
-          <p className="services-sub">
-            Hidaya Islamic Academy provides a complete range of educational services,
-            combining Islamic values with modern academic excellence.
-          </p>
+          <p className="services-sub">{t('servicesSub')}</p>
           <div className="services-grid">
             {[
               {
                 img: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=500&h=300&fit=crop&auto=format',
                 color: '#c9a84c',
                 svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M6 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><polyline points="16 11 18 13 22 9"/></svg>`,
-                title: 'Teacher Management',
-                desc: 'Monitor teacher attendance, daily topics, task completion and performance ratings in real time.',
+                title: lang === 'am' ? 'የአስተማሪ አስተዳደር' : 'Teacher Management',
+                desc:  lang === 'am' ? 'የአስተማሪ ክትትል፣ ዕለታዊ ርዕሶች፣ ተግባር ማጠናቀቂያ እና አፈጻጸም ደረጃ በቀጥታ ይከታተሉ።' : 'Monitor teacher attendance, daily topics, task completion and performance ratings in real time.',
               },
               {
                 img: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=500&h=300&fit=crop&auto=format',
                 color: '#0891b2',
                 svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
-                title: 'Student Records',
-                desc: 'Manage student profiles, grades, attendance history and performance analytics per term.',
+                title: lang === 'am' ? 'የተማሪ መዝገቦች' : 'Student Records',
+                desc:  lang === 'am' ? 'የተማሪ መገለጫዎች፣ ውጤቶች፣ የክትትል ታሪክ እና አፈጻጸም ትንታኔ ያስተዳድሩ።' : 'Manage student profiles, grades, attendance history and performance analytics per term.',
               },
               {
                 img: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=500&h=300&fit=crop&auto=format',
                 color: '#16a34a',
                 svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
-                title: 'Result Management',
-                desc: 'CA and final exam grading system with automatic score calculation and grade assignment.',
+                title: lang === 'am' ? 'የውጤት አስተዳደር' : 'Result Management',
+                desc:  lang === 'am' ? 'CA እና የፍጻሜ ፈተና ደረጃ አሰጣጥ ስርዓት ከራስ-ሰር ነጥብ ስሌት ጋር።' : 'CA and final exam grading system with automatic score calculation and grade assignment.',
               },
               {
                 img: 'https://images.unsplash.com/photo-1491013516836-7db643ee125a?w=500&h=300&fit=crop&auto=format',
                 color: '#e87c4e',
                 svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
-                title: 'Parent Portal',
-                desc: "Parents can view their child's grades, rank, attendance and performance history anytime.",
+                title: lang === 'am' ? 'የወላጅ ፖርታል' : 'Parent Portal',
+                desc:  lang === 'am' ? 'ወላጆች የልጃቸውን ውጤት፣ ደረጃ፣ ክትትል እና አፈጻጸም ታሪክ ማንኛውም ጊዜ ማየት ይችላሉ።' : "Parents can view their child's grades, rank, attendance and performance history anytime.",
               },
               {
                 img: 'https://images.unsplash.com/photo-1506784983877-45594efa4cbe?w=500&h=300&fit=crop&auto=format',
                 color: '#7c3aed',
                 svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
-                title: 'Schedule & Calendar',
-                desc: 'Weekly timetable management, teacher assignments and class scheduling by assistants.',
+                title: lang === 'am' ? 'ሰዓት ሰሌዳ እና ቀን መቁጠሪያ' : 'Schedule & Calendar',
+                desc:  lang === 'am' ? 'ሳምንታዊ የጊዜ ሰሌዳ አስተዳደር፣ የአስተማሪ ምደባ እና የክፍል ሰዓት ሰሌዳ።' : 'Weekly timetable management, teacher assignments and class scheduling by assistants.',
               },
               {
                 img: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=500&h=300&fit=crop&auto=format',
                 color: '#d97706',
                 svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
-                title: 'Reports & Analytics',
-                desc: 'Comprehensive reports on school performance, rankings and yearly academic comparisons.',
+                title: lang === 'am' ? 'ሪፖርቶች እና ትንታኔ' : 'Reports & Analytics',
+                desc:  lang === 'am' ? 'ሁሉን አቀፍ ሪፖርቶች ስለ ትምህርት ቤቱ አፈጻጸም፣ ደረጃዎች እና ዓመታዊ ንጽጽሮች።' : 'Comprehensive reports on school performance, rankings and yearly academic comparisons.',
               },
             ].map((s, i) => (
               <div key={i} className="svc-card" style={{'--sc': s.color}}>
@@ -499,8 +505,8 @@ export default function HomePage() {
       <section className="roles-section">
         <div className="roles-bg-overlay" />
         <div className="section-container" style={{position:'relative',zIndex:1}}>
-          <div className="section-label-gold center">Role-Based Access</div>
-          <h2 className="roles-title">One Platform, Every Role</h2>
+          <div className="section-label-gold center">{t('rolesLabel')}</div>
+          <h2 className="roles-title">{t('rolesTitle')}</h2>
           <div className="roles-ornament">❖</div>
           <div className="roles-connected">
             {roles.map((role, i) => (
@@ -521,17 +527,31 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Arch wave divider between Roles and Team */}
+      <div className="arch-divider">
+        <svg viewBox="0 0 1440 130" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          {/* Navy fill top */}
+          <path d="M0,0 L1440,0 L1440,30 Q720,160 0,30 Z" fill="#0a1628" />
+          {/* Blue arch stroke */}
+          <path d="M0,28 Q720,158 1440,28" fill="none" stroke="#1a4a8a" strokeWidth="18" strokeLinecap="round" opacity="0.9"/>
+          {/* Cyan highlight */}
+          <path d="M0,32 Q720,162 1440,32" fill="none" stroke="#2196f3" strokeWidth="8" strokeLinecap="round" opacity="0.7"/>
+          {/* Gold accent */}
+          <path d="M0,24 Q720,154 1440,24" fill="none" stroke="#c9a84c" strokeWidth="5" strokeLinecap="round" opacity="0.9"/>
+          {/* White shimmer */}
+          <path d="M0,30 Q720,160 1440,30" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="3" strokeLinecap="round"/>
+        </svg>
+      </div>
+
       {/* Meet Our Team */}
       <section className="team-section" id="announcements">
         <div className="section-container">
           {/* Header */}
           <div className="team-header">
-            <div className="team-top-label">✦ Meet The Experts ✦</div>
-            <h2 className="team-title">Our Management Team</h2>
+            <div className="team-top-label">{t('teamLabel')}</div>
+            <h2 className="team-title">{t('teamTitle')}</h2>
             <div className="team-ornament">❖</div>
-            <p className="team-sub">
-              Dedicated professionals committed to nurturing the next generation with Islamic values and academic excellence.
-            </p>
+            <p className="team-sub">{t('teamSub')}</p>
           </div>
 
           {/* Cards */}
@@ -604,9 +624,9 @@ export default function HomePage() {
       <section className="map-section" id="contact">
         <div className="map-header">
           <div className="map-header-inner">
-            <div className="map-label">Find Us</div>
-            <h2 className="map-title">Visit Hidaya Islamic Academy</h2>
-            <p className="map-sub">Come visit us — we would love to welcome you to our campus.</p>
+            <div className="map-label">{t('findUs')}</div>
+            <h2 className="map-title">{t('visitUs')}</h2>
+            <p className="map-sub">{t('visitDesc')}</p>
           </div>
           <div className="map-actions">
             <button className="hero-btn-primary" onClick={() => setShowJoin(true)}>Join Us</button>
