@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useRef, useState, useEffect, useCallback } from 'react'
 import Navbar from '../../components/Navbar'
+import Chatbot from '../../components/Chatbot'
 import { useLang } from '../../context/LangContext'
 import './style.css'
 
@@ -835,6 +836,7 @@ export default function HomePage() {
           </div>
         </div>
       )}
+      <Chatbot />
     </div>
   )
 }
