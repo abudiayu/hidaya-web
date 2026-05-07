@@ -13,6 +13,7 @@
 .hero {
   position: relative;
   min-height: 100svh;
+  height: 90vh;
   padding: 120px 48px 100px;
   text-align: center;
   overflow: hidden;

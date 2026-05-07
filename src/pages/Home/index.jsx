@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+﻿import { useNavigate } from 'react-router-dom'
 import { useRef, useState, useEffect, useCallback } from 'react'
 import Navbar from '../../components/Navbar'
 import Chatbot from '../../components/Chatbot'
@@ -23,38 +23,6 @@ const roles = [
     svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="16" r="8"/><circle cx="44" cy="20" r="6"/><path d="M6 52c0-9 7-16 16-16s16 7 16 16"/><path d="M44 30c6 0 12 5 12 12"/><circle cx="32" cy="44" r="4"/></svg>` },
 ]
 
-const features = [
-  {
-    title: 'Attendance Tracking',
-    desc: 'Daily attendance with lock-after-submit integrity',
-    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>`,
-  },
-  {
-    title: 'Lesson Topic Logs',
-    desc: 'Teachers submit daily topics — immutable records',
-    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
-  },
-  {
-    title: 'Result Management',
-    desc: 'Secure grade entry with no post-submission edits',
-    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
-  },
-  {
-    title: 'Timetable & Scheduling',
-    desc: 'Weekly schedules and teacher assignments',
-    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
-  },
-  {
-    title: 'Performance Analytics',
-    desc: 'Trends, rankings and yearly comparisons',
-    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
-  },
-  {
-    title: 'Role-Based Access',
-    desc: 'Scoped, secure access per user role',
-    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
-  },
-]
 
 const flowSteps = [
   { icon: '🌐', label: 'Public Website',  sub: 'Info, history, announcements' },
