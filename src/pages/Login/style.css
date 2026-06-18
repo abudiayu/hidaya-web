@@ -317,3 +317,22 @@
     left: 16px;
   }
 }
+
+/* Server-down error variant */
+.login-error-server {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: #fff7ed;
+  border-color: #fdba74;
+  color: #9a3412;
+}
+
+.login-error-server code {
+  background: rgba(154,52,18,0.1);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 0.78rem;
+  font-family: monospace;
+}

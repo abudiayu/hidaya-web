@@ -10,6 +10,7 @@ const roleConfig = {
     color: '#c9a84c',
     redirect: '/dashboard/teacher',
     desc: 'Access attendance, topics & results',
+    hint: 't01 / pass01  ·  t02 / pass02  ·  t03 / pass03  ·  t04 / pass04',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="7" r="4"/>
@@ -23,6 +24,7 @@ const roleConfig = {
     color: '#4caf8c',
     redirect: '/dashboard/assistant',
     desc: 'Manage calendar & monitor tasks',
+    hint: 'a01 / pass01  ·  a02 / pass02',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <rect x="3" y="4" width="18" height="18" rx="2"/>
@@ -37,6 +39,7 @@ const roleConfig = {
     color: '#5b8dd9',
     redirect: '/dashboard/manager',
     desc: 'Manage students, staff & data',
+    hint: 'mgr01 / manager123',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
@@ -51,6 +54,7 @@ const roleConfig = {
     color: '#9b6dff',
     redirect: '/dashboard/owner',
     desc: 'Full system analytics & control',
+    hint: 'owner01 / owner123',
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="8" r="6"/>
@@ -62,34 +66,38 @@ const roleConfig = {
 
 export default function LoginPage() {
   const { role } = useParams()
-  const navigate = useNavigate()
-  const { t } = useLang()
+  const navigate  = useNavigate()
+  const { t }     = useLang()
   const { login } = useAuth()
+
   const config = roleConfig[role] || roleConfig.teacher
-  const [form, setForm] = useState({ id: '', password: '' })
-  const [loading, setLoading] = useState(false)
+
+  const [form,     setForm]     = useState({ id: '', password: '' })
+  const [loading,  setLoading]  = useState(false)
   const [showPass, setShowPass] = useState(false)
-  const [error, setError] = useState('')
+  const [error,    setError]    = useState('')
 
-  // Build hint for teacher role
-  const teacherHint = role === 'teacher'
-    ? TEACHER_ACCOUNTS.map(t => `${t.loginId} / ${t.password}`).join('  ·  ')
-    : null
-
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
+
+    if (!form.id.trim() || !form.password) {
+      setError('Please enter your ID and password.')
+      return
+    }
+
     setLoading(true)
-    setTimeout(() => {
-      const result = login(form.id.trim(), form.password, role)
-      setLoading(false)
-      if (result.success) {
-        navigate(config.redirect)
-      } else {
-        setError('Invalid credentials. Please try again.')
-      }
-    }, 700)
+    const result = await login(form.id.trim(), form.password, role)
+    setLoading(false)
+
+    if (result.success) {
+      navigate(config.redirect)
+    } else {
+      setError(result.message || 'Invalid credentials. Please try again.')
+    }
   }
+
+  const isServerError = error.includes('Cannot reach') || error.includes('server')
 
   return (
     <div className="login-page page-enter">
@@ -105,7 +113,7 @@ export default function LoginPage() {
       </button>
 
       <div className="login-container">
-        {/* Left panel */}
+        {/* ── Left panel ── */}
         <div className="login-left">
           <div className="login-left-pattern" />
           <div className="login-left-content">
@@ -127,7 +135,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Right panel */}
+        {/* ── Right panel ── */}
         <div className="login-right">
           <div className="login-form-header">
             <div className="login-form-icon" style={{ '--rc': config.color }}>
@@ -138,6 +146,7 @@ export default function LoginPage() {
           </div>
 
           <form className="login-form" onSubmit={handleSubmit}>
+            {/* ID field */}
             <div className="login-form-group">
               <label>{t('staffId')}</label>
               <div className="login-input-wrap">
@@ -152,11 +161,13 @@ export default function LoginPage() {
                   placeholder={`Enter your ${config.label.toLowerCase()} ID`}
                   value={form.id}
                   onChange={(e) => setForm({ ...form, id: e.target.value })}
+                  autoComplete="username"
                   required
                 />
               </div>
             </div>
 
+            {/* Password field */}
             <div className="login-form-group">
               <label>Password</label>
               <div className="login-input-wrap">
@@ -171,6 +182,7 @@ export default function LoginPage() {
                   placeholder="Enter your password"
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  autoComplete="current-password"
                   required
                 />
                 <button type="button" className="login-toggle-pass" onClick={() => setShowPass(!showPass)}>
@@ -190,6 +202,7 @@ export default function LoginPage() {
               </div>
             </div>
 
+            {/* Submit */}
             <button
               type="submit"
               className="login-submit-btn"
@@ -215,18 +228,34 @@ export default function LoginPage() {
             </button>
           </form>
 
+          {/* Credential hint */}
           <div className="login-demo-note">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="13" height="13" style={{color:'#c9a84c'}}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="13" height="13" style={{ color: config.color }}>
               <circle cx="12" cy="12" r="10"/>
               <line x1="12" y1="8" x2="12" y2="12"/>
               <line x1="12" y1="16" x2="12.01" y2="16"/>
             </svg>
-            {teacherHint
-              ? <span>Teacher IDs: <strong>{teacherHint}</strong></span>
-              : <span>Demo mode — any credentials will work</span>
-            }
+            <span><strong>{config.hint}</strong></span>
           </div>
-          {error && <div className="login-error">{error}</div>}
+
+          {/* Error message */}
+          {error && (
+            <div className={`login-error ${isServerError ? 'login-error-server' : ''}`}>
+              {isServerError && (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14" style={{ flexShrink: 0 }}>
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="12" y1="8" x2="12" y2="12"/>
+                  <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+              )}
+              {error}
+              {isServerError && (
+                <div style={{ marginTop: 4, fontSize: 11, opacity: 0.8 }}>
+                  Run <code>npm run dev</code> inside <code>Hidaya-backend/</code>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

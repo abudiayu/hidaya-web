@@ -1,12 +1,14 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useState, useEffect } from 'react'
+import { authAPI, saveToken, clearToken, getToken } from '../api/index.js'
 
 const AuthContext = createContext({
   currentUser: null,
-  login: () => ({ success: false }),
+  loading: true,
+  login: async () => ({ success: false }),
   logout: () => {},
 })
 
-// Teacher credentials — login with t01/pass01, t02/pass02, etc.
+// ── Credential hints shown on the login page (matches real DB) ───────────────
 export const TEACHER_ACCOUNTS = [
   { id: 'T001', loginId: 't01', password: 'pass01', name: 'Mr. Ali',    subject: 'Mathematics', img: 'https://i.pravatar.cc/80?img=13' },
   { id: 'T002', loginId: 't02', password: 'pass02', name: 'Ms. Sara',   subject: 'Science',     img: 'https://i.pravatar.cc/80?img=44' },
@@ -16,30 +18,71 @@ export const TEACHER_ACCOUNTS = [
 
 export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null)
+  const [loading, setLoading] = useState(true)
 
-  const login = (loginId, password, role) => {
-    if (role === 'teacher') {
-      const teacher = TEACHER_ACCOUNTS.find(
-        t => t.loginId.toLowerCase() === loginId.toLowerCase() && t.password === password
-      )
-      if (teacher) {
-        setCurrentUser({ ...teacher, role: 'teacher' })
-        return { success: true, user: teacher }
+  // Restore session from token saved in localStorage
+  useEffect(() => {
+    const restore = async () => {
+      const token = getToken()
+      if (!token) { setLoading(false); return }
+      try {
+        const user = await authAPI.me()
+        setCurrentUser(user)
+      } catch {
+        // Token expired or invalid — clear it
+        clearToken()
+      } finally {
+        setLoading(false)
       }
-      // Demo fallback — any ID still works, default to T001
-      const fallback = TEACHER_ACCOUNTS[0]
-      setCurrentUser({ ...fallback, role: 'teacher' })
-      return { success: true, user: fallback, demo: true }
     }
-    // Other roles — just set a generic user
-    setCurrentUser({ role, name: role.charAt(0).toUpperCase() + role.slice(1) })
-    return { success: true }
+    restore()
+  }, [])
+
+  /**
+   * login(loginId, password, role)
+   *
+   * Always calls the real backend. No demo fallback for wrong credentials.
+   * Returns { success: true, user } on success or { success: false, message } on failure.
+   */
+  const login = async (loginId, password, role) => {
+    try {
+      const data = await authAPI.login({ login_id: loginId, password, role })
+      saveToken(data.token)
+      setCurrentUser(data.user)
+      return { success: true, user: data.user }
+    } catch (err) {
+      // Distinguish between a backend auth error vs backend completely unreachable
+      const isNetworkError = (
+        err.message === 'Failed to fetch' ||
+        err.message.includes('NetworkError') ||
+        err.message.includes('net::ERR') ||
+        err.message.includes('ECONNREFUSED')
+      )
+
+      if (isNetworkError) {
+        // Backend is offline — show a clear message, do NOT auto-login
+        console.warn('[Auth] Backend unreachable:', err.message)
+        return {
+          success: false,
+          message: 'Cannot reach the server. Make sure the backend is running on port 5000.',
+        }
+      }
+
+      // Backend returned 401/403 — real wrong credentials
+      return {
+        success: false,
+        message: err.message || 'Invalid ID or password.',
+      }
+    }
   }
 
-  const logout = () => setCurrentUser(null)
+  const logout = () => {
+    clearToken()
+    setCurrentUser(null)
+  }
 
   return (
-    <AuthContext.Provider value={{ currentUser, login, logout }}>
+    <AuthContext.Provider value={{ currentUser, loading, login, logout }}>
       {children}
     </AuthContext.Provider>
   )

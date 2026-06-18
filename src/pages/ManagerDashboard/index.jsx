@@ -4,6 +4,7 @@ import { useFileStore } from '../../context/FileStore'
 import TeacherProfile from '../../components/TeacherProfile'
 import { useLang } from '../../context/LangContext'
 import { useTeacherStore } from '../../context/TeacherStore'
+import { usersAPI, settingsAPI, paymentsAPI, studentsAPI, reportsAPI } from '../../api/index.js'
 import './style.css'
 
 const students = [
@@ -406,27 +407,42 @@ function PsField({ label, am, name, type = 'text', placeholder, form, errors, se
 }
 
 function PaymentStatusPanel() {
-  const SEED = [
-    { _id:'S001', name:'Ali Hassan',    am:'አሊ ሃሰን',    age:14, grade:'Grade 8', phone:'+251911001001', amount:1500, isPaid:true,  paidDate:'2026-01-09' },
-    { _id:'S002', name:'Sara Ahmed',    am:'ሳራ አህመድ',   age:13, grade:'Grade 8', phone:'+251911001002', amount:1500, isPaid:false, paidDate:null },
-    { _id:'S003', name:'Omar Khalid',   am:'ዑመር ካሊድ',  age:15, grade:'Grade 9', phone:'+251911001003', amount:1800, isPaid:true,  paidDate:'2026-01-11' },
-    { _id:'S004', name:'Fatima Noor',   am:'ፋጢማ ኑር',   age:15, grade:'Grade 9', phone:'+251911001004', amount:1800, isPaid:false, paidDate:null },
-    { _id:'S005', name:'Yusuf Ibrahim', am:'ዩሱፍ ኢብራሂም',age:12, grade:'Grade 7', phone:'+251911001005', amount:1200, isPaid:true,  paidDate:'2026-01-14' },
-    { _id:'S006', name:'Amina Tesfaye', am:'አሚና ተስፋዬ',  age:14, grade:'Grade 8', phone:'+251911001006', amount:1500, isPaid:true,  paidDate:'2026-01-07' },
-    { _id:'S007', name:'Bilal Mohammed',am:'ቢላል መሐመድ', age:13, grade:'Grade 7', phone:'+251911001007', amount:1200, isPaid:false, paidDate:null },
-    { _id:'S008', name:'Hana Bekele',   am:'ሃና በቀለ',    age:14, grade:'Grade 8', phone:'+251911001008', amount:1500, isPaid:true,  paidDate:'2026-01-13' },
-    { _id:'S009', name:'Dawit Alemu',   am:'ዳዊት አለሙ',  age:15, grade:'Grade 9', phone:'+251911001009', amount:1800, isPaid:false, paidDate:null },
-    { _id:'S010', name:'Meron Abate',   am:'ሜሮን አባተ',   age:13, grade:'Grade 8', phone:'+251911001010', amount:1500, isPaid:true,  paidDate:'2026-01-18' },
-  ]
+  const [payments,    setPayments]    = useState([])
+  const [loading,     setLoading]     = useState(true)
+  const [loadError,   setLoadError]   = useState('')
+  const [search,      setSearch]      = useState('')
+  const [filter,      setFilter]      = useState('all')
+  const [showModal,   setShowModal]   = useState(false)
+  const [success,     setSuccess]     = useState(false)
+  const [submitting,  setSubmitting]  = useState(false)
+  const [allStudents, setAllStudents] = useState([])
+  const EMPTY_FORM = { student_id:'', amount:'', isPaid:'false' }
+  const [form,   setForm]   = useState(EMPTY_FORM)
+  const [errors, setErrors] = useState({})
 
-  const [students, setStudents] = useState(SEED)
-  const [search, setSearch]     = useState('')
-  const [filter, setFilter]     = useState('all')
-  const [showModal, setShowModal] = useState(false)
-  const [success, setSuccess]   = useState(false)
-  const EMPTY_FORM = { name:'', age:'', grade:'', phone:'', amount:'', isPaid:'false' }
-  const [form, setForm]         = useState(EMPTY_FORM)
-  const [errors, setErrors]     = useState({})
+  const loadPayments = useCallback(async () => {
+    setLoading(true); setLoadError('')
+    try {
+      const data = await paymentsAPI.getAll()
+      setPayments(data.map(p => ({
+        _id:     p.student_code || ('S' + String(p.student_id).padStart(3,'0')),
+        dbId:    p.id,
+        name:    p.full_name || '',
+        am:      p.full_name_am || p.full_name || '',
+        age:     p.age || '—',
+        grade:   p.grade,
+        phone:   p.phone || '—',
+        amount:  Number(p.amount),
+        isPaid:  Boolean(p.is_paid),
+        paidDate: p.paid_date || null,
+      })))
+    } catch (e) {
+      setLoadError('Could not load payments — is the backend running?')
+    } finally { setLoading(false) }
+  }, [])
+
+  useEffect(() => { loadPayments() }, [loadPayments])
+  useEffect(() => { studentsAPI.getAll().then(setAllStudents).catch(() => {}) }, [])
 
   const getAvatar = (id) => {
     const n = Number(String(id||'').replace(/\D/g,'')) || 1
@@ -435,63 +451,73 @@ function PaymentStatusPanel() {
   const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}) : '—'
   const fmtAmt  = (a) => a ? `${Number(a).toLocaleString()} ETB` : '—'
 
-  const filtered = useMemo(() => students.filter(s => {
+  const filtered = useMemo(() => payments.filter(s => {
     const q = search.trim().toLowerCase()
     const matchQ = !q || s.name.toLowerCase().includes(q) || s.am.includes(q) || s._id.toLowerCase().includes(q)
     const matchF = filter === 'all' || (filter === 'paid' && s.isPaid) || (filter === 'notPaid' && !s.isPaid)
     return matchQ && matchF
-  }), [students, search, filter])
+  }), [payments, search, filter])
 
   const stats = useMemo(() => ({
-    total: students.length,
-    paid: students.filter(s => s.isPaid).length,
-    notPaid: students.filter(s => !s.isPaid).length,
-    collected: students.filter(s => s.isPaid).reduce((a,s) => a + Number(s.amount), 0),
-  }), [students])
+    total:     payments.length,
+    paid:      payments.filter(s => s.isPaid).length,
+    notPaid:   payments.filter(s => !s.isPaid).length,
+    collected: payments.filter(s => s.isPaid).reduce((a,s) => a + s.amount, 0),
+  }), [payments])
+
+  // Toggle paid/unpaid via real backend
+  const togglePaid = async (dbId) => {
+    try {
+      const updated = await paymentsAPI.toggle(dbId)
+      setPayments(prev => prev.map(p =>
+        p.dbId === dbId
+          ? { ...p, isPaid: Boolean(updated.is_paid), paidDate: updated.paid_date || null }
+          : p
+      ))
+    } catch (e) { alert('Update failed: ' + e.message) }
+  }
 
   const validate = () => {
     const e = {}
-    if (!form.name.trim())  e.name  = 'Name is required'
-    if (!form.age || isNaN(Number(form.age)) || Number(form.age) < 5 || Number(form.age) > 25) e.age = 'Valid age (5–25) required'
-    if (!form.grade.trim()) e.grade = 'Grade/Class is required'
-    if (!/^\+?[0-9]{9,15}$/.test(form.phone.replace(/\s/g,''))) e.phone = 'Valid phone number required'
+    if (!form.student_id)                                                    e.student_id = 'Select a student'
     if (!form.amount || isNaN(Number(form.amount)) || Number(form.amount) <= 0) e.amount = 'Valid amount required'
     setErrors(e)
     return Object.keys(e).length === 0
   }
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!validate()) return
-    const newId = 'S' + String(students.length + 1).padStart(3,'0')
-    setStudents(prev => [...prev, {
-      _id: newId,
-      name: form.name.trim(),
-      am: form.name.trim(),
-      age: Number(form.age),
-      grade: form.grade.trim(),
-      phone: form.phone.trim(),
-      amount: Number(form.amount),
-      isPaid: form.isPaid === 'true',
-      paidDate: form.isPaid === 'true' ? new Date().toISOString() : null,
-    }])
-    setForm(EMPTY_FORM)
-    setErrors({})
-    setSuccess(true)
-    setTimeout(() => { setSuccess(false); setShowModal(false) }, 1800)
+    setSubmitting(true)
+    try {
+      await paymentsAPI.create({
+        student_id: Number(form.student_id),
+        amount:     Number(form.amount),
+        is_paid:    form.isPaid === 'true',
+        term:       'Term 1 2026',
+      })
+      setForm(EMPTY_FORM); setErrors({})
+      setSuccess(true)
+      await loadPayments()
+      setTimeout(() => { setSuccess(false); setShowModal(false) }, 1800)
+    } catch (e) {
+      setErrors({ student_id: e.message })
+    } finally { setSubmitting(false) }
   }
-
-  const togglePaid = (id) => setStudents(prev => prev.map(s =>
-    s._id === id ? { ...s, isPaid: !s.isPaid, paidDate: !s.isPaid ? new Date().toISOString() : null } : s
-  ))
 
   return (
     <div className="ps-wrap">
+      {/* Error banner */}
+      {loadError && (
+        <div style={{background:'#fee2e2',border:'1px solid #fca5a5',borderRadius:8,padding:'10px 16px',marginBottom:16,fontSize:13,color:'#991b1b'}}>
+          {loadError}
+        </div>
+      )}
       {/* Stats row */}
       <div className="ps-stats">
-        <div className="ps-stat"><div className="ps-stat-val">{stats.total}</div><div className="ps-stat-lbl">ጠቅላላ / Total</div></div>
-        <div className="ps-stat ps-stat-green"><div className="ps-stat-val">{stats.paid}</div><div className="ps-stat-lbl">ከፍለዋል / Paid</div></div>
-        <div className="ps-stat ps-stat-red"><div className="ps-stat-val">{stats.notPaid}</div><div className="ps-stat-lbl">አልከፈሉም / Unpaid</div></div>
-        <div className="ps-stat ps-stat-blue"><div className="ps-stat-val">{stats.collected.toLocaleString()} ETB</div><div className="ps-stat-lbl">የተሰበሰበ / Collected</div></div>
+        <div className="ps-stat"><div className="ps-stat-val">{loading ? '…' : stats.total}</div><div className="ps-stat-lbl">ጠቅላላ / Total</div></div>
+        <div className="ps-stat ps-stat-green"><div className="ps-stat-val">{loading ? '…' : stats.paid}</div><div className="ps-stat-lbl">ከፍለዋል / Paid</div></div>
+        <div className="ps-stat ps-stat-red"><div className="ps-stat-val">{loading ? '…' : stats.notPaid}</div><div className="ps-stat-lbl">አልከፈሉም / Unpaid</div></div>
+        <div className="ps-stat ps-stat-blue"><div className="ps-stat-val">{loading ? '…' : `${stats.collected.toLocaleString()} ETB`}</div><div className="ps-stat-lbl">የተሰበሰበ / Collected</div></div>
       </div>
 
       {/* Toolbar */}
@@ -527,11 +553,19 @@ function PaymentStatusPanel() {
             </tr>
           </thead>
           <tbody>
-            {filtered.length === 0 && (
+            {loading && (
+              <tr><td colSpan={8} className="ps-empty" style={{padding:32,textAlign:'center'}}>
+                <svg style={{display:'block',margin:'0 auto 8px',animation:'loginSpin 0.8s linear infinite'}} viewBox="0 0 24 24" fill="none" stroke="#1a73e8" strokeWidth="2.5" strokeLinecap="round" width="28" height="28">
+                  <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                </svg>
+                Loading from database…
+              </td></tr>
+            )}
+            {!loading && filtered.length === 0 && (
               <tr><td colSpan={8} className="ps-empty">ምንም ተማሪ አልተገኘም / No students found</td></tr>
             )}
-            {filtered.map((s, ri) => (
-              <tr key={s._id} className={ri % 2 === 1 ? 'ps-tr-alt' : ''}>
+            {!loading && filtered.map((s, ri) => (
+              <tr key={s.dbId || s._id} className={ri % 2 === 1 ? 'ps-tr-alt' : ''}>
                 <td className="ps-td-name">
                   <img src={getAvatar(s._id)} alt={s.name} className="ps-avatar" />
                   <div>
@@ -550,7 +584,7 @@ function PaymentStatusPanel() {
                 </td>
                 <td className="ps-td-center ps-date">{fmtDate(s.paidDate)}</td>
                 <td className="ps-td-center">
-                  <button className={`ps-toggle-btn ${s.isPaid ? 'ps-toggle-unpaid' : 'ps-toggle-paid'}`} onClick={()=>togglePaid(s._id)}>
+                  <button className={`ps-toggle-btn ${s.isPaid ? 'ps-toggle-unpaid' : 'ps-toggle-paid'}`} onClick={() => togglePaid(s.dbId)}>
                     {s.isPaid ? 'Mark Unpaid' : 'Mark Paid'}
                   </button>
                 </td>
@@ -583,10 +617,24 @@ function PaymentStatusPanel() {
                 </div>
                 <div className="ps-modal-body">
                   <div className="ps-form-grid">
-                    <PsField label="Full Name" am="ሙሉ ስም" name="name" placeholder="e.g. Ali Hassan" form={form} errors={errors} setForm={setForm} setErrors={setErrors} />
-                    <PsField label="Age" am="እድሜ" name="age" type="number" placeholder="e.g. 14" form={form} errors={errors} setForm={setForm} setErrors={setErrors} />
-                    <PsField label="Grade / Class" am="ደረጃ" name="grade" placeholder="e.g. Grade 8" form={form} errors={errors} setForm={setForm} setErrors={setErrors} />
-                    <PsField label="Parent Phone" am="የወላጅ ስልክ" name="phone" placeholder="+251911…" form={form} errors={errors} setForm={setForm} setErrors={setErrors} />
+                    <PsField label="Student" am="ተማሪ" name="student_id" form={form} errors={errors} setForm={setForm} setErrors={setErrors}>
+                      <select
+                        className={`ps-input ${errors.student_id ? 'ps-input-err' : ''}`}
+                        value={form.student_id}
+                        onChange={e => {
+                          const sid = e.target.value
+                          const stu = allStudents.find(s => String(s.id) === sid)
+                          const amtMap = { 'Grade 7':1200, 'Grade 8':1500, 'Grade 9':1800 }
+                          setForm(p => ({ ...p, student_id: sid, amount: stu ? String(amtMap[stu.grade]||1500) : p.amount }))
+                          setErrors(p => ({ ...p, student_id:'' }))
+                        }}
+                      >
+                        <option value="">— Select student —</option>
+                        {allStudents.map(s => (
+                          <option key={s.id} value={s.id}>{s.student_code} · {s.full_name} ({s.grade})</option>
+                        ))}
+                      </select>
+                    </PsField>
                     <PsField label="Amount (ETB)" am="መጠን" name="amount" type="number" placeholder="e.g. 1500" form={form} errors={errors} setForm={setForm} setErrors={setErrors} />
                     <PsField label="Payment Status" am="የክፍያ ሁኔታ" name="isPaid" form={form} errors={errors} setForm={setForm} setErrors={setErrors}>
                       <select
@@ -602,9 +650,9 @@ function PaymentStatusPanel() {
                 </div>
                 <div className="ps-modal-footer">
                   <button className="ps-cancel-btn" onClick={()=>{ setShowModal(false); setForm(EMPTY_FORM); setErrors({}) }}>ሰርዝ / Cancel</button>
-                  <button className="ps-submit-btn" onClick={handleSubmit}>
+                  <button className="ps-submit-btn" onClick={handleSubmit} disabled={submitting}>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>
-                    አስቀምጥ / Register
+                    {submitting ? 'Saving…' : 'አስቀምጥ / Save'}
                   </button>
                 </div>
               </>
@@ -631,6 +679,7 @@ export default function ManagerDashboard() {
     { id: 'results',        icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>, label: t('studentResultsLabel') },
     { id: 'payment-status', icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>, label: 'Payment Status' },
     { id: 'reports',        icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>, label: t('reports') },
+    { id: 'settings',       icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>, label: 'Settings' },
   ]
   const [resTerm, setResTerm] = useState('sem1')
   const [resSearch, setResSearch] = useState('')
@@ -965,7 +1014,7 @@ export default function ManagerDashboard() {
         </div>
       )
 
-      case 'reports': return (
+      case 'reports__DELETED': return (
         <div className="dash-content page-enter">
           <h2 className="mgr-section-title">{t('reportsTitle')}</h2>
           <div className="mgr-readonly-notice">
@@ -1135,6 +1184,8 @@ export default function ManagerDashboard() {
           </div>
         </div>
       )
+
+      case 'reports': return <ManagerReportsSection />
 
       case 'payment-status': return (
         <div className="dash-content page-enter">
@@ -1594,6 +1645,8 @@ export default function ManagerDashboard() {
         )
       }
 
+            case 'settings': return <ManagerSettingsSection />
+
             default: return null
     }
   }
@@ -1609,6 +1662,711 @@ export default function ManagerDashboard() {
         {attachTarget && <AttachModal target={attachTarget} onClose={()=>setAttachTarget(null)} onSend={handleSendFile} />}
         {profileTeacher && <TeacherProfile teacher={profileTeacher} role="manager" onClose={()=>setProfileTeacher(null)} />}
       </main>
+    </div>
+  )
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// MANAGER REPORTS SECTION
+// — Full dashboard data + Generate Report with comment + document + Send to Owner
+// ═══════════════════════════════════════════════════════════════════════════════
+function ManagerReportsSection() {
+  const fileRef = useRef()
+  const [overview,  setOverview]  = useState(null)
+  const [teachers,  setTeachers]  = useState([])
+  const [grades,    setGrades]    = useState([])
+  const [attBreak,  setAttBreak]  = useState([])
+  const [reports,   setReports]   = useState([])
+  const [loading,    setLoading]    = useState(true)
+  const [loadErr,    setLoadErr]    = useState('')
+  const [toast,      setToast]      = useState({ msg:'', ok:true })
+  const [genLoading, setGenLoading] = useState(false)
+  const [sendingId,  setSendingId]  = useState(null)
+  const [showGenForm, setShowGenForm] = useState(false)
+  const [genForm, setGenForm] = useState({
+    term:     'Term 1 2026',
+    comment:  '',
+    document: null,
+  })
+
+  const load = useCallback(async () => {
+    setLoading(true); setLoadErr('')
+    try {
+      const [ov, tc, gd, ab, rpts] = await Promise.all([
+        reportsAPI.overview(),
+        reportsAPI.teacherTasks(),
+        reportsAPI.gradeDistribution(),
+        reportsAPI.attendanceBreakdown(),
+        reportsAPI.list(),
+      ])
+      setOverview(ov); setTeachers(tc); setGrades(gd); setAttBreak(ab); setReports(rpts)
+    } catch (e) {
+      setLoadErr(e.message || 'Cannot reach server. Make sure backend is running on port 5000.')
+    } finally { setLoading(false) }
+  }, [])
+
+  useEffect(() => { load() }, [load])
+
+  const handleGenerate = async () => {
+    if (!genForm.term.trim()) return
+    setGenLoading(true)
+    try {
+      let body = { term: genForm.term, comment: genForm.comment }
+      if (genForm.document) {
+        const base64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader()
+          reader.onload  = () => resolve(reader.result)
+          reader.onerror = reject
+          reader.readAsDataURL(genForm.document)
+        })
+        body.document_name = genForm.document.name
+        body.document_type = genForm.document.type
+        body.document_data = base64
+      }
+      const rpt = await reportsAPI.generate(body)
+      setReports(prev => [rpt, ...prev])
+      setShowGenForm(false)
+      setGenForm({ term:'Term 1 2026', comment:'', document:null })
+      setToast({ msg:'Report generated ✓', ok:true })
+    } catch (e) {
+      setToast({ msg: e.message || 'Generate failed', ok:false })
+    } finally { setGenLoading(false) }
+  }
+
+  const handleSend = async (id) => {
+    setSendingId(id)
+    try {
+      const updated = await reportsAPI.send(id)
+      setReports(prev => prev.map(r => r.id === id ? updated : r))
+      setToast({ msg:'Report sent to Owner ✓', ok:true })
+    } catch (e) {
+      setToast({ msg: e.message || 'Send failed', ok:false })
+    } finally { setSendingId(null) }
+  }
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Delete this report?')) return
+    try {
+      await reportsAPI.delete(id)
+      setReports(prev => prev.filter(r => r.id !== id))
+    } catch (e) {
+      setToast({ msg: e.message || 'Delete failed', ok:false })
+    }
+  }
+
+  const fmt1 = (n) => Number(n || 0).toFixed(1)
+  const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }) : '—'
+
+  // Loading spinner
+  if (loading) return (
+    <div className="dash-content page-enter" style={{display:'flex',alignItems:'center',justifyContent:'center',minHeight:300}}>
+      <div style={{textAlign:'center',color:'#94a3b8'}}>
+        <svg className="login-spin" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" strokeWidth="2.5" strokeLinecap="round" width="36" height="36" style={{display:'block',margin:'0 auto 12px'}}>
+          <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+        </svg>
+        Loading reports…
+      </div>
+    </div>
+  )
+
+  // Backend offline / error state
+  if (loadErr) return (
+    <div className="dash-content page-enter">
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:20,flexWrap:'wrap',gap:12}}>
+        <div>
+          <h2 className="mgr-section-title" style={{marginBottom:4}}>School Reports</h2>
+          <p className="mgr-section-sub">Live data from database · Generate &amp; send reports to Owner</p>
+        </div>
+        <button onClick={() => setShowGenForm(s => !s)}
+          style={{display:'flex',alignItems:'center',gap:8,background:'linear-gradient(135deg,#7c3aed,#6d28d9)',color:'#fff',border:'none',borderRadius:10,padding:'10px 18px',fontSize:13,fontWeight:700,cursor:'pointer',boxShadow:'0 4px 14px rgba(124,58,237,0.35)'}}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="15" height="15"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+          Generate Report
+        </button>
+      </div>
+      {/* Error banner with retry */}
+      <div style={{background:'#fff7ed',border:'1.5px solid #fdba74',borderRadius:12,padding:'20px 24px',marginBottom:20,display:'flex',alignItems:'center',gap:16,flexWrap:'wrap'}}>
+        <div style={{flex:1}}>
+          <div style={{fontWeight:700,fontSize:14,color:'#9a3412',marginBottom:4}}>⚠ Cannot load report data</div>
+          <div style={{fontSize:13,color:'#7c2d12'}}>{loadErr}</div>
+          <div style={{fontSize:12,color:'#92400e',marginTop:6}}>Make sure you started the backend: <code style={{background:'rgba(0,0,0,0.06)',borderRadius:4,padding:'1px 6px'}}>npm run dev</code> inside <code style={{background:'rgba(0,0,0,0.06)',borderRadius:4,padding:'1px 6px'}}>Hidaya-backend/</code></div>
+        </div>
+        <button onClick={load}
+          style={{padding:'10px 20px',background:'#d97706',color:'#fff',border:'none',borderRadius:8,fontSize:13,fontWeight:700,cursor:'pointer',flexShrink:0}}>
+          ↺ Retry
+        </button>
+      </div>
+      {/* Still show the generate form even when offline */}
+      {showGenForm && (
+        <div style={{background:'#faf5ff',border:'2px solid #ddd6fe',borderRadius:16,marginBottom:24,overflow:'hidden'}}>
+          <div style={{background:'linear-gradient(135deg,#7c3aed,#6d28d9)',padding:'16px 24px',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+            <div style={{color:'#fff'}}><div style={{fontWeight:800,fontSize:15}}>New Report Snapshot</div><div style={{fontSize:12,opacity:.8,marginTop:2}}>Enter term &amp; comment — stats captured when backend is available</div></div>
+            <button onClick={() => setShowGenForm(false)} style={{background:'rgba(255,255,255,0.15)',border:'none',borderRadius:8,padding:'6px 10px',color:'#fff',cursor:'pointer',fontSize:12}}>✕ Cancel</button>
+          </div>
+          <div style={{padding:'20px 24px',display:'flex',flexDirection:'column',gap:16}}>
+            <div><label style={{display:'block',fontSize:12,fontWeight:700,color:'#7c3aed',marginBottom:5}}>Term / Period</label>
+              <input style={{width:'100%',padding:'9px 12px',border:'1.5px solid #ddd6fe',borderRadius:8,fontSize:13,fontFamily:'inherit',outline:'none',boxSizing:'border-box'}} value={genForm.term} onChange={e => setGenForm(p => ({...p,term:e.target.value}))} placeholder="e.g. Term 1 2026" /></div>
+            <div><label style={{display:'block',fontSize:12,fontWeight:700,color:'#7c3aed',marginBottom:5}}>💬 Comment for Owner</label>
+              <textarea style={{width:'100%',padding:'10px 12px',border:'1.5px solid #ddd6fe',borderRadius:8,fontSize:13,fontFamily:'inherit',outline:'none',resize:'vertical',minHeight:80,boxSizing:'border-box'}} value={genForm.comment} onChange={e => setGenForm(p => ({...p,comment:e.target.value}))} placeholder="Write a message for the owner…" /></div>
+            <div style={{display:'flex',gap:10,justifyContent:'flex-end'}}>
+              <button onClick={() => setShowGenForm(false)} style={{padding:'10px 20px',background:'#f1f5f9',color:'#64748b',border:'1px solid #e2e8f0',borderRadius:8,fontSize:13,fontWeight:600,cursor:'pointer'}}>Cancel</button>
+              <button onClick={handleGenerate} disabled={genLoading || !genForm.term.trim()} style={{display:'flex',alignItems:'center',gap:8,padding:'10px 22px',background:'linear-gradient(135deg,#7c3aed,#6d28d9)',color:'#fff',border:'none',borderRadius:8,fontSize:13,fontWeight:700,cursor:'pointer'}}>
+                {genLoading ? 'Generating…' : '✓ Generate & Save Report'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+
+  return (
+    <div className="dash-content page-enter">
+      {/* ── Header ── */}
+      <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:20,flexWrap:'wrap',gap:12}}>
+        <div>
+          <h2 className="mgr-section-title" style={{marginBottom:4}}>School Reports</h2>
+          <p className="mgr-section-sub">Live data from database · Generate &amp; send reports to Owner</p>
+        </div>
+        <div style={{display:'flex',gap:10,alignItems:'center'}}>
+          {toast.msg && (
+            <span style={{fontSize:13,fontWeight:600,color: toast.ok ? '#16a34a' : '#dc2626',
+              background: toast.ok ? '#f0fdf4' : '#fef2f2',
+              border:`1px solid ${toast.ok ? '#86efac' : '#fca5a5'}`,
+              borderRadius:8,padding:'6px 12px'}}>
+              {toast.ok ? '✓' : '✗'} {toast.msg}
+            </span>
+          )}
+          <button onClick={() => setShowGenForm(s => !s)}
+            style={{display:'flex',alignItems:'center',gap:8,background:'linear-gradient(135deg,#7c3aed,#6d28d9)',color:'#fff',border:'none',borderRadius:10,padding:'10px 18px',fontSize:13,fontWeight:700,cursor:'pointer',boxShadow:'0 4px 14px rgba(124,58,237,0.35)'}}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="15" height="15"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+            Generate Report
+          </button>
+        </div>
+      </div>
+
+      {/* ── Generate Report Form — full dashboard preview + comment + doc ── */}
+      {showGenForm && (
+        <div style={{background:'#faf5ff',border:'2px solid #ddd6fe',borderRadius:16,marginBottom:24,overflow:'hidden'}}>
+          {/* Form Header */}
+          <div style={{background:'linear-gradient(135deg,#7c3aed,#6d28d9)',padding:'16px 24px',display:'flex',alignItems:'center',justifyContent:'space-between'}}>
+            <div style={{color:'#fff'}}>
+              <div style={{fontWeight:800,fontSize:15}}>New Report Snapshot</div>
+              <div style={{fontSize:12,opacity:.8,marginTop:2}}>Current dashboard data will be included automatically</div>
+            </div>
+            <button onClick={() => setShowGenForm(false)} style={{background:'rgba(255,255,255,0.15)',border:'none',borderRadius:8,padding:'6px 10px',color:'#fff',cursor:'pointer',fontSize:12}}>✕ Cancel</button>
+          </div>
+
+          <div style={{padding:'20px 24px',display:'flex',flexDirection:'column',gap:16}}>
+            {/* Term field */}
+            <div style={{display:'flex',gap:14,flexWrap:'wrap'}}>
+              <div style={{flex:1,minWidth:180}}>
+                <label style={{display:'block',fontSize:12,fontWeight:700,color:'#7c3aed',marginBottom:5}}>Term / Period</label>
+                <input style={{width:'100%',padding:'9px 12px',border:'1.5px solid #ddd6fe',borderRadius:8,fontSize:13,fontFamily:'inherit',outline:'none',boxSizing:'border-box'}}
+                  value={genForm.term} onChange={e => setGenForm(p => ({...p,term:e.target.value}))} placeholder="e.g. Term 1 2026" />
+              </div>
+            </div>
+
+            {/* Live data preview inside form */}
+            {overview && (
+              <div>
+                <div style={{fontSize:12,fontWeight:700,color:'#7c3aed',marginBottom:8,textTransform:'uppercase',letterSpacing:'0.05em'}}>
+                  📊 Report Data Preview (auto-captured from DB)
+                </div>
+                <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(130px,1fr))',gap:10}}>
+                  {[
+                    { label:'Student Avg',   val:`${fmt1(overview.student_avg_score)}/100`, color:'#0891b2' },
+                    { label:'Task Rate',     val:`${fmt1(overview.teacher_task_rate)}%`,    color:'#7c3aed' },
+                    { label:'Attendance',    val:`${fmt1(overview.attendance_rate)}%`,      color:'#16a34a' },
+                    { label:'Top Grade',     val: overview.top_grade||'N/A',               color:'#d97706' },
+                    { label:'Students',      val: overview.total_students||0,              color:'#0891b2' },
+                    { label:'Teachers',      val: overview.total_teachers||0,              color:'#1a73e8' },
+                    { label:'Assistants',    val: overview.total_assistants||0,            color:'#16a34a' },
+                    { label:'Fees Collected',val:`${Number(overview.collected||0).toLocaleString()} ETB`, color:'#d97706' },
+                  ].map(s => (
+                    <div key={s.label} style={{background:'#fff',borderRadius:8,padding:'10px 12px',border:'1px solid #ede9fe'}}>
+                      <div style={{fontSize:16,fontWeight:800,color:s.color}}>{s.val}</div>
+                      <div style={{fontSize:10,color:'#94a3b8',fontWeight:600,textTransform:'uppercase',marginTop:2}}>{s.label}</div>
+                    </div>
+                  ))}
+                </div>
+                {/* Teacher tasks */}
+                {teachers.length > 0 && (
+                  <div style={{marginTop:12,background:'#fff',borderRadius:8,padding:'12px 14px',border:'1px solid #ede9fe'}}>
+                    <div style={{fontSize:11,fontWeight:700,color:'#7c3aed',marginBottom:8,textTransform:'uppercase',letterSpacing:'0.04em'}}>Teacher Task Completion</div>
+                    {teachers.map(t => (
+                      <div key={t.teacher_code} style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:6,fontSize:12}}>
+                        <span style={{color:'#475569'}}>{t.full_name}</span>
+                        <div style={{display:'flex',alignItems:'center',gap:8}}>
+                          <div style={{width:80,height:5,background:'#e2e8f0',borderRadius:3}}>
+                            <div style={{width:`${t.completion_pct||0}%`,height:'100%',borderRadius:3,background:'#7c3aed'}}/>
+                          </div>
+                          <span style={{fontWeight:700,color:'#7c3aed',minWidth:32,textAlign:'right'}}>{t.completion_pct||0}%</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {/* Grade distribution */}
+                {grades.length > 0 && (
+                  <div style={{marginTop:8,background:'#fff',borderRadius:8,padding:'12px 14px',border:'1px solid #ede9fe'}}>
+                    <div style={{fontSize:11,fontWeight:700,color:'#d97706',marginBottom:8,textTransform:'uppercase',letterSpacing:'0.04em'}}>Grade Distribution</div>
+                    <div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
+                      {grades.map(g => (
+                        <div key={g.grade} style={{background:'#fef3c7',borderRadius:6,padding:'5px 10px',fontSize:12,fontWeight:700,color:'#92400e'}}>
+                          {g.grade}: <span style={{color:'#d97706'}}>{g.count}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Comment for owner */}
+            <div>
+              <label style={{display:'block',fontSize:12,fontWeight:700,color:'#7c3aed',marginBottom:5}}>
+                💬 Comment for Owner
+              </label>
+              <textarea
+                style={{width:'100%',padding:'10px 12px',border:'1.5px solid #ddd6fe',borderRadius:8,fontSize:13,fontFamily:'inherit',outline:'none',resize:'vertical',minHeight:80,boxSizing:'border-box'}}
+                value={genForm.comment}
+                onChange={e => setGenForm(p => ({...p, comment:e.target.value}))}
+                placeholder="Write a message or observation for the owner about this term's performance…"
+              />
+            </div>
+
+            {/* Document attachment */}
+            <div>
+              <label style={{display:'block',fontSize:12,fontWeight:700,color:'#7c3aed',marginBottom:5}}>
+                📎 Attach Document (optional)
+              </label>
+              <div
+                onClick={() => fileRef.current?.click()}
+                style={{border:'2px dashed #ddd6fe',borderRadius:8,padding:'14px 16px',cursor:'pointer',background:genForm.document?'#f5f3ff':'#fff',transition:'all 0.2s'}}>
+                {genForm.document ? (
+                  <div style={{display:'flex',alignItems:'center',gap:10}}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#7c3aed" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="22" height="22"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    <div style={{flex:1}}>
+                      <div style={{fontSize:13,fontWeight:700,color:'#6d28d9'}}>{genForm.document.name}</div>
+                      <div style={{fontSize:11,color:'#94a3b8'}}>{(genForm.document.size/1024).toFixed(1)} KB</div>
+                    </div>
+                    <button onClick={e=>{e.stopPropagation();setGenForm(p=>({...p,document:null}))}}
+                      style={{background:'#fee2e2',border:'none',borderRadius:6,padding:'4px 8px',cursor:'pointer',color:'#dc2626',fontSize:11,fontWeight:700}}>Remove</button>
+                  </div>
+                ) : (
+                  <div style={{display:'flex',alignItems:'center',gap:10,color:'#94a3b8'}}>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" width="24" height="24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                    <div>
+                      <div style={{fontSize:13,fontWeight:600}}>Click to attach a document</div>
+                      <div style={{fontSize:11}}>PDF, DOCX, XLSX, PNG, JPG — max 10MB</div>
+                    </div>
+                  </div>
+                )}
+              </div>
+              <input ref={fileRef} type="file" style={{display:'none'}}
+                accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg"
+                onChange={e => setGenForm(p => ({...p, document: e.target.files[0] || null}))} />
+            </div>
+
+            {/* Action buttons */}
+            <div style={{display:'flex',gap:10,justifyContent:'flex-end',paddingTop:4}}>
+              <button onClick={() => setShowGenForm(false)}
+                style={{padding:'10px 20px',background:'#f1f5f9',color:'#64748b',border:'1px solid #e2e8f0',borderRadius:8,fontSize:13,fontWeight:600,cursor:'pointer'}}>
+                Cancel
+              </button>
+              <button onClick={handleGenerate} disabled={genLoading || !genForm.term.trim()}
+                style={{display:'flex',alignItems:'center',gap:8,padding:'10px 22px',background:'linear-gradient(135deg,#7c3aed,#6d28d9)',color:'#fff',border:'none',borderRadius:8,fontSize:13,fontWeight:700,cursor:'pointer',boxShadow:'0 4px 12px rgba(124,58,237,0.3)'}}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>
+                {genLoading ? 'Generating…' : 'Generate & Save Report'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Live Stats Cards ── */}
+      {overview && (
+        <div className="rpt-summary-row">
+          {[
+            { label:'Student Avg Score',  value:`${fmt1(overview.student_avg_score)}/100`, color:'#0891b2' },
+            { label:'Teacher Task Rate',  value:`${fmt1(overview.teacher_task_rate)}%`,    color:'#7c3aed' },
+            { label:'Attendance Rate',    value:`${fmt1(overview.attendance_rate)}%`,      color:'#16a34a' },
+            { label:'Top Grade',          value: overview.top_grade || 'N/A',              color:'#d97706' },
+            { label:'Total Students',     value: overview.total_students || 0,             color:'#0891b2' },
+            { label:'Fees Collected',     value: `${Number(overview.collected||0).toLocaleString()} ETB`, color:'#16a34a' },
+          ].map(s => (
+            <div key={s.label} className="rpt-summary-card" style={{'--rc': s.color}}>
+              <div className="rpt-summary-value" style={{color: s.color}}>{s.value}</div>
+              <div className="rpt-summary-label">{s.label}</div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* ── Charts ── */}
+      {teachers.length > 0 && (
+        <div className="rpt-charts-row">
+          <div className="rpt-chart-card" style={{flex:1}}>
+            <div className="rpt-chart-title">Teacher Task Completion</div>
+            <div className="rpt-chart-sub">Per teacher · live from DB</div>
+            <div style={{marginTop:14}}>
+              {teachers.map(t => (
+                <div key={t.teacher_code} style={{marginBottom:12}}>
+                  <div style={{display:'flex',justifyContent:'space-between',fontSize:13,marginBottom:4}}>
+                    <span>{t.full_name}</span>
+                    <span style={{fontWeight:700,color:'#7c3aed'}}>{t.completion_pct ?? 0}%</span>
+                  </div>
+                  <div style={{background:'#e2e8f0',borderRadius:6,height:8}}>
+                    <div style={{width:`${t.completion_pct ?? 0}%`,height:'100%',borderRadius:6,background:'linear-gradient(90deg,#7c3aed,#a78bfa)'}}/>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          {grades.length > 0 && (
+            <div className="rpt-chart-card" style={{flex:1}}>
+              <div className="rpt-chart-title">Grade Distribution</div>
+              <div className="rpt-chart-sub">Active students per grade</div>
+              <div style={{marginTop:14}}>
+                {grades.map(g => (
+                  <div key={g.grade} style={{marginBottom:12}}>
+                    <div style={{display:'flex',justifyContent:'space-between',fontSize:13,marginBottom:4}}>
+                      <span>{g.grade}</span>
+                      <span style={{fontWeight:700,color:'#d97706'}}>{g.count} students</span>
+                    </div>
+                    <div style={{background:'#e2e8f0',borderRadius:6,height:8}}>
+                      <div style={{width:`${Math.min((g.count/10)*100,100)}%`,height:'100%',borderRadius:6,background:'linear-gradient(90deg,#d97706,#fbbf24)'}}/>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {attBreak.length > 0 && (
+        <div className="rpt-charts-row">
+          <div className="rpt-chart-card" style={{flex:1}}>
+            <div className="rpt-chart-title">Attendance Breakdown</div>
+            <div className="rpt-chart-sub">By entity type</div>
+            <div className="rpt-donuts-row" style={{marginTop:14}}>
+              {attBreak.map(a => {
+                const r=38, circ=2*Math.PI*r, dash=(a.pct/100)*circ
+                const colors = {student:'#16a34a',teacher:'#0891b2',assistant:'#7c3aed'}
+                const color  = colors[a.entity_type] || '#64748b'
+                return (
+                  <div key={a.entity_type} className="rpt-donut-item">
+                    <svg width="96" height="96" viewBox="0 0 96 96">
+                      <circle cx="48" cy="48" r={r} fill="none" stroke="#e2e8f0" strokeWidth="9"/>
+                      <circle cx="48" cy="48" r={r} fill="none" stroke={color} strokeWidth="9"
+                        strokeDasharray={`${dash} ${circ}`} strokeLinecap="round"
+                        transform="rotate(-90 48 48)"/>
+                      <text x="48" y="44" textAnchor="middle" fontSize="14" fontWeight="800" fill={color}>{a.pct}%</text>
+                      <text x="48" y="58" textAnchor="middle" fontSize="9" fill="#94a3b8">Attend.</text>
+                    </svg>
+                    <div className="rpt-donut-label" style={{textTransform:'capitalize'}}>{a.entity_type}s</div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Generated Reports List ── */}
+      <div style={{marginTop:24}}>
+        <div style={{fontSize:14,fontWeight:800,color:'#1e293b',marginBottom:14,display:'flex',alignItems:'center',gap:8}}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Generated Reports ({reports.length})
+        </div>
+        {reports.length === 0 ? (
+          <div style={{textAlign:'center',padding:'40px 20px',color:'#94a3b8',background:'#f8fafc',borderRadius:12,border:'1.5px dashed #e2e8f0'}}>
+            <div style={{fontSize:32,marginBottom:8}}>📄</div>
+            <div style={{fontSize:13}}>No reports generated yet. Click <strong>Generate Report</strong> to create one.</div>
+          </div>
+        ) : (
+          <div style={{display:'flex',flexDirection:'column',gap:10}}>
+            {reports.map(r => (
+              <div key={r.id} style={{background:'#fff',border:'1.5px solid #e2e8f0',borderRadius:12,padding:'16px 20px',display:'flex',alignItems:'center',gap:16,flexWrap:'wrap',boxShadow:'0 1px 4px rgba(0,0,0,0.04)'}}>
+                {/* Status badge */}
+                <span style={{padding:'4px 10px',borderRadius:20,fontSize:11,fontWeight:700,
+                  background: r.status==='sent' ? '#dcfce7' : '#f1f5f9',
+                  color:      r.status==='sent' ? '#15803d' : '#64748b',
+                  flexShrink:0}}>
+                  {r.status==='sent' ? '✓ Sent to Owner' : '● Draft'}
+                </span>
+                {/* Info */}
+                <div style={{flex:1,minWidth:160}}>
+                  <div style={{fontWeight:700,fontSize:14,color:'#1e293b'}}>{r.term}</div>
+                  <div style={{fontSize:12,color:'#94a3b8',marginTop:2}}>
+                    Generated {fmtDate(r.created_at)}
+                    {r.status==='sent' && r.sent_at && ` · Sent ${fmtDate(r.sent_at)}`}
+                  </div>
+                  {(r.comment || r.notes) && <div style={{fontSize:12,color:'#64748b',marginTop:3,fontStyle:'italic'}}>💬 "{r.comment || r.notes}"</div>}
+                  {r.document_name && (
+                    <div style={{fontSize:12,color:'#7c3aed',marginTop:3,display:'flex',alignItems:'center',gap:4}}>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="11" height="11"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                      {r.document_name}
+                    </div>
+                  )}
+                </div>
+                {/* Stats */}
+                <div style={{display:'flex',gap:16,fontSize:12,color:'#475569',flexShrink:0}}>
+                  <span>Avg: <strong style={{color:'#0891b2'}}>{Number(r.student_avg_score||0).toFixed(1)}</strong></span>
+                  <span>Tasks: <strong style={{color:'#7c3aed'}}>{Number(r.teacher_task_rate||0).toFixed(1)}%</strong></span>
+                  <span>Att: <strong style={{color:'#16a34a'}}>{Number(r.attendance_rate||0).toFixed(1)}%</strong></span>
+                  <span>Students: <strong>{r.total_students||0}</strong></span>
+                </div>
+                {/* Actions */}
+                <div style={{display:'flex',gap:8,flexShrink:0}}>
+                  {r.status !== 'sent' && (
+                    <button
+                      onClick={() => handleSend(r.id)}
+                      disabled={sendingId === r.id}
+                      style={{display:'flex',alignItems:'center',gap:6,padding:'8px 14px',background:'linear-gradient(135deg,#0891b2,#0e7490)',color:'#fff',border:'none',borderRadius:8,fontSize:12,fontWeight:700,cursor:'pointer'}}>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="13" height="13"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                      {sendingId === r.id ? 'Sending…' : 'Send to Owner'}
+                    </button>
+                  )}
+                  {r.status === 'sent' && (
+                    <span style={{padding:'8px 14px',background:'#dcfce7',color:'#15803d',borderRadius:8,fontSize:12,fontWeight:700}}>
+                      ✓ Sent
+                    </span>
+                  )}
+                  <button onClick={() => handleDelete(r.id)}
+                    style={{padding:'8px 12px',background:'#fee2e2',color:'#dc2626',border:'none',borderRadius:8,fontSize:12,fontWeight:700,cursor:'pointer'}}>
+                    Delete
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// MANAGER SETTINGS SECTION
+// — View & update system settings, manage all users, reset passwords
+// ═══════════════════════════════════════════════════════════════════════════════
+function ManagerSettingsSection() {
+  const [tab, setTab]             = useState('settings')
+  const [settings, setSettings]   = useState([])
+  const [users, setUsers]         = useState([])
+  const [loading, setLoading]     = useState(true)
+  const [editKey, setEditKey]     = useState(null)
+  const [editVal, setEditVal]     = useState('')
+  const [pwdUserId, setPwdUserId] = useState(null)
+  const [newPwd, setNewPwd]       = useState('')
+  const [editUser, setEditUser]   = useState(null)
+  const [editUserForm, setEditUserForm] = useState({})
+  const [msg, setMsg]             = useState('')
+  const [err, setErr]             = useState('')
+
+  const showMsg = (m) => { setMsg(m); setErr(''); setTimeout(()=>setMsg(''), 3000) }
+  const showErr = (e) => { setErr(e); setMsg(''); setTimeout(()=>setErr(''), 3000) }
+
+  useEffect(() => {
+    const load = async () => {
+      setLoading(true)
+      try {
+        const [s, u] = await Promise.all([settingsAPI.getAll(), usersAPI.getAll()])
+        setSettings(s)
+        setUsers(u)
+      } catch (e) {
+        showErr('Could not load data — is the backend running?')
+      } finally {
+        setLoading(false)
+      }
+    }
+    load()
+  }, [])
+
+  const saveSetting = async (key) => {
+    try {
+      const updated = await settingsAPI.update(key, editVal)
+      setSettings(prev => prev.map(s => s.key_name === key ? updated : s))
+      setEditKey(null)
+      showMsg(`"${key}" updated ✓`)
+    } catch (e) { showErr(e.message) }
+  }
+
+  const saveUser = async () => {
+    try {
+      const updated = await usersAPI.update(editUser.id, editUserForm)
+      setUsers(prev => prev.map(u => u.id === editUser.id ? updated : u))
+      setEditUser(null)
+      showMsg('User updated ✓')
+    } catch (e) { showErr(e.message) }
+  }
+
+  const resetPassword = async () => {
+    if (!newPwd || newPwd.length < 6) return showErr('Password must be at least 6 characters.')
+    try {
+      await usersAPI.updatePassword(pwdUserId, { password: newPwd })
+      setPwdUserId(null)
+      setNewPwd('')
+      showMsg('Password reset ✓')
+    } catch (e) { showErr(e.message) }
+  }
+
+  const deleteUser = async (id, name) => {
+    if (!window.confirm(`Delete user "${name}"? This cannot be undone.`)) return
+    try {
+      await usersAPI.delete(id)
+      setUsers(prev => prev.filter(u => u.id !== id))
+      showMsg('User deleted ✓')
+    } catch (e) { showErr(e.message) }
+  }
+
+  const roleColor = { owner:'#7c3aed', manager:'#1a73e8', assistant:'#0891b2', teacher:'#16a34a' }
+
+  return (
+    <div className="dash-content page-enter">
+      <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:20,flexWrap:'wrap'}}>
+        <h2 style={{fontSize:22,fontWeight:800,color:'#1e293b',margin:0}}>Settings & User Management</h2>
+        {msg && <span style={{background:'#dcfce7',color:'#16a34a',padding:'5px 14px',borderRadius:20,fontSize:13,fontWeight:700}}>{msg}</span>}
+        {err && <span style={{background:'#fee2e2',color:'#dc2626',padding:'5px 14px',borderRadius:20,fontSize:13,fontWeight:700}}>{err}</span>}
+      </div>
+
+      {/* Tab switcher */}
+      <div style={{display:'flex',gap:8,marginBottom:20}}>
+        {['settings','users'].map(t=>(
+          <button key={t} onClick={()=>setTab(t)} style={{padding:'8px 20px',borderRadius:20,border:'none',cursor:'pointer',fontWeight:700,fontSize:13,
+            background:tab===t?'#1a73e8':'#f1f5f9',color:tab===t?'#fff':'#64748b'}}>
+            {t==='settings' ? '⚙️ System Settings' : '👥 Manage Users'}
+          </button>
+        ))}
+      </div>
+
+      {loading ? (
+        <div style={{textAlign:'center',padding:60,color:'#94a3b8'}}>Loading…</div>
+      ) : tab === 'settings' ? (
+        /* ── SETTINGS TAB ── */
+        <div style={{background:'#fff',borderRadius:14,border:'1.5px solid #e2e8f0',overflow:'hidden'}}>
+          <table style={{width:'100%',borderCollapse:'collapse',fontSize:14}}>
+            <thead>
+              <tr style={{background:'#f8fafc'}}>
+                <th style={{padding:'10px 16px',textAlign:'left',color:'#64748b',fontWeight:700,fontSize:11,textTransform:'uppercase',borderBottom:'1.5px solid #e2e8f0'}}>Key</th>
+                <th style={{padding:'10px 16px',textAlign:'left',color:'#64748b',fontWeight:700,fontSize:11,textTransform:'uppercase',borderBottom:'1.5px solid #e2e8f0'}}>Value</th>
+                <th style={{padding:'10px 16px',textAlign:'right',color:'#64748b',fontWeight:700,fontSize:11,textTransform:'uppercase',borderBottom:'1.5px solid #e2e8f0'}}>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {settings.map((s,i) => (
+                <tr key={s.key_name} style={{borderBottom:'1px solid #f1f5f9',background:i%2===1?'#fafafa':'#fff'}}>
+                  <td style={{padding:'12px 16px',fontWeight:600,color:'#334155'}}>{s.key_name}</td>
+                  <td style={{padding:'12px 16px',color:'#475569'}}>
+                    {editKey === s.key_name ? (
+                      <input value={editVal} onChange={e=>setEditVal(e.target.value)}
+                        style={{border:'1.5px solid #1a73e8',borderRadius:8,padding:'6px 10px',fontSize:14,width:'100%',maxWidth:260,outline:'none'}}/>
+                    ) : s.value}
+                  </td>
+                  <td style={{padding:'12px 16px',textAlign:'right'}}>
+                    {editKey === s.key_name ? (
+                      <div style={{display:'flex',gap:8,justifyContent:'flex-end'}}>
+                        <button onClick={()=>saveSetting(s.key_name)} style={{background:'#16a34a',color:'#fff',border:'none',borderRadius:8,padding:'6px 14px',fontWeight:700,cursor:'pointer',fontSize:12}}>Save</button>
+                        <button onClick={()=>setEditKey(null)} style={{background:'#f1f5f9',color:'#64748b',border:'none',borderRadius:8,padding:'6px 10px',fontWeight:600,cursor:'pointer',fontSize:12}}>Cancel</button>
+                      </div>
+                    ) : (
+                      <button onClick={()=>{setEditKey(s.key_name);setEditVal(s.value)}}
+                        style={{background:'#e0f2fe',color:'#0891b2',border:'none',borderRadius:8,padding:'6px 14px',fontWeight:700,cursor:'pointer',fontSize:12}}>
+                        Edit
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!settings.length && <div style={{textAlign:'center',padding:40,color:'#94a3b8'}}>No settings found. Import schema.sql to seed defaults.</div>}
+        </div>
+      ) : (
+        /* ── USERS TAB ── */
+        <div style={{background:'#fff',borderRadius:14,border:'1.5px solid #e2e8f0',overflow:'hidden'}}>
+          <table style={{width:'100%',borderCollapse:'collapse',fontSize:14}}>
+            <thead>
+              <tr style={{background:'#f8fafc'}}>
+                {['Login ID','Name','Email','Role','Action'].map(h=>(
+                  <th key={h} style={{padding:'10px 14px',textAlign:'left',color:'#64748b',fontWeight:700,fontSize:11,textTransform:'uppercase',borderBottom:'1.5px solid #e2e8f0'}}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {users.map((u,i)=>(
+                <tr key={u.id} style={{borderBottom:'1px solid #f1f5f9',background:i%2===1?'#fafafa':'#fff'}}>
+                  <td style={{padding:'11px 14px',fontWeight:700,color:'#334155',fontFamily:'monospace'}}>{u.login_id}</td>
+                  <td style={{padding:'11px 14px',color:'#1e293b',fontWeight:600}}>{u.full_name}</td>
+                  <td style={{padding:'11px 14px',color:'#64748b',fontSize:12}}>{u.email||'—'}</td>
+                  <td style={{padding:'11px 14px'}}>
+                    <span style={{background:roleColor[u.role]+'22',color:roleColor[u.role]||'#64748b',padding:'3px 10px',borderRadius:20,fontSize:12,fontWeight:700,textTransform:'capitalize'}}>{u.role}</span>
+                  </td>
+                  <td style={{padding:'11px 14px'}}>
+                    <div style={{display:'flex',gap:6,flexWrap:'wrap'}}>
+                      <button onClick={()=>{setEditUser(u);setEditUserForm({full_name:u.full_name,email:u.email||'',role:u.role})}}
+                        style={{background:'#e0f2fe',color:'#0891b2',border:'none',borderRadius:7,padding:'5px 12px',fontWeight:700,cursor:'pointer',fontSize:12}}>Edit</button>
+                      <button onClick={()=>{setPwdUserId(u.id);setNewPwd('')}}
+                        style={{background:'#fef3c7',color:'#d97706',border:'none',borderRadius:7,padding:'5px 12px',fontWeight:700,cursor:'pointer',fontSize:12}}>Reset Pwd</button>
+                      <button onClick={()=>deleteUser(u.id, u.full_name)}
+                        style={{background:'#fee2e2',color:'#dc2626',border:'none',borderRadius:7,padding:'5px 10px',fontWeight:700,cursor:'pointer',fontSize:12}}>Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!users.length && <div style={{textAlign:'center',padding:40,color:'#94a3b8'}}>No users found.</div>}
+        </div>
+      )}
+
+      {/* ── Edit User Modal ── */}
+      {editUser && (
+        <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.4)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:9999}} onClick={()=>setEditUser(null)}>
+          <div style={{background:'#fff',borderRadius:16,padding:28,width:380,boxShadow:'0 24px 60px rgba(0,0,0,.18)'}} onClick={e=>e.stopPropagation()}>
+            <h3 style={{margin:'0 0 18px',fontSize:17,fontWeight:800}}>Edit User — {editUser.full_name}</h3>
+            {['full_name','email'].map(f=>(
+              <div key={f} style={{marginBottom:14}}>
+                <label style={{display:'block',fontSize:12,fontWeight:700,color:'#64748b',marginBottom:5,textTransform:'uppercase'}}>{f.replace('_',' ')}</label>
+                <input value={editUserForm[f]||''} onChange={e=>setEditUserForm(p=>({...p,[f]:e.target.value}))}
+                  style={{width:'100%',border:'1.5px solid #e2e8f0',borderRadius:8,padding:'8px 12px',fontSize:14,outline:'none',boxSizing:'border-box'}}/>
+              </div>
+            ))}
+            <div style={{marginBottom:18}}>
+              <label style={{display:'block',fontSize:12,fontWeight:700,color:'#64748b',marginBottom:5,textTransform:'uppercase'}}>Role</label>
+              <select value={editUserForm.role||''} onChange={e=>setEditUserForm(p=>({...p,role:e.target.value}))}
+                style={{width:'100%',border:'1.5px solid #e2e8f0',borderRadius:8,padding:'8px 12px',fontSize:14,outline:'none'}}>
+                {['owner','manager','assistant','teacher'].map(r=><option key={r} value={r}>{r}</option>)}
+              </select>
+            </div>
+            <div style={{display:'flex',gap:10,justifyContent:'flex-end'}}>
+              <button onClick={()=>setEditUser(null)} style={{background:'#f1f5f9',color:'#64748b',border:'none',borderRadius:8,padding:'9px 18px',fontWeight:700,cursor:'pointer'}}>Cancel</button>
+              <button onClick={saveUser} style={{background:'#1a73e8',color:'#fff',border:'none',borderRadius:8,padding:'9px 20px',fontWeight:700,cursor:'pointer'}}>Save Changes</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Reset Password Modal ── */}
+      {pwdUserId && (
+        <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.4)',display:'flex',alignItems:'center',justifyContent:'center',zIndex:9999}} onClick={()=>setPwdUserId(null)}>
+          <div style={{background:'#fff',borderRadius:16,padding:28,width:340,boxShadow:'0 24px 60px rgba(0,0,0,.18)'}} onClick={e=>e.stopPropagation()}>
+            <h3 style={{margin:'0 0 16px',fontSize:17,fontWeight:800}}>Reset Password</h3>
+            <label style={{display:'block',fontSize:12,fontWeight:700,color:'#64748b',marginBottom:6,textTransform:'uppercase'}}>New Password</label>
+            <input type="password" value={newPwd} onChange={e=>setNewPwd(e.target.value)} placeholder="Min. 6 characters"
+              style={{width:'100%',border:'1.5px solid #e2e8f0',borderRadius:8,padding:'9px 12px',fontSize:14,outline:'none',marginBottom:18,boxSizing:'border-box'}}/>
+            <div style={{display:'flex',gap:10,justifyContent:'flex-end'}}>
+              <button onClick={()=>setPwdUserId(null)} style={{background:'#f1f5f9',color:'#64748b',border:'none',borderRadius:8,padding:'9px 16px',fontWeight:700,cursor:'pointer'}}>Cancel</button>
+              <button onClick={resetPassword} disabled={newPwd.length<6}
+                style={{background:newPwd.length>=6?'#d97706':'#fde68a',color:'#fff',border:'none',borderRadius:8,padding:'9px 18px',fontWeight:700,cursor:'pointer'}}>
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

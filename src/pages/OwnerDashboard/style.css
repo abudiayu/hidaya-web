@@ -761,3 +761,144 @@
   .stg-yoy { flex-direction: column; }
   .stg-yoy-arrow { flex-direction: row; transform: rotate(90deg); }
 }
+
+/* ═══════════════════════════════════════════════════════════
+   ZAKAT SECTION STYLES
+═══════════════════════════════════════════════════════════ */
+.zk-header { display:flex; align-items:center; gap:16px; margin-bottom:24px; flex-wrap:wrap; }
+.zk-header-icon { font-size:36px; line-height:1; }
+.zk-title { font-size:22px; font-weight:800; color:#1e293b; margin:0 0 4px; }
+.zk-sub { font-size:13px; color:#64748b; margin:0; }
+.zk-msg { margin-left:auto; background:#dcfce7; color:#16a34a; padding:6px 14px; border-radius:20px; font-size:13px; font-weight:600; }
+
+.zk-income-card { background:#fff; border:1.5px solid #e2e8f0; border-radius:14px; padding:20px 24px; margin-bottom:16px; }
+.zk-income-label { font-size:12px; font-weight:700; color:#64748b; text-transform:uppercase; letter-spacing:.6px; margin-bottom:10px; }
+.zk-income-display-row { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.zk-income-value { font-size:28px; font-weight:800; color:#1e293b; }
+.zk-income-edit-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.zk-income-input { border:1.5px solid #c9a84c; border-radius:8px; padding:8px 14px; font-size:16px; width:220px; outline:none; }
+.zk-income-input:focus { border-color:#16a34a; }
+
+.zk-nisab-bar { display:flex; align-items:center; gap:10px; background:#fefce8; border:1px solid #fde68a; border-radius:10px; padding:10px 16px; margin-bottom:20px; font-size:13px; color:#713f12; flex-wrap:wrap; }
+.zk-liable-badge { padding:4px 12px; border-radius:20px; font-size:12px; font-weight:700; }
+.zk-liable-badge.liable { background:#dcfce7; color:#16a34a; }
+.zk-liable-badge.not-liable { background:#fee2e2; color:#dc2626; }
+
+.zk-results-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:14px; margin-bottom:20px; }
+.zk-result-card { background:#fff; border:1.5px solid #e2e8f0; border-radius:14px; padding:20px; text-align:center; transition:.2s; }
+.zk-result-card:hover { border-color:var(--zc); box-shadow:0 4px 20px color-mix(in srgb,var(--zc) 15%,transparent); }
+.zk-result-icon { font-size:22px; margin-bottom:8px; }
+.zk-result-value { font-size:20px; font-weight:800; margin-bottom:4px; }
+.zk-result-label { font-size:12px; color:#64748b; font-weight:600; }
+
+.zk-breakdown-card { background:#fff; border:1.5px solid #e2e8f0; border-radius:14px; padding:20px 24px; margin-bottom:20px; }
+.zk-breakdown-title { font-size:14px; font-weight:700; color:#1e293b; margin-bottom:14px; }
+.zk-bar-row { margin-bottom:8px; }
+.zk-bar-track { display:flex; height:18px; border-radius:10px; overflow:hidden; background:#e2e8f0; }
+.zk-bar-zakat { background:#16a34a; }
+.zk-bar-net   { background:#e2e8f0; }
+.zk-bar-legend { display:flex; gap:20px; font-size:12px; color:#64748b; margin-bottom:16px; flex-wrap:wrap; }
+.zk-dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; }
+.zk-save-row { text-align:right; }
+
+.zk-history-card { background:#fff; border:1.5px solid #e2e8f0; border-radius:14px; padding:20px 24px; }
+.zk-history-title { font-size:14px; font-weight:700; color:#1e293b; margin-bottom:14px; }
+.zk-history-table-wrap { overflow-x:auto; }
+.zk-history-table { width:100%; border-collapse:collapse; font-size:13px; }
+.zk-history-table th { background:#f8fafc; color:#64748b; font-weight:700; font-size:11px; text-transform:uppercase; padding:8px 12px; text-align:left; border-bottom:1.5px solid #e2e8f0; }
+.zk-history-table td { padding:10px 12px; border-bottom:1px solid #f1f5f9; color:#334155; }
+.zk-history-table tr:last-child td { border-bottom:none; }
+.zk-td-amount { font-weight:700; color:#16a34a; }
+
+/* Button variants for zakat */
+.zk-btn-save   { background:#16a34a; color:#fff; border:none; border-radius:8px; padding:8px 18px; font-weight:700; cursor:pointer; font-size:13px; }
+.zk-btn-cancel { background:#f1f5f9; color:#64748b; border:none; border-radius:8px; padding:8px 14px; font-weight:600; cursor:pointer; font-size:13px; }
+.zk-btn-edit   { background:transparent; border:1.5px solid #c9a84c; color:#c9a84c; border-radius:8px; padding:6px 14px; font-weight:600; font-size:12px; cursor:pointer; display:flex; align-items:center; gap:6px; }
+.zk-btn-record { background:linear-gradient(135deg,#16a34a,#4ade80); color:#fff; border:none; border-radius:10px; padding:10px 24px; font-weight:700; cursor:pointer; font-size:14px; }
+.zk-btn-record:disabled, .zk-btn-save:disabled { opacity:.6; cursor:not-allowed; }
+
+/* ── Zakat Income Sources Grid ─────────────────────────────────────────────── */
+.zk-sources-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.zk-source-card {
+  background: #fff;
+  border: 1.5px solid color-mix(in srgb, var(--sc, #1a73e8) 20%, #e2e8f0);
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.zk-source-card.zk-source-total {
+  background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+  border-color: #86efac;
+}
+.zk-source-icon { margin-bottom: 4px; }
+.zk-source-value { font-size: 1.45rem; font-weight: 800; }
+.zk-source-label { font-size: 0.78rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.04em; }
+.zk-source-sub   { font-size: 0.72rem; color: #94a3b8; }
+.zk-source-detail { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+.zk-grade-row {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.76rem; color: #475569; padding: 3px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+.zk-grade-row:last-child { border-bottom: none; }
+
+/* Add Sponsorship Button */
+.zk-add-spon-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: 10px; padding: 6px 12px;
+  background: rgba(217,119,6,0.1); border: 1px solid rgba(217,119,6,0.3);
+  border-radius: 8px; font-size: 0.76rem; font-weight: 700; color: #d97706;
+  cursor: pointer; transition: all 0.2s;
+}
+.zk-add-spon-btn:hover { background: rgba(217,119,6,0.18); }
+
+/* Sponsorship Add Form */
+.zk-spon-form {
+  background: #fffbeb;
+  border: 1.5px solid #fde68a;
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.zk-spon-form-title { font-size: 0.82rem; font-weight: 800; color: #92400e; margin-bottom: 12px; }
+.zk-spon-form-row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.zk-spon-field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 130px; }
+.zk-spon-field label { font-size: 0.73rem; font-weight: 700; color: #78350f; }
+.zk-spon-field input {
+  padding: 8px 10px; border: 1.5px solid #fcd34d; border-radius: 8px;
+  font-size: 0.85rem; background: #fff; outline: none;
+  font-family: inherit; color: #1e293b;
+}
+.zk-spon-field input:focus { border-color: #d97706; box-shadow: 0 0 0 3px rgba(217,119,6,0.1); }
+
+/* Sponsorship List */
+.zk-spon-list { background: #fff; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 16px 20px; margin-bottom: 16px; }
+.zk-spon-list-title { font-size: 0.8rem; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 10px; }
+.zk-spon-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 0; border-bottom: 1px solid #f1f5f9; gap: 12px;
+}
+.zk-spon-row:last-child { border-bottom: none; }
+.zk-spon-donor { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; font-weight: 600; color: #1e293b; flex: 1; }
+.zk-spon-desc  { font-size: 0.75rem; font-weight: 400; color: #94a3b8; }
+.zk-spon-meta  { display: flex; align-items: center; gap: 12px; font-size: 0.78rem; color: #64748b; flex-shrink: 0; }
+.zk-spon-amount { font-weight: 800; color: #d97706; }
+.zk-spon-del {
+  width: 24px; height: 24px; border-radius: 6px;
+  background: #fee2e2; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; color: #dc2626;
+  transition: background 0.2s;
+}
+.zk-spon-del:hover { background: #fca5a5; }
+
+@media (max-width: 720px) {
+  .zk-sources-grid { grid-template-columns: 1fr; }
+  .zk-spon-form-row { flex-direction: column; }
+}

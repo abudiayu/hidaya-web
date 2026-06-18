@@ -50,23 +50,11 @@ const academics = [
 export default function HomePage() {
   const navigate = useNavigate()
   const { t, lang } = useLang()
-  const iframeRef = useRef(null)
-  const playerRef = useRef(null)
-  const progressInterval = useRef(null)
-
-  const [ytReady, setYtReady] = useState(false)
-  const [playing, setPlaying] = useState(false)
-  const [muted, setMuted] = useState(true)
-  const [volume, setVolume] = useState(70)
-  const [showVolume, setShowVolume] = useState(false)
-  const [current, setCurrent] = useState(0)
-  const [duration, setDuration] = useState(0)
 
   // Modal state
   const [showJoin, setShowJoin] = useState(false)
   const [showContact, setShowContact] = useState(false)
   const [joinForm, setJoinForm] = useState({ name:'', email:'', phone:'', role:'Student', message:'' })
-  const [parentForm, setParentForm] = useState({ parentName:'', parentPhone:'', parentEmail:'', childName:'', childAge:'', childGrade:'', notes:'' })
   const [joinSent, setJoinSent] = useState(false)
   const [contactForm, setContactForm] = useState({ name:'', email:'', message:'' })
   const [contactSent, setContactSent] = useState(false)
@@ -83,99 +71,6 @@ export default function HomePage() {
     setContactSent(true)
     setTimeout(() => { setShowContact(false); setContactSent(false); setContactForm({ name:'', email:'', message:'' }) }, 2000)
   }
-
-  // Load YouTube IFrame API
-  useEffect(() => {
-    if (window.YT && window.YT.Player) { initPlayer(); return }
-    const tag = document.createElement('script')
-    tag.src = 'https://www.youtube.com/iframe_api'
-    document.head.appendChild(tag)
-    window.onYouTubeIframeAPIReady = initPlayer
-    return () => { window.onYouTubeIframeAPIReady = null }
-  }, [])
-
-  function initPlayer() {
-    playerRef.current = new window.YT.Player('yt-bg-player', {
-      videoId: 'neNawHf9bDg',
-      playerVars: {
-        autoplay: 1, mute: 1, loop: 1, playlist: 'neNawHf9bDg',
-        controls: 0, showinfo: 0, rel: 0, modestbranding: 1, playsinline: 1,
-      },
-      events: {
-        onReady(e) {
-          e.target.playVideo()
-          setYtReady(true)
-          setPlaying(true)
-          setDuration(e.target.getDuration())
-        },
-        onStateChange(e) {
-          const YT = window.YT.PlayerState
-          if (e.data === YT.PLAYING) {
-            setPlaying(true)
-            setDuration(playerRef.current.getDuration())
-            progressInterval.current = setInterval(() => {
-              setCurrent(playerRef.current.getCurrentTime())
-            }, 500)
-          } else {
-            setPlaying(false)
-            clearInterval(progressInterval.current)
-          }
-        },
-      },
-    })
-  }
-
-  function togglePlay() {
-    if (!playerRef.current) return
-    playing ? playerRef.current.pauseVideo() : playerRef.current.playVideo()
-  }
-
-  function stop() {
-    if (!playerRef.current) return
-    playerRef.current.stopVideo()
-    setCurrent(0)
-  }
-
-  function seek(delta) {
-    if (!playerRef.current) return
-    const t = Math.max(0, playerRef.current.getCurrentTime() + delta)
-    playerRef.current.seekTo(t, true)
-    setCurrent(t)
-  }
-
-  function onProgressClick(e) {
-    if (!playerRef.current || !duration) return
-    const rect = e.currentTarget.getBoundingClientRect()
-    const pct = (e.clientX - rect.left) / rect.width
-    const t = pct * duration
-    playerRef.current.seekTo(t, true)
-    setCurrent(t)
-  }
-
-  function toggleMute() {
-    if (!playerRef.current) return
-    if (muted) { playerRef.current.unMute(); playerRef.current.setVolume(volume) }
-    else { playerRef.current.mute() }
-    setMuted(m => !m)
-  }
-
-  function onVolumeChange(e) {
-    const v = Number(e.target.value)
-    setVolume(v)
-    if (playerRef.current) {
-      playerRef.current.setVolume(v)
-      if (v === 0) { playerRef.current.mute(); setMuted(true) }
-      else { playerRef.current.unMute(); setMuted(false) }
-    }
-  }
-
-  function fmt(s) {
-    const m = Math.floor(s / 60)
-    const sec = Math.floor(s % 60)
-    return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`
-  }
-
-  const pct = duration ? (current / duration) * 100 : 0
 
   return (
     <div className="home">

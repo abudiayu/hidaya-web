@@ -1,9 +1,10 @@
-import { useState, useRef } from 'react'
+﻿import { useState, useRef, useEffect, useCallback } from 'react'
 import Sidebar from '../../components/Sidebar'
 import { useLang } from '../../context/LangContext'
+import { zakatAPI, reportsAPI } from '../../api/index.js'
 import './style.css'
 
-// ── Data ──────────────────────────────────────────────────────────────────────
+// â”€â”€ Data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const manager = {
   id:'M001', name:'Mr. Hassan', img:'https://i.pravatar.cc/80?img=52',
   branch:'Main Campus', assistants:2, teachers:4, att:94, tasks:91, score:92,
@@ -36,7 +37,7 @@ const attData     = [88,90,91,92,93,94]
 const enrollData  = [210,218,225,230,240,248]
 const taskData    = [78,80,82,85,88,91]
 
-// ── Detail Modal ──────────────────────────────────────────────────────────────
+// â”€â”€ Detail Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function DetailModal({ person, type, onClose }) {
   return (
     <div className="own-modal-overlay" onClick={onClose}>
@@ -104,7 +105,7 @@ function DetailModal({ person, type, onClose }) {
   )
 }
 
-// ── Attach File Modal ─────────────────────────────────────────────────────────
+// â”€â”€ Attach File Modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function AttachModal({ target, onClose, onSend }) {
   const fileRef = useRef()
   const [file, setFile] = useState(null)
@@ -170,7 +171,7 @@ function AttachModal({ target, onClose, onSend }) {
   )
 }
 
-// ── Main Component ────────────────────────────────────────────────────────────
+// â”€â”€ Main Component â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export default function OwnerDashboard() {
   const [active, setActive] = useState('overview')
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -182,6 +183,8 @@ export default function OwnerDashboard() {
     { id: 'people',    icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="18" height="18"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>, label: t('people') },
     { id: 'ranking',   icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="18" height="18"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>, label: t('schoolRanking') },
     { id: 'strategic', icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="18" height="18"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>, label: t('strategicControl') },
+    { id: 'zakat',     icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="18" height="18"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>, label: 'Zakat' },
+    { id: 'reports',   icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" width="18" height="18"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>, label: 'Reports' },
   ]
   const [detailPerson, setDetailPerson] = useState(null)
   const [detailType, setDetailType] = useState(null)
@@ -223,7 +226,7 @@ export default function OwnerDashboard() {
   const renderContent = () => {
     switch (active) {
 
-      // ── OVERVIEW ──────────────────────────────────────────────────────────
+      // â”€â”€ OVERVIEW â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       case 'overview': return (
         <div className="dash-content page-enter">
           <div className="own-header">
@@ -330,10 +333,10 @@ export default function OwnerDashboard() {
                 Alerts
               </div>
               {[
-                { level:'warn',    msg:'Mr. Omar on leave — 3 classes unassigned' },
+                { level:'warn',    msg:'Mr. Omar on leave â€” 3 classes unassigned' },
                 { level:'warn',    msg:'3 teachers have unconfirmed attendance today' },
                 { level:'info',    msg:'New term enrollment up 5% vs last term' },
-                { level:'success', msg:'Ms. Sara — 100% attendance &amp; tasks this term' },
+                { level:'success', msg:'Ms. Sara â€” 100% attendance &amp; tasks this term' },
               ].map((a,i) => (
                 <div key={i} className={`own-alert own-alert-${a.level}`}>
                   {a.level==='warn' ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="13" height="13"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg>
@@ -395,7 +398,7 @@ export default function OwnerDashboard() {
         </div>
       )
 
-      // ── ANALYTICS ─────────────────────────────────────────────────────────
+      // â”€â”€ ANALYTICS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       case 'analytics': return (
         <div className="dash-content page-enter">
           <div className="own-page-header">
@@ -544,7 +547,7 @@ export default function OwnerDashboard() {
         </div>
       )
 
-      // ── PEOPLE ────────────────────────────────────────────────────────────
+      // â”€â”€ PEOPLE â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       case 'people': return (
         <div className="dash-content page-enter">
           <div className="own-page-header">
@@ -629,7 +632,7 @@ export default function OwnerDashboard() {
         </div>
       )
 
-      // ── RANKING ───────────────────────────────────────────────────────────
+      // â”€â”€ RANKING â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       case 'ranking': return (
         <div className="dash-content page-enter">
           <div className="own-page-header">
@@ -655,18 +658,18 @@ export default function OwnerDashboard() {
         </div>
       )
 
-      // ── STRATEGIC ─────────────────────────────────────────────────────────
+      // â”€â”€ STRATEGIC â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
       case 'strategic': {
         const insights = [
           { label:'System Growth',        value:87, prev:79, status:'good', note:'Avg score up 8pts vs last term' },
           { label:'Attendance Rate',       value:94, prev:88, status:'good', note:'Consistent improvement across all classes' },
           { label:'Task Completion',       value:91, prev:78, status:'good', note:'Teachers completing more tasks on time' },
-          { label:'Manager Performance',   value:92, prev:92, status:'good', note:'Stable — no significant change' },
+          { label:'Manager Performance',   value:92, prev:92, status:'good', note:'Stable â€” no significant change' },
         ]
         const summaries = [
-          { status:'good', text:'System performance is improving this week — attendance and scores are both trending upward.' },
+          { status:'good', text:'System performance is improving this week â€” attendance and scores are both trending upward.' },
           { status:'good', text:'Student enrollment grew by 18 this term, indicating strong community trust.' },
-          { status:'warn', text:'Mr. Omar is currently on leave — 3 classes need coverage review.' },
+          { status:'warn', text:'Mr. Omar is currently on leave â€” 3 classes need coverage review.' },
           { status:'warn', text:'Task completion for English department is below the 80% threshold.' },
         ]
         return (
@@ -698,7 +701,7 @@ export default function OwnerDashboard() {
               <div className="stg-yoy-card stg-yoy-current">
                 <div className="stg-yoy-year">2026 <span className="stg-current-tag">Current</span></div>
                 <div className="stg-yoy-stats">
-                  {[['Students','248 ↑'],['Avg Score','87% ↑'],['Pass Rate','96% ↑'],['Teachers','18 ↑']].map(([k,v])=>(
+                  {[['Students','248 â†‘'],['Avg Score','87% â†‘'],['Pass Rate','96% â†‘'],['Teachers','18 â†‘']].map(([k,v])=>(
                     <div key={k} className="stg-yoy-stat"><span>{k}</span><strong className="stg-up">{v}</strong></div>
                   ))}
                 </div>
@@ -857,6 +860,12 @@ export default function OwnerDashboard() {
         )
       }
 
+      // â”€â”€ ZAKAT â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      case 'zakat': return <ZakatSection />
+
+      // â”€â”€ REPORTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+      case 'reports': return <ReportsSection />
+
       default: return null
     }
   }
@@ -869,6 +878,529 @@ export default function OwnerDashboard() {
         {detailPerson && <DetailModal person={detailPerson} type={detailType} onClose={closeDetail}/>}
         {attachTarget && <AttachModal target={attachTarget} onClose={()=>setAttachTarget(null)} onSend={handleSendFile}/>}
       </main>
+    </div>
+  )
+}
+
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// ZAKAT SECTION  â€” School Net Income â†’ Islamic Zakat Calculator
+// Income = student payment fees (paid) + sponsorships received (all from DB)
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+function ZakatSection() {
+  const [zakat,      setZakat]      = useState(null)
+  const [breakdown,  setBreakdown]  = useState(null)
+  const [history,    setHistory]    = useState([])
+  const [loading,    setLoading]    = useState(true)
+  const [fetchError, setFetchError] = useState('')
+  const [saving,     setSaving]     = useState(false)
+  const [msg,        setMsg]        = useState('')
+  // Sponsorship add form
+  const [showSponForm,  setShowSponForm]  = useState(false)
+  const [sponForm,      setSponForm]      = useState({ donor_name:'', amount:'', description:'', received_date:'' })
+  const [sponSaving,    setSponSaving]    = useState(false)
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    setFetchError('')
+    try {
+      const [calc, brk, hist] = await Promise.all([
+        zakatAPI.calculate(),
+        zakatAPI.incomeBreakdown(),
+        zakatAPI.history(),
+      ])
+      setZakat(calc)
+      setBreakdown(brk)
+      setHistory(hist)
+    } catch (err) {
+      console.error('ZakatSection load error:', err)
+      setFetchError(err.message || 'Failed to load. Make sure backend is running on port 5000.')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => { load() }, [load])
+
+  const handleSave = async () => {
+    if (!zakat) return
+    setSaving(true)
+    try {
+      await zakatAPI.save({
+        annual_income: zakat.annual_income,
+        nisab_value:   zakat.nisab_value,
+        zakat_amount:  zakat.zakat_amount,
+        is_liable:     zakat.is_liable,
+      })
+      await load()
+      setMsg('Record saved âœ“')
+      setTimeout(() => setMsg(''), 2500)
+    } catch (e) { setMsg(e.message) }
+    finally { setSaving(false) }
+  }
+
+  const handleAddSponsorship = async () => {
+    if (!sponForm.donor_name || !sponForm.amount) return
+    setSponSaving(true)
+    try {
+      await zakatAPI.addSponsorship({
+        ...sponForm,
+        amount: parseFloat(sponForm.amount),
+        received_date: sponForm.received_date || new Date().toISOString().split('T')[0],
+      })
+      setSponForm({ donor_name:'', amount:'', description:'', received_date:'' })
+      setShowSponForm(false)
+      await load()
+      setMsg('Sponsorship added âœ“')
+      setTimeout(() => setMsg(''), 2500)
+    } catch (e) { setMsg(e.message) }
+    finally { setSponSaving(false) }
+  }
+
+  const handleDeleteSponsorship = async (id) => {
+    if (!window.confirm('Remove this sponsorship record?')) return
+    try {
+      await zakatAPI.deleteSponsorship(id)
+      await load()
+      setMsg('Removed âœ“')
+      setTimeout(() => setMsg(''), 2000)
+    } catch (e) { setMsg(e.message) }
+  }
+
+  const fmt = (n) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+  if (loading) return (
+    <div className="dash-content page-enter" style={{display:'flex',alignItems:'center',justifyContent:'center',minHeight:300}}>
+      <div style={{textAlign:'center',color:'#94a3b8'}}>
+        <svg className="login-spin" viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2.5" strokeLinecap="round" width="36" height="36" style={{display:'block',margin:'0 auto 12px'}}>
+          <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+        </svg>
+        Loading Zakat dataâ€¦
+      </div>
+    </div>
+  )
+
+  const sources = zakat?.income_sources || {}
+
+  return (
+    <div className="dash-content page-enter">
+
+      {/* â”€â”€ Header â”€â”€ */}
+      <div className="zk-header">
+        <div className="zk-header-icon">â˜ª</div>
+        <div>
+          <h2 className="zk-title">Zakat Calculator</h2>
+          <p className="zk-sub">School net income (student fees + sponsorships) Â· 2.5% above Nisab</p>
+        </div>
+        {msg && <div className="zk-msg">{msg}</div>}
+      </div>
+
+      {/* â”€â”€ Income Sources Summary â”€â”€ */}
+      <div className="zk-sources-grid">
+        <div className="zk-source-card" style={{'--sc':'#1a73e8'}}>
+          <div className="zk-source-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#1a73e8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="22" height="22"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+          </div>
+          <div className="zk-source-value" style={{color:'#1a73e8'}}>{fmt(sources.student_fees)} ETB</div>
+          <div className="zk-source-label">Student Fees Collected</div>
+          {breakdown?.by_grade?.length > 0 && (
+            <div className="zk-source-detail">
+              {breakdown.by_grade.map(g => (
+                <div key={g.grade} className="zk-grade-row">
+                  <span>{g.grade}</span>
+                  <span>{g.paid_count}/{g.total_students} paid</span>
+                  <span style={{color:'#1a73e8', fontWeight:700}}>{fmt(g.collected)} ETB</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="zk-source-card" style={{'--sc':'#d97706'}}>
+          <div className="zk-source-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#d97706" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="22" height="22"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          <div className="zk-source-value" style={{color:'#d97706'}}>{fmt(sources.sponsorship)} ETB</div>
+          <div className="zk-source-label">Sponsorships Received</div>
+          <button className="zk-add-spon-btn" onClick={() => setShowSponForm(s => !s)}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" width="12" height="12"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            {showSponForm ? 'Cancel' : 'Add Sponsorship'}
+          </button>
+        </div>
+
+        <div className="zk-source-card zk-source-total" style={{'--sc':'#16a34a'}}>
+          <div className="zk-source-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="22" height="22"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div className="zk-source-value" style={{color:'#16a34a'}}>{fmt(sources.total)} ETB</div>
+          <div className="zk-source-label">School Net Income</div>
+          <div className="zk-source-sub">Student Fees + Sponsorships</div>
+        </div>
+      </div>
+
+      {/* â”€â”€ Add Sponsorship Form â”€â”€ */}
+      {showSponForm && (
+        <div className="zk-spon-form">
+          <div className="zk-spon-form-title">Add Sponsorship Income</div>
+          <div className="zk-spon-form-row">
+            <div className="zk-spon-field">
+              <label>Donor / Organization</label>
+              <input placeholder="e.g. Ahmed Foundation" value={sponForm.donor_name}
+                onChange={e => setSponForm(p => ({...p, donor_name: e.target.value}))} />
+            </div>
+            <div className="zk-spon-field">
+              <label>Amount (ETB)</label>
+              <input type="number" placeholder="e.g. 10000" value={sponForm.amount}
+                onChange={e => setSponForm(p => ({...p, amount: e.target.value}))} />
+            </div>
+            <div className="zk-spon-field">
+              <label>Date Received</label>
+              <input type="date" value={sponForm.received_date}
+                onChange={e => setSponForm(p => ({...p, received_date: e.target.value}))} />
+            </div>
+            <div className="zk-spon-field" style={{flex:2}}>
+              <label>Description (optional)</label>
+              <input placeholder="e.g. Term 1 grant" value={sponForm.description}
+                onChange={e => setSponForm(p => ({...p, description: e.target.value}))} />
+            </div>
+            <button className="zk-btn-save" onClick={handleAddSponsorship} disabled={sponSaving || !sponForm.donor_name || !sponForm.amount}>
+              {sponSaving ? 'Savingâ€¦' : 'Add'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* â”€â”€ Sponsorship List â”€â”€ */}
+      {breakdown?.sponsorships?.length > 0 && (
+        <div className="zk-spon-list">
+          <div className="zk-spon-list-title">Sponsorship Records</div>
+          {breakdown.sponsorships.map(s => (
+            <div key={s.id} className="zk-spon-row">
+              <div className="zk-spon-donor">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#d97706" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
+                <span>{s.donor_name}</span>
+                {s.description && <span className="zk-spon-desc">{s.description}</span>}
+              </div>
+              <div className="zk-spon-meta">
+                <span>{new Date(s.received_date).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})}</span>
+                <span className="zk-spon-amount">{fmt(s.amount)} ETB</span>
+                <button className="zk-spon-del" onClick={() => handleDeleteSponsorship(s.id)} title="Remove">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" width="12" height="12"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* â”€â”€ Nisab Bar â”€â”€ */}
+      <div className="zk-nisab-bar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#c9a84c" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="15" height="15"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>Nisab threshold (85g gold): <strong>{fmt(zakat?.nisab_value)} ETB</strong></span>
+        <span className={`zk-liable-badge ${zakat?.is_liable ? 'liable' : 'not-liable'}`}>
+          {zakat?.is_liable ? 'âœ“ Zakat is Obligatory' : 'âœ— Below Nisab â€” Not Obligatory'}
+        </span>
+      </div>
+
+      {/* â”€â”€ Zakat Results â”€â”€ */}
+      {zakat && (
+        <div className="zk-results-grid">
+          {[
+            { label:'School Net Income',  value: fmt(zakat.annual_income)   + ' ETB', color:'#1a73e8', icon:'ðŸ«' },
+            { label:'Annual Zakat Due',   value: fmt(zakat.zakat_amount)    + ' ETB', color:'#16a34a', icon:'â˜ª'  },
+            { label:'Monthly Zakat',      value: fmt(zakat.monthly_zakat)   + ' ETB', color:'#0891b2', icon:'ðŸ“…' },
+            { label:'Net After Zakat',    value: fmt(zakat.net_after_zakat) + ' ETB', color:'#7c3aed', icon:'ðŸ’°' },
+          ].map(r => (
+            <div key={r.label} className="zk-result-card" style={{'--zc': r.color}}>
+              <div className="zk-result-icon" style={{color: r.color}}>{r.icon}</div>
+              <div className="zk-result-value" style={{color: r.color}}>{r.value}</div>
+              <div className="zk-result-label">{r.label}</div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* â”€â”€ Income Breakdown Bar â”€â”€ */}
+      {zakat && zakat.is_liable && (
+        <div className="zk-breakdown-card">
+          <div className="zk-breakdown-title">Net Income Breakdown</div>
+          <div className="zk-bar-row">
+            <div className="zk-bar-track">
+              <div className="zk-bar-zakat" style={{width:'2.5%'}} title="Zakat 2.5%"/>
+              <div className="zk-bar-net"   style={{width:'97.5%'}} title="Net 97.5%"/>
+            </div>
+          </div>
+          <div className="zk-bar-legend">
+            <span><span className="zk-dot" style={{background:'#16a34a'}}/>Zakat (2.5%) â€” {fmt(zakat.zakat_amount)} ETB</span>
+            <span><span className="zk-dot" style={{background:'#dbeafe'}}/>Retained (97.5%) â€” {fmt(zakat.net_after_zakat)} ETB</span>
+          </div>
+          <div className="zk-save-row">
+            <button className="zk-btn-record" onClick={handleSave} disabled={saving}>
+              {saving ? 'Savingâ€¦' : 'ðŸ’¾ Save This Calculation'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* â”€â”€ History â”€â”€ */}
+      {history.length > 0 && (
+        <div className="zk-history-card">
+          <div className="zk-history-title">Calculation History</div>
+          <div className="zk-history-table-wrap">
+            <table className="zk-history-table">
+              <thead>
+                <tr><th>Date</th><th>School Income</th><th>Nisab</th><th>Zakat Due</th><th>Liable</th></tr>
+              </thead>
+              <tbody>
+                {history.map(h => (
+                  <tr key={h.id}>
+                    <td>{new Date(h.calculated_at).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})}</td>
+                    <td>{fmt(h.annual_income)} ETB</td>
+                    <td>{fmt(h.nisab_value)} ETB</td>
+                    <td className="zk-td-amount">{fmt(h.zakat_amount)} ETB</td>
+                    <td><span className={`zk-liable-badge ${h.is_liable ? 'liable':'not-liable'}`} style={{fontSize:11}}>{h.is_liable ? 'âœ“ Yes':'âœ— No'}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+// REPORTS SECTION  â€” live data from backend + reports sent by manager
+// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+function ReportsSection() {
+  const [overview,     setOverview]     = useState(null)
+  const [teachers,     setTeachers]     = useState([])
+  const [grades,       setGrades]       = useState([])
+  const [attBreak,     setAttBreak]     = useState([])
+  const [sentReports,  setSentReports]  = useState([])
+  const [loading,      setLoading]      = useState(true)
+
+  useEffect(() => {
+    const load = async () => {
+      setLoading(true)
+      try {
+        const [ov, tc, gd, ab, sent] = await Promise.all([
+          reportsAPI.overview(),
+          reportsAPI.teacherTasks(),
+          reportsAPI.gradeDistribution(),
+          reportsAPI.attendanceBreakdown(),
+          reportsAPI.getSent(),
+        ])
+        setOverview(ov); setTeachers(tc); setGrades(gd); setAttBreak(ab)
+        setSentReports(sent)
+      } catch (e) {
+        console.error('ReportsSection load:', e.message)
+      } finally {
+        setLoading(false)
+      }
+    }
+    load()
+  }, [])
+
+  if (loading) return (
+    <div className="dash-content page-enter" style={{display:'flex',alignItems:'center',justifyContent:'center',minHeight:300}}>
+      <div style={{textAlign:'center',color:'#94a3b8'}}>
+        <svg className="login-spin" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" strokeWidth="2.5" strokeLinecap="round" width="36" height="36" style={{display:'block',margin:'0 auto 12px'}}>
+          <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+        </svg>
+        Loading reportsâ€¦
+      </div>
+    </div>
+  )
+
+  const fmt1   = (n) => Number(n || 0).toFixed(1)
+  const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }) : 'â€”'
+
+  return (
+    <div className="dash-content page-enter">
+      <div className="own-page-header">
+        <h2 className="own-page-title">School Reports</h2>
+        <p className="own-page-sub">Live data from database Â· Reports sent by Manager</p>
+      </div>
+
+      {/* â”€â”€ Reports Sent by Manager â”€â”€ */}
+      {sentReports.length > 0 && (
+        <div style={{marginBottom:28}}>
+          <div style={{display:'flex',alignItems:'center',gap:8,marginBottom:14}}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="#0891b2" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            <span style={{fontSize:14,fontWeight:800,color:'#1e293b'}}>Reports from Manager ({sentReports.length})</span>
+          </div>
+          <div style={{display:'flex',flexDirection:'column',gap:12}}>
+            {sentReports.map(r => (
+              <div key={r.id} style={{background:'#f0f9ff',border:'1.5px solid #bae6fd',borderRadius:14,padding:'20px 22px',boxShadow:'0 2px 8px rgba(8,145,178,0.08)'}}>
+                {/* Header */}
+                <div style={{display:'flex',alignItems:'flex-start',justifyContent:'space-between',flexWrap:'wrap',gap:12,marginBottom:14}}>
+                  <div>
+                    <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:6}}>
+                      <span style={{padding:'3px 10px',background:'#dcfce7',color:'#15803d',borderRadius:20,fontSize:11,fontWeight:700}}>&#10003; From Manager</span>
+                      <span style={{fontSize:17,fontWeight:800,color:'#0c4a6e'}}>{r.term}</span>
+                    </div>
+                    <div style={{fontSize:12,color:'#64748b'}}>
+                      By <strong>{r.generated_by_name || 'Manager'}</strong> &middot; Sent {fmtDate(r.sent_at)}
+                    </div>
+                  </div>
+                  {/* Document download */}
+                  {r.document_name && (
+                    <a
+                      href={reportsAPI.documentUrl(r.id)}
+                      download={r.document_name}
+                      style={{display:'inline-flex',alignItems:'center',gap:7,padding:'9px 16px',
+                        background:'linear-gradient(135deg,#7c3aed,#6d28d9)',color:'#fff',
+                        borderRadius:8,fontSize:12,fontWeight:700,textDecoration:'none',
+                        boxShadow:'0 3px 10px rgba(124,58,237,0.3)',flexShrink:0}}>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="13" height="13">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                      </svg>
+                      {r.document_name}
+                    </a>
+                  )}
+                </div>
+                {/* Manager comment */}
+                {(r.comment || r.notes) && (
+                  <div style={{background:'#fff',borderRadius:8,padding:'12px 14px',marginBottom:14,
+                    border:'1px solid #bae6fd',borderLeft:'4px solid #0891b2'}}>
+                    <div style={{fontSize:11,fontWeight:700,color:'#0891b2',marginBottom:4,
+                      textTransform:'uppercase',letterSpacing:'0.04em'}}>
+                      Manager's Comment
+                    </div>
+                    <div style={{fontSize:13,color:'#1e293b',lineHeight:1.6}}>{r.comment || r.notes}</div>
+                  </div>
+                )}
+                {/* Stats grid */}
+                <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(120px,1fr))',gap:10}}>
+                  {[
+                    { label:'Student Avg',  value:`${fmt1(r.student_avg_score)}/100`, color:'#0891b2' },
+                    { label:'Task Rate',    value:`${fmt1(r.teacher_task_rate)}%`,    color:'#7c3aed' },
+                    { label:'Attendance',   value:`${fmt1(r.attendance_rate)}%`,      color:'#16a34a' },
+                    { label:'Top Grade',    value: r.top_grade || 'N/A',               color:'#d97706' },
+                    { label:'Students',     value: r.total_students || 0,              color:'#0891b2' },
+                    { label:'Teachers',     value: r.total_teachers  || 0,             color:'#1a73e8' },
+                    { label:'Assistants',   value: r.total_assistants || 0,            color:'#16a34a' },
+                  ].map(s => (
+                    <div key={s.label} style={{background:'#fff',borderRadius:10,padding:'11px 13px',border:'1px solid #e0f2fe'}}>
+                      <div style={{fontSize:17,fontWeight:800,color:s.color}}>{s.value}</div>
+                      <div style={{fontSize:10,fontWeight:600,color:'#94a3b8',textTransform:'uppercase',letterSpacing:'0.04em',marginTop:2}}>{s.label}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {sentReports.length === 0 && (
+        <div style={{background:'#f0f9ff',border:'1.5px dashed #bae6fd',borderRadius:12,padding:'20px 24px',marginBottom:24,display:'flex',alignItems:'center',gap:12}}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#94a3b8" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="20" height="20"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <div style={{fontSize:13,color:'#64748b'}}>No reports sent by Manager yet. Ask the Manager to generate and send a report.</div>
+        </div>
+      )}
+
+      {/* â”€â”€ Live Stats â”€â”€ */}
+      {overview && (
+        <div className="rpt-summary-row">
+          {[
+            { label:'Student Avg Score',    value: `${fmt1(overview.student_avg_score)}/100`, color:'#0891b2' },
+            { label:'Teacher Task Rate',    value: `${fmt1(overview.teacher_task_rate)}%`,    color:'#7c3aed' },
+            { label:'Attendance Rate',      value: `${fmt1(overview.attendance_rate)}%`,      color:'#16a34a' },
+            { label:'Top Class',            value: overview.top_grade || 'N/A',               color:'#d97706' },
+            { label:'Total Students',       value: overview.total_students || 0,              color:'#0891b2' },
+            { label:'Teachers',             value: overview.total_teachers  || 0,             color:'#1a73e8' },
+            { label:'Assistants',           value: overview.total_assistants|| 0,             color:'#16a34a' },
+          ].map(s => (
+            <div key={s.label} className="rpt-summary-card" style={{'--rc': s.color}}>
+              <div className="rpt-summary-value" style={{color: s.color}}>{s.value}</div>
+              <div className="rpt-summary-label">{s.label}</div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* â”€â”€ Teacher Task Completion + Grade Distribution â”€â”€ */}
+      {teachers.length > 0 && (
+        <div className="rpt-charts-row">
+          <div className="rpt-chart-card" style={{flex:1}}>
+            <div className="rpt-chart-title">Teacher Task Completion</div>
+            <div className="rpt-chart-sub">Per teacher Â· from live tasks table</div>
+            <div style={{marginTop:16}}>
+              {teachers.map(t => (
+                <div key={t.teacher_code} style={{marginBottom:12}}>
+                  <div style={{display:'flex',justifyContent:'space-between',fontSize:13,marginBottom:4}}>
+                    <span>{t.full_name}</span>
+                    <span style={{fontWeight:700,color:'#7c3aed'}}>{t.completion_pct ?? 0}%</span>
+                  </div>
+                  <div style={{background:'#e2e8f0',borderRadius:6,height:8}}>
+                    <div style={{width:`${t.completion_pct ?? 0}%`,height:'100%',borderRadius:6,background:'linear-gradient(90deg,#7c3aed,#a78bfa)'}}/>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          {grades.length > 0 && (
+            <div className="rpt-chart-card" style={{flex:1}}>
+              <div className="rpt-chart-title">Grade Distribution</div>
+              <div className="rpt-chart-sub">Active students per grade</div>
+              <div style={{marginTop:16}}>
+                {grades.map(g => (
+                  <div key={g.grade} style={{marginBottom:12}}>
+                    <div style={{display:'flex',justifyContent:'space-between',fontSize:13,marginBottom:4}}>
+                      <span>{g.grade}</span>
+                      <span style={{fontWeight:700,color:'#d97706'}}>{g.count} students</span>
+                    </div>
+                    <div style={{background:'#e2e8f0',borderRadius:6,height:8}}>
+                      <div style={{width:`${Math.min((g.count/10)*100,100)}%`,height:'100%',borderRadius:6,background:'linear-gradient(90deg,#d97706,#fbbf24)'}}/>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* â”€â”€ Attendance Breakdown â”€â”€ */}
+      {attBreak.length > 0 && (
+        <div className="rpt-charts-row">
+          <div className="rpt-chart-card" style={{flex:1}}>
+            <div className="rpt-chart-title">Attendance Breakdown</div>
+            <div className="rpt-chart-sub">By entity type</div>
+            <div className="rpt-donuts-row" style={{marginTop:16}}>
+              {attBreak.map(a => {
+                const r=38, circ=2*Math.PI*r, dash=(a.pct/100)*circ
+                const colors = {student:'#16a34a',teacher:'#0891b2',assistant:'#7c3aed'}
+                const color  = colors[a.entity_type] || '#64748b'
+                return (
+                  <div key={a.entity_type} className="rpt-donut-item">
+                    <svg width="96" height="96" viewBox="0 0 96 96">
+                      <circle cx="48" cy="48" r={r} fill="none" stroke="#e2e8f0" strokeWidth="9"/>
+                      <circle cx="48" cy="48" r={r} fill="none" stroke={color} strokeWidth="9"
+                        strokeDasharray={`${dash} ${circ}`} strokeLinecap="round"
+                        transform="rotate(-90 48 48)" style={{transition:'stroke-dasharray 0.6s'}}/>
+                      <text x="48" y="44" textAnchor="middle" fontSize="14" fontWeight="800" fill={color}>{a.pct}%</text>
+                      <text x="48" y="58" textAnchor="middle" fontSize="9" fill="#94a3b8">Attend.</text>
+                    </svg>
+                    <div className="rpt-donut-label" style={{textTransform:'capitalize'}}>{a.entity_type}s</div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {(!overview && !loading) && (
+        <div style={{textAlign:'center',padding:'60px 20px',color:'#94a3b8'}}>
+          <div style={{fontSize:40,marginBottom:12}}>ðŸ“Š</div>
+          <div style={{fontSize:15}}>No report data yet. Add students, teachers and tasks to see live reports.</div>
+        </div>
+      )}
     </div>
   )
 }
