@@ -4,55 +4,13 @@ import { useFileStore } from '../../context/FileStore'
 import TeacherProfile from '../../components/TeacherProfile'
 import { useLang } from '../../context/LangContext'
 import { useTeacherStore } from '../../context/TeacherStore'
-import { usersAPI, settingsAPI, paymentsAPI, studentsAPI, reportsAPI } from '../../api/index.js'
+import { usersAPI, settingsAPI, paymentsAPI, studentsAPI, teachersAPI, assistantsAPI, reportsAPI } from '../../api/index.js'
 import './style.css'
 
-const students = [
-  { id:'S001', name:'Ali Hassan',    grade:'Grade 8', avg:'87%', rank:1, img:'https://i.pravatar.cc/120?img=12', age:14, gender:'Male',   phone:'+1 555-0101', email:'ali.hassan@hidaya.edu',    attendance:'94%', status:'Active',
-    subjects:[{name:'Mathematics',score:90,grade:'A'},{name:'Science',score:85,grade:'A-'},{name:'English',score:88,grade:'A'},{name:'Arabic',score:92,grade:'A+'},{name:'History',score:80,grade:'B+'}],
-    history:[{term:'Term 1 2025',avg:'80%',rank:3},{term:'Term 2 2025',avg:'84%',rank:2},{term:'Term 1 2026',avg:'87%',rank:1}] },
-  { id:'S002', name:'Sara Ahmed',    grade:'Grade 8', avg:'82%', rank:2, img:'https://i.pravatar.cc/120?img=45', age:13, gender:'Female', phone:'+1 555-0102', email:'sara.ahmed@hidaya.edu',    attendance:'98%', status:'Active',
-    subjects:[{name:'Mathematics',score:78,grade:'B+'},{name:'Science',score:84,grade:'A-'},{name:'English',score:88,grade:'A'},{name:'Arabic',score:80,grade:'B+'},{name:'History',score:82,grade:'A-'}],
-    history:[{term:'Term 1 2025',avg:'76%',rank:4},{term:'Term 2 2025',avg:'79%',rank:3},{term:'Term 1 2026',avg:'82%',rank:2}] },
-  { id:'S003', name:'Omar Khalid',   grade:'Grade 9', avg:'79%', rank:3, img:'https://i.pravatar.cc/120?img=33', age:15, gender:'Male',   phone:'+1 555-0103', email:'omar.khalid@hidaya.edu',   attendance:'88%', status:'Active',
-    subjects:[{name:'Mathematics',score:75,grade:'B'},{name:'Science',score:80,grade:'B+'},{name:'English',score:82,grade:'A-'},{name:'Arabic',score:78,grade:'B+'},{name:'History',score:79,grade:'B+'}],
-    history:[{term:'Term 1 2025',avg:'72%',rank:5},{term:'Term 2 2025',avg:'76%',rank:4},{term:'Term 1 2026',avg:'79%',rank:3}] },
-  { id:'S004', name:'Fatima Noor',   grade:'Grade 9', avg:'91%', rank:1, img:'https://i.pravatar.cc/120?img=47', age:15, gender:'Female', phone:'+1 555-0104', email:'fatima.noor@hidaya.edu',   attendance:'97%', status:'Active',
-    subjects:[{name:'Mathematics',score:95,grade:'A+'},{name:'Science',score:92,grade:'A+'},{name:'English',score:89,grade:'A'},{name:'Arabic',score:94,grade:'A+'},{name:'History',score:88,grade:'A'}],
-    history:[{term:'Term 1 2025',avg:'85%',rank:2},{term:'Term 2 2025',avg:'88%',rank:1},{term:'Term 1 2026',avg:'91%',rank:1}] },
-  { id:'S005', name:'Yusuf Ibrahim', grade:'Grade 7', avg:'74%', rank:4, img:'https://i.pravatar.cc/120?img=68', age:12, gender:'Male',   phone:'+1 555-0105', email:'yusuf.ibrahim@hidaya.edu', attendance:'85%', status:'Active',
-    subjects:[{name:'Mathematics',score:70,grade:'B-'},{name:'Science',score:75,grade:'B'},{name:'English',score:78,grade:'B+'},{name:'Arabic',score:72,grade:'B'},{name:'History',score:74,grade:'B'}],
-    history:[{term:'Term 1 2025',avg:'68%',rank:6},{term:'Term 2 2025',avg:'71%',rank:5},{term:'Term 1 2026',avg:'74%',rank:4}] },
-]
-
-const teachers = [
-  { id:'T001', name:'Mr. Ali',  subject:'Math',    status:'Active',   img:'https://i.pravatar.cc/120?img=13', age:34, gender:'Male',   phone:'+1 555-0201', email:'ali@hidaya.edu',  experience:'8 years',  department:'Mathematics', attendance:'95%', tasksCompleted:'87%', rating:4.7,
-    branch:'Main Campus', currentTopic:'Quadratic Equations — Chapter 5',
-    classes:['Grade 7A','Grade 8B','Grade 9A'],
-    subjects:[{name:'Algebra',score:92},{name:'Geometry',score:88},{name:'Calculus',score:85}],
-    history:[{term:'Term 1 2025',attendance:'93%',tasks:'82%'},{term:'Term 2 2025',attendance:'94%',tasks:'85%'},{term:'Term 1 2026',attendance:'95%',tasks:'87%'}] },
-  { id:'T002', name:'Ms. Sara', subject:'Science', status:'Active',   img:'https://i.pravatar.cc/120?img=44', age:29, gender:'Female', phone:'+1 555-0202', email:'sara@hidaya.edu', experience:'5 years',  department:'Sciences',    attendance:'100%',tasksCompleted:'100%',rating:4.9,
-    branch:'Main Campus', currentTopic:'Cell Division — Mitosis & Meiosis',
-    classes:['Grade 8A','Grade 9B'],
-    subjects:[{name:'Biology',score:96},{name:'Chemistry',score:94},{name:'Physics',score:90}],
-    history:[{term:'Term 1 2025',attendance:'98%',tasks:'96%'},{term:'Term 2 2025',attendance:'100%',tasks:'98%'},{term:'Term 1 2026',attendance:'100%',tasks:'100%'}] },
-  { id:'T003', name:'Mr. Omar', subject:'English', status:'On Leave', img:'https://i.pravatar.cc/120?img=59', age:41, gender:'Male',   phone:'+1 555-0203', email:'omar@hidaya.edu', experience:'14 years', department:'Languages',   attendance:'88%', tasksCompleted:'55%', rating:3.8,
-    branch:'North Branch', currentTopic:'Essay Writing — Argumentative Style',
-    classes:['Grade 7B','Grade 8A'],
-    subjects:[{name:'Grammar',score:80},{name:'Literature',score:75},{name:'Writing',score:72}],
-    history:[{term:'Term 1 2025',attendance:'90%',tasks:'70%'},{term:'Term 2 2025',attendance:'89%',tasks:'62%'},{term:'Term 1 2026',attendance:'88%',tasks:'55%'}] },
-]
-
-const assistants = [
-  { id:'A001', name:'Khalid Omar', role:'Senior Assistant', status:'Active', img:'https://i.pravatar.cc/120?img=51', age:27, gender:'Male',   phone:'+1 555-0301', email:'khalid.omar@hidaya.edu', experience:'4 years', department:'Academic Affairs',
-    attendance:'96%', tasksCompleted:'92%', rating:4.5,
-    responsibilities:['Teacher Monitoring','Timetable Management','Task Coordination','Report Compilation'],
-    history:[{term:'Term 1 2025',attendance:'94%',tasks:'88%'},{term:'Term 2 2025',attendance:'95%',tasks:'90%'},{term:'Term 1 2026',attendance:'96%',tasks:'92%'}] },
-  { id:'A002', name:'Noor Fatima',  role:'Junior Assistant', status:'Active', img:'https://i.pravatar.cc/120?img=48', age:23, gender:'Female', phone:'+1 555-0302', email:'noor.fatima@hidaya.edu',  experience:'1 year',  department:'Student Affairs',
-    attendance:'98%', tasksCompleted:'95%', rating:4.8,
-    responsibilities:['Student Records','Attendance Tracking','Parent Communication','Event Coordination'],
-    history:[{term:'Term 1 2025',attendance:'97%',tasks:'91%'},{term:'Term 2 2025',attendance:'98%',tasks:'93%'},{term:'Term 1 2026',attendance:'98%',tasks:'95%'}] },
-]
+// ── Fallback shapes while loading ─────────────────────────────────────────────
+const EMPTY_STUDENTS   = []
+const EMPTY_TEACHERS   = []
+const EMPTY_ASSISTANTS = []
 
 function AttachModal({ target, onClose, onSend }) {
   const fileRef = useRef()
@@ -406,7 +364,7 @@ function PsField({ label, am, name, type = 'text', placeholder, form, errors, se
   )
 }
 
-function PaymentStatusPanel() {
+function PaymentStatusPanel({ onStudentRegistered }) {
   const [payments,    setPayments]    = useState([])
   const [loading,     setLoading]     = useState(true)
   const [loadError,   setLoadError]   = useState('')
@@ -416,9 +374,17 @@ function PaymentStatusPanel() {
   const [success,     setSuccess]     = useState(false)
   const [submitting,  setSubmitting]  = useState(false)
   const [allStudents, setAllStudents] = useState([])
-  const EMPTY_FORM = { student_id:'', amount:'', isPaid:'false' }
-  const [form,   setForm]   = useState(EMPTY_FORM)
+  const [modalMode,   setModalMode]   = useState('existing') // 'existing' | 'new'
+
+  // Payment form (for existing student)
+  const EMPTY_PAY = { student_id:'', amount:'', isPaid:'false' }
+  const [form,   setForm]   = useState(EMPTY_PAY)
   const [errors, setErrors] = useState({})
+
+  // New student form
+  const EMPTY_STU = { full_name:'', full_name_am:'', student_code:'', grade:'Grade 8', age:'', gender:'Male', phone:'', email:'', amount:'', isPaid:'false' }
+  const [newStuForm,   setNewStuForm]   = useState(EMPTY_STU)
+  const [newStuErrors, setNewStuErrors] = useState({})
 
   const loadPayments = useCallback(async () => {
     setLoading(true); setLoadError('')
@@ -477,14 +443,31 @@ function PaymentStatusPanel() {
     } catch (e) { alert('Update failed: ' + e.message) }
   }
 
+  const closeModal = () => {
+    setShowModal(false); setForm(EMPTY_PAY); setNewStuForm(EMPTY_STU)
+    setErrors({}); setNewStuErrors({}); setModalMode('existing')
+  }
+
   const validate = () => {
     const e = {}
-    if (!form.student_id)                                                    e.student_id = 'Select a student'
-    if (!form.amount || isNaN(Number(form.amount)) || Number(form.amount) <= 0) e.amount = 'Valid amount required'
+    if (!form.student_id)                                                         e.student_id = 'Select a student'
+    if (!form.amount || isNaN(Number(form.amount)) || Number(form.amount) <= 0)   e.amount = 'Valid amount required'
     setErrors(e)
     return Object.keys(e).length === 0
   }
 
+  const validateNew = () => {
+    const e = {}
+    if (!newStuForm.full_name.trim())   e.full_name    = 'Full name is required'
+    if (!newStuForm.student_code.trim()) e.student_code = 'Student code is required'
+    if (!newStuForm.grade.trim())        e.grade        = 'Grade is required'
+    if (!newStuForm.amount || isNaN(Number(newStuForm.amount)) || Number(newStuForm.amount) <= 0)
+                                         e.amount       = 'Valid amount required'
+    setNewStuErrors(e)
+    return Object.keys(e).length === 0
+  }
+
+  // Submit payment for existing student
   const handleSubmit = async () => {
     if (!validate()) return
     setSubmitting(true)
@@ -495,12 +478,48 @@ function PaymentStatusPanel() {
         is_paid:    form.isPaid === 'true',
         term:       'Term 1 2026',
       })
-      setForm(EMPTY_FORM); setErrors({})
+      setForm(EMPTY_PAY); setErrors({})
       setSuccess(true)
       await loadPayments()
-      setTimeout(() => { setSuccess(false); setShowModal(false) }, 1800)
+      setTimeout(() => { setSuccess(false); closeModal() }, 1800)
     } catch (e) {
       setErrors({ student_id: e.message })
+    } finally { setSubmitting(false) }
+  }
+
+  // Register new student + create their payment
+  const handleSubmitNew = async () => {
+    if (!validateNew()) return
+    setSubmitting(true)
+    try {
+      // 1. Create the student
+      const newStudent = await studentsAPI.create({
+        student_code: newStuForm.student_code.trim(),
+        full_name:    newStuForm.full_name.trim(),
+        full_name_am: newStuForm.full_name_am.trim() || null,
+        grade:        newStuForm.grade,
+        age:          newStuForm.age ? Number(newStuForm.age) : null,
+        gender:       newStuForm.gender || null,
+        phone:        newStuForm.phone.trim() || null,
+        email:        newStuForm.email.trim() || null,
+        status:       'Active',
+      })
+      // 2. Create their payment record
+      await paymentsAPI.create({
+        student_id: newStudent.id,
+        amount:     Number(newStuForm.amount),
+        is_paid:    newStuForm.isPaid === 'true',
+        term:       'Term 1 2026',
+      })
+      // 3. Refresh lists
+      setAllStudents(prev => [...prev, newStudent])
+      setNewStuForm(EMPTY_STU); setNewStuErrors({})
+      setSuccess(true)
+      await loadPayments()
+      if (onStudentRegistered) onStudentRegistered() // refresh parent student list
+      setTimeout(() => { setSuccess(false); closeModal() }, 1800)
+    } catch (e) {
+      setNewStuErrors({ full_name: e.message || 'Failed to register student' })
     } finally { setSubmitting(false) }
   }
 
@@ -594,10 +613,10 @@ function PaymentStatusPanel() {
         </table>
       </div>
 
-      {/* Add Student Modal */}
+      {/* Add Student / Payment Modal */}
       {showModal && (
-        <div className="ps-overlay" onClick={()=>{ setShowModal(false); setForm(EMPTY_FORM); setErrors({}) }}>
-          <div className="ps-modal" onClick={e=>e.stopPropagation()}>
+        <div className="ps-overlay" onClick={closeModal}>
+          <div className="ps-modal" style={{maxWidth:520,width:'94%'}} onClick={e=>e.stopPropagation()}>
             {success ? (
               <div className="ps-success">
                 <div className="ps-success-icon">✓</div>
@@ -606,53 +625,136 @@ function PaymentStatusPanel() {
               </div>
             ) : (
               <>
+                {/* Modal header */}
                 <div className="ps-modal-header">
                   <div>
                     <div className="ps-modal-title">አዲስ ተማሪ / New Student</div>
-                    <div className="ps-modal-sub">Fill in all fields to register</div>
+                    <div className="ps-modal-sub">Register a student and record their payment</div>
                   </div>
-                  <button className="ps-modal-close" onClick={()=>{ setShowModal(false); setForm(EMPTY_FORM); setErrors({}) }}>
+                  <button className="ps-modal-close" onClick={closeModal}>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" width="14" height="14"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                   </button>
                 </div>
-                <div className="ps-modal-body">
-                  <div className="ps-form-grid">
-                    <PsField label="Student" am="ተማሪ" name="student_id" form={form} errors={errors} setForm={setForm} setErrors={setErrors}>
-                      <select
-                        className={`ps-input ${errors.student_id ? 'ps-input-err' : ''}`}
-                        value={form.student_id}
-                        onChange={e => {
-                          const sid = e.target.value
-                          const stu = allStudents.find(s => String(s.id) === sid)
-                          const amtMap = { 'Grade 7':1200, 'Grade 8':1500, 'Grade 9':1800 }
-                          setForm(p => ({ ...p, student_id: sid, amount: stu ? String(amtMap[stu.grade]||1500) : p.amount }))
-                          setErrors(p => ({ ...p, student_id:'' }))
-                        }}
-                      >
-                        <option value="">— Select student —</option>
-                        {allStudents.map(s => (
-                          <option key={s.id} value={s.id}>{s.student_code} · {s.full_name} ({s.grade})</option>
-                        ))}
-                      </select>
-                    </PsField>
-                    <PsField label="Amount (ETB)" am="መጠን" name="amount" type="number" placeholder="e.g. 1500" form={form} errors={errors} setForm={setForm} setErrors={setErrors} />
-                    <PsField label="Payment Status" am="የክፍያ ሁኔታ" name="isPaid" form={form} errors={errors} setForm={setForm} setErrors={setErrors}>
-                      <select
-                        className={`ps-input ${errors.isPaid ? 'ps-input-err' : ''}`}
-                        value={form.isPaid}
-                        onChange={e => setForm(p => ({ ...p, isPaid: e.target.value }))}
-                      >
-                        <option value="false">✗ አልከፈሉም / Not Paid</option>
-                        <option value="true">✓ ከፍለዋል / Paid</option>
-                      </select>
-                    </PsField>
-                  </div>
+
+                {/* Mode toggle */}
+                <div style={{display:'flex',gap:0,margin:'0 0 18px',border:'1.5px solid #e2e8f0',borderRadius:10,overflow:'hidden'}}>
+                  <button
+                    onClick={() => setModalMode('existing')}
+                    style={{flex:1,padding:'10px',fontSize:13,fontWeight:700,border:'none',cursor:'pointer',
+                      background: modalMode==='existing' ? '#1a73e8' : '#f8fafc',
+                      color:      modalMode==='existing' ? '#fff' : '#64748b',
+                      transition:'all 0.15s'}}>
+                    📋 Existing Student
+                  </button>
+                  <button
+                    onClick={() => setModalMode('new')}
+                    style={{flex:1,padding:'10px',fontSize:13,fontWeight:700,border:'none',cursor:'pointer',
+                      background: modalMode==='new' ? '#16a34a' : '#f8fafc',
+                      color:      modalMode==='new' ? '#fff' : '#64748b',
+                      borderLeft:'1.5px solid #e2e8f0',
+                      transition:'all 0.15s'}}>
+                    ➕ New Student
+                  </button>
                 </div>
+
+                <div className="ps-modal-body">
+                  {/* ── Mode 1: existing student dropdown ── */}
+                  {modalMode === 'existing' && (
+                    <div className="ps-form-grid">
+                      <PsField label="Student" am="ተማሪ" name="student_id" form={form} errors={errors} setForm={setForm} setErrors={setErrors}>
+                        <select
+                          className={`ps-input ${errors.student_id ? 'ps-input-err' : ''}`}
+                          value={form.student_id}
+                          onChange={e => {
+                            const sid = e.target.value
+                            const stu = allStudents.find(s => String(s.id) === sid)
+                            const amtMap = { 'Grade 7':1200, 'Grade 8':1500, 'Grade 9':1800 }
+                            setForm(p => ({ ...p, student_id:sid, amount: stu ? String(amtMap[stu.grade]||1500) : p.amount }))
+                            setErrors(p => ({ ...p, student_id:'' }))
+                          }}>
+                          <option value="">— Select student —</option>
+                          {allStudents.map(s => (
+                            <option key={s.id} value={s.id}>{s.student_code} · {s.full_name} ({s.grade})</option>
+                          ))}
+                        </select>
+                      </PsField>
+                      <PsField label="Amount (ETB)" am="መጠን" name="amount" type="number" placeholder="e.g. 1500" form={form} errors={errors} setForm={setForm} setErrors={setErrors} />
+                      <PsField label="Payment Status" am="የክፍያ ሁኔታ" name="isPaid" form={form} errors={errors} setForm={setForm} setErrors={setErrors}>
+                        <select className="ps-input" value={form.isPaid} onChange={e=>setForm(p=>({...p,isPaid:e.target.value}))}>
+                          <option value="false">✗ አልከፈሉም / Not Paid</option>
+                          <option value="true">✓ ከፍለዋል / Paid</option>
+                        </select>
+                      </PsField>
+                    </div>
+                  )}
+
+                  {/* ── Mode 2: register brand new student ── */}
+                  {modalMode === 'new' && (
+                    <div className="ps-form-grid">
+                      {/* Student info fields */}
+                      <PsField label="Full Name (English)" am="ሙሉ ስም" name="full_name" placeholder="e.g. Ali Hassan" form={newStuForm} errors={newStuErrors}
+                        setForm={setNewStuForm} setErrors={setNewStuErrors} />
+                      <PsField label="Full Name (Amharic)" am="ሙሉ ስም (አማርኛ)" name="full_name_am" placeholder="e.g. አሊ ሃሰን" form={newStuForm} errors={newStuErrors}
+                        setForm={setNewStuForm} setErrors={setNewStuErrors} />
+                      <PsField label="Student Code" am="የተማሪ ኮድ" name="student_code" placeholder="e.g. S011" form={newStuForm} errors={newStuErrors}
+                        setForm={setNewStuForm} setErrors={setNewStuErrors} />
+                      <PsField label="Grade" am="ደረጃ" name="grade" form={newStuForm} errors={newStuErrors} setForm={setNewStuForm} setErrors={setNewStuErrors}>
+                        <select className={`ps-input ${newStuErrors.grade?'ps-input-err':''}`} value={newStuForm.grade}
+                          onChange={e => {
+                            const g = e.target.value
+                            const amtMap = {'Grade 7':1200,'Grade 8':1500,'Grade 9':1800}
+                            setNewStuForm(p=>({...p, grade:g, amount:String(amtMap[g]||1500)}))
+                            setNewStuErrors(p=>({...p,grade:''}))
+                          }}>
+                          <option value="Grade 7">Grade 7</option>
+                          <option value="Grade 8">Grade 8</option>
+                          <option value="Grade 9">Grade 9</option>
+                          <option value="Grade 10">Grade 10</option>
+                        </select>
+                      </PsField>
+                      <PsField label="Age" am="እድሜ" name="age" type="number" placeholder="e.g. 14" form={newStuForm} errors={newStuErrors}
+                        setForm={setNewStuForm} setErrors={setNewStuErrors} />
+                      <PsField label="Gender" am="ጾታ" name="gender" form={newStuForm} errors={newStuErrors} setForm={setNewStuForm} setErrors={setNewStuErrors}>
+                        <select className="ps-input" value={newStuForm.gender}
+                          onChange={e=>setNewStuForm(p=>({...p,gender:e.target.value}))}>
+                          <option value="Male">Male / ወንድ</option>
+                          <option value="Female">Female / ሴት</option>
+                        </select>
+                      </PsField>
+                      <PsField label="Phone" am="ስልክ" name="phone" placeholder="+251911…" form={newStuForm} errors={newStuErrors}
+                        setForm={setNewStuForm} setErrors={setNewStuErrors} />
+                      <PsField label="Email (optional)" am="ኢሜይል" name="email" placeholder="student@email.com" form={newStuForm} errors={newStuErrors}
+                        setForm={setNewStuForm} setErrors={setNewStuErrors} />
+                      {/* Payment fields */}
+                      <div style={{gridColumn:'1/-1',borderTop:'1.5px dashed #e2e8f0',paddingTop:12,marginTop:4}}>
+                        <div style={{fontSize:11,fontWeight:700,color:'#16a34a',textTransform:'uppercase',letterSpacing:'0.05em',marginBottom:10}}>
+                          💳 Payment Details
+                        </div>
+                        <div className="ps-form-grid" style={{margin:0}}>
+                          <PsField label="Amount (ETB)" am="መጠን" name="amount" type="number" placeholder="e.g. 1500" form={newStuForm} errors={newStuErrors}
+                            setForm={setNewStuForm} setErrors={setNewStuErrors} />
+                          <PsField label="Payment Status" am="የክፍያ ሁኔታ" name="isPaid" form={newStuForm} errors={newStuErrors} setForm={setNewStuForm} setErrors={setNewStuErrors}>
+                            <select className="ps-input" value={newStuForm.isPaid}
+                              onChange={e=>setNewStuForm(p=>({...p,isPaid:e.target.value}))}>
+                              <option value="false">✗ አልከፈሉም / Not Paid</option>
+                              <option value="true">✓ ከፍለዋል / Paid</option>
+                            </select>
+                          </PsField>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 <div className="ps-modal-footer">
-                  <button className="ps-cancel-btn" onClick={()=>{ setShowModal(false); setForm(EMPTY_FORM); setErrors({}) }}>ሰርዝ / Cancel</button>
-                  <button className="ps-submit-btn" onClick={handleSubmit} disabled={submitting}>
+                  <button className="ps-cancel-btn" onClick={closeModal}>ሰርዝ / Cancel</button>
+                  <button
+                    className="ps-submit-btn"
+                    style={{background: modalMode==='new' ? 'linear-gradient(135deg,#16a34a,#15803d)' : undefined}}
+                    onClick={modalMode==='existing' ? handleSubmit : handleSubmitNew}
+                    disabled={submitting}>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><polyline points="20 6 9 17 4 12"/></svg>
-                    {submitting ? 'Saving…' : 'አስቀምጥ / Save'}
+                    {submitting ? 'Saving…' : modalMode==='new' ? 'Register & Save / ምዝገባ' : 'አስቀምጥ / Save'}
                   </button>
                 </div>
               </>
@@ -669,6 +771,48 @@ export default function ManagerDashboard() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const { t } = useLang()
   const { sem1Data, sem2Data, sem1Submitted, sem2Submitted } = useTeacherStore()
+
+  // ── Live data from DB ─────────────────────────────────────────────────────
+  const [students,   setStudents]   = useState(EMPTY_STUDENTS)
+  const [teachers,   setTeachers]   = useState(EMPTY_TEACHERS)
+  const [assistants, setAssistants] = useState(EMPTY_ASSISTANTS)
+  const [dataLoading, setDataLoading] = useState(true)
+
+  // Normalizers: DB fields → UI shape
+  const normalizeStudent = (s) => {
+    const n = Number(String(s.student_code||'').replace(/\D/g,''))||1
+    return { ...s, id: s.student_code||('S'+String(s.id).padStart(3,'0')), dbId:s.id,
+      name:s.full_name, img:`https://i.pravatar.cc/120?img=${(n%70)+1}`,
+      avg:'—', rank:'—', attendance:'—', subjects:[], history:[] }
+  }
+  const normalizeTeacher = (t) => {
+    const n = Number(String(t.teacher_code||'').replace(/\D/g,''))||1
+    return { ...t, id:t.teacher_code||('T'+String(t.id).padStart(3,'0')), dbId:t.id,
+      name:t.full_name, img:`https://i.pravatar.cc/120?img=${(n%70)+1}`,
+      subject:t.subject, department:t.department||'—',
+      attendance:t.attendance_pct||'—', tasksCompleted:t.tasks_completed_pct||'—',
+      currentTopic:t.current_topic||'—', classes:t.classes||[], subjects:[], history:[] }
+  }
+  const normalizeAssistant = (a) => {
+    const n = Number(String(a.assistant_code||'').replace(/\D/g,''))||1
+    return { ...a, id:a.assistant_code||('A'+String(a.id).padStart(3,'0')), dbId:a.id,
+      name:a.full_name, img:`https://i.pravatar.cc/120?img=${(n%70)+1}`,
+      role:a.role_title||'Assistant', attendance:'—', tasksCompleted:'—',
+      responsibilities:a.responsibilities||[], history:[] }
+  }
+
+  const reloadStudents = useCallback(async () => {
+    try { const d = await studentsAPI.getAll(); setStudents((d||[]).map(normalizeStudent)) } catch {}
+  }, [])
+
+  useEffect(() => {
+    setDataLoading(true)
+    Promise.all([
+      studentsAPI.getAll().then(d   => setStudents((d||[]).map(normalizeStudent))).catch(()=>{}),
+      teachersAPI.getAll().then(d   => setTeachers((d||[]).map(normalizeTeacher))).catch(()=>{}),
+      assistantsAPI.getAll().then(d => setAssistants((d||[]).map(normalizeAssistant))).catch(()=>{}),
+    ]).finally(() => setDataLoading(false))
+  }, [])
 
   const sidebarItems = [
     { id: 'overview',       icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>, label: t('overview') },
@@ -1195,7 +1339,7 @@ export default function ManagerDashboard() {
               <p className="mgr-section-sub">ተማሪዎችን ያስተዳድሩ · Manage student payments</p>
             </div>
           </div>
-          <PaymentStatusPanel />
+          <PaymentStatusPanel onStudentRegistered={reloadStudents} />
         </div>
       )
 

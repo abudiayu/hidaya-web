@@ -1,13 +1,12 @@
-import { useState } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import Sidebar from '../../components/Sidebar'
 import DashboardCard from '../../components/DashboardCard'
 import { useFileStore } from '../../context/FileStore'
 import { useTeacherStore } from '../../context/TeacherStore'
 import { useAuth } from '../../context/AuthStore'
 import { useLang } from '../../context/LangContext'
+import { studentsAPI, resultsAPI } from '../../api/index.js'
 import './style.css'
-
-const students = ['Ali Hassan', 'Sara Ahmed', 'Omar Khalid', 'Fatima Noor', 'Yusuf Ibrahim']
 
 export default function TeacherDashboard() {
   const [active, setActive] = useState('overview')
@@ -31,79 +30,112 @@ export default function TeacherDashboard() {
 
   // Use logged-in teacher data, fallback to Mr. Ali for demo
   const teacher = currentUser?.role === 'teacher' ? currentUser : { id: 'T001', name: 'Mr. Ali', subject: 'Mathematics', img: 'https://i.pravatar.cc/80?img=13' }
+  const TEACHER_SUBJECT = teacher.subject || teacher.profile?.subject || 'Mathematics'
+  const teacherDbId = teacher.profile?.id || null  // numeric DB id from teachers table
+
   const [attendance, setAttendance] = useState({})
   const [attendanceLocked, setAttendanceLocked] = useState(false)
   const [topic, setTopic] = useState({ title: '', desc: '' })
   const [topicLocked, setTopicLocked] = useState(false)
-  // CA state: { 'Ali Hassan': { parts: [10,10,10,10,10], locked: false } }
-  const [caData, setCaData] = useState(() =>
-    students.reduce((acc, s) => ({
-      ...acc,
-      [s]: { parts: [null, null, null, null, null], locked: false }
-    }), {})
-  )
-  const [caPartCount, setCaPartCount] = useState(5)
-  const [caSubmitted, setCaSubmitted] = useState(false)
 
-  // Mark categories: Assignment/10, ClassWork/10, MidExam/30, FinalExam/50
-  const MARK_COLS = [
-    { label: 'Assignment', max: 10 },
-    { label: 'Class Work', max: 10 },
-    { label: 'Mid Exam',   max: 30 },
-    { label: 'Final Exam', max: 50 },
-  ]
-  const emptyMarks = () => students.reduce((acc, s) => ({ ...acc, [s]: ['', '', '', ''] }), {})
+  // ── Live students + subjects from DB ──────────────────────────────────────
+  const [dbStudents,  setDbStudents]  = useState([])  // [{ id, full_name, student_code, grade }]
+  const [dbSubjects,  setDbSubjects]  = useState([])  // [{ id, name }]
+  const [resultsLoading, setResultsLoading] = useState(false)
+  const [saveError, setSaveError] = useState('')
+  const [savedMsg, setSavedMsg] = useState('')
 
-  // Semester system — single subject (Math), 4 categories totalling 100
-  const [activeSem, setActiveSem] = useState('sem1')
+  // Pick the subject matching the teacher's subject name
+  const teacherSubjectObj = dbSubjects.find(s => s.name.toLowerCase() === TEACHER_SUBJECT.toLowerCase()) || dbSubjects[0] || null
 
-  // Init store data if empty (first mount)
-  useState(() => {
-    if (!Object.keys(sem1Data).length) setSem1Data(emptyMarks())
-    if (!Object.keys(sem2Data).length) setSem2Data(emptyMarks())
-  })
+  // Load students and subjects once
+  useEffect(() => {
+    studentsAPI.getAll().then(d => setDbStudents((d||[]).filter(s => s.status === 'Active'))).catch(() => {})
+    resultsAPI.getSubjects().then(setDbSubjects).catch(() => {})
+  }, [])
 
-  // Sum all 4 categories for a student in a given semester
-  const semTotal = (marks) => {
-    if (!marks) return null
-    const filled = marks.filter(m => m !== '' && !isNaN(Number(m)))
+  // ── Marks state: keyed by student DB id ───────────────────────────────────
+  // shape: { [studentId]: { assignment:'', class_work:'', mid_exam:'', final_exam:'' } }
+  const emptyRow = () => ({ assignment:'', class_work:'', mid_exam:'', final_exam:'' })
+  const [sem1Marks, setSem1Marks] = useState({})  // { [studentId]: row }
+  const [sem2Marks, setSem2Marks] = useState({})
+  const [sem1Locked, setSem1Locked] = useState(false)
+  const [sem2Locked, setSem2Locked] = useState(false)
+  const [submitSaving, setSubmitSaving] = useState(false)
+  // Keep caSubmitted for the overview "submitted work" section
+  const caSubmitted = sem1Locked || sem2Locked
+
+  // Load existing results from DB when students/subject are ready
+  useEffect(() => {
+    if (!dbStudents.length || !teacherSubjectObj) return
+    const loadResults = async () => {
+      setResultsLoading(true)
+      try {
+        const all = await resultsAPI.getAll()
+        const s1 = {}, s2 = {}
+        let s1has = false, s2has = false
+        for (const r of all) {
+          if (String(r.subject_id) !== String(teacherSubjectObj.id)) continue
+          const row = { assignment: r.assignment ?? '', class_work: r.class_work ?? '', mid_exam: r.mid_exam ?? '', final_exam: r.final_exam ?? '' }
+          if (r.semester === 'sem1') { s1[r.student_id] = row; s1has = true }
+          if (r.semester === 'sem2') { s2[r.student_id] = row; s2has = true }
+        }
+        setSem1Marks(s1); setSem2Marks(s2)
+        if (s1has) setSem1Locked(true)
+        if (s2has) setSem2Locked(true)
+      } catch {}
+      setResultsLoading(false)
+    }
+    loadResults()
+  }, [dbStudents, teacherSubjectObj?.id])
+
+  // ── Totals / grade helpers ─────────────────────────────────────────────────
+  const semTotal = (row) => {
+    if (!row) return null
+    const vals = [row.assignment, row.class_work, row.mid_exam, row.final_exam]
+    const filled = vals.filter(v => v !== '' && v !== null && !isNaN(Number(v)))
     if (!filled.length) return null
     return filled.reduce((a, b) => a + Number(b), 0)
   }
 
-  // Final = average of sem1 total and sem2 total
-  const finalAvg = (s) => {
-    const t1 = semTotal(sem1Data[s])
-    const t2 = semTotal(sem2Data[s])
-    if (t1 === null || t2 === null) return null
-    return Math.round((t1 + t2) / 2)
-  }
-
   const gradeLabel = (avg) => {
-    if (avg === null) return '—'
-    if (avg >= 90) return 'A+'
-    if (avg >= 85) return 'A'
-    if (avg >= 80) return 'A-'
-    if (avg >= 75) return 'B+'
-    if (avg >= 70) return 'B'
-    if (avg >= 65) return 'B-'
-    if (avg >= 60) return 'C'
-    return 'F'
+    if (avg === null || avg === undefined) return '—'
+    if (avg >= 90) return 'A+'; if (avg >= 85) return 'A'
+    if (avg >= 80) return 'A-'; if (avg >= 75) return 'B+'
+    if (avg >= 70) return 'B';  if (avg >= 65) return 'B-'
+    if (avg >= 60) return 'C';  return 'F'
   }
 
   const gradeColor = (avg) => {
-    if (avg === null) return '#94a3b8'
+    if (avg === null || avg === undefined) return '#94a3b8'
     if (avg >= 80) return '#16a34a'
     if (avg >= 65) return '#0891b2'
     if (avg >= 50) return '#d97706'
     return '#dc2626'
   }
-  const TEACHER_SUBJECT = teacher.subject || 'Mathematics'
 
-  // Results computed values
-  const currentData = activeSem === 'sem1' ? sem1Data : sem2Data
-  const setCurrentData = activeSem === 'sem1' ? setSem1Data : setSem2Data
-  const currentSubmitted = activeSem === 'sem1' ? sem1Submitted : sem2Submitted
+  const finalAvg = (s) => {
+    const t1 = semTotal(sem1Marks[s.id])
+    const t2 = semTotal(sem2Marks[s.id])
+    if (t1 === null || t2 === null) return null
+    return Math.round((t1 + t2) / 2)
+  }
+
+  // Mark columns config
+  const MARK_COLS = [
+    { key:'assignment',  label:'Assignment', max:10 },
+    { key:'class_work',  label:'Class Work', max:10 },
+    { key:'mid_exam',    label:'Mid Exam',   max:30 },
+    { key:'final_exam',  label:'Final Exam', max:50 },
+  ]
+
+  // Semester system
+  const [activeSem, setActiveSem] = useState('sem1')
+
+  // Backward-compat name list for attendance/view sections (uses DB names when loaded, fallback to demo)
+  const students = dbStudents.length > 0
+    ? dbStudents.map(s => s.full_name)
+    : ['Ali Hassan', 'Sara Ahmed', 'Omar Khalid', 'Fatima Noor', 'Yusuf Ibrahim']
 
   const renderContent = () => {
     const today = new Date()
@@ -618,7 +650,135 @@ export default function TeacherDashboard() {
           </div>
         )
 
-      case 'results':
+      case 'results': {
+        // ── submit all marks for one semester to the DB ──────────────────────
+        const handleSubmitSemester = async (sem) => {
+          if (!teacherSubjectObj) return;
+          const marks = sem === 'sem1' ? sem1Marks : sem2Marks;
+          const setLocked = sem === 'sem1' ? setSem1Locked : setSem2Locked;
+          setSubmitSaving(true); setSaveError('');
+          try {
+            for (const stu of dbStudents) {
+              const row = marks[stu.id] || {};
+              if (!row.assignment && !row.class_work && !row.mid_exam && !row.final_exam) continue;
+              await resultsAPI.save({
+                student_id: stu.id,
+                subject_id: teacherSubjectObj.id,
+                semester:   sem,
+                assignment:  Number(row.assignment  || 0),
+                class_work:  Number(row.class_work  || 0),
+                mid_exam:    Number(row.mid_exam    || 0),
+                final_exam:  Number(row.final_exam  || 0),
+              });
+            }
+            setLocked(true);
+            setSavedMsg((sem === 'sem1' ? 'Semester 1' : 'Semester 2') + ' marks saved ✓');
+            setTimeout(() => setSavedMsg(''), 3000);
+          } catch (e) {
+            setSaveError(e.message || 'Failed to save marks');
+          } finally { setSubmitSaving(false); }
+        };
+
+        // ── update a single cell ─────────────────────────────────────────────
+        const updateMark = (sem, studentId, key, rawVal, max) => {
+          const v = rawVal === '' ? '' : Math.min(max, Math.max(0, Number(rawVal)));
+          const setter = sem === 'sem1' ? setSem1Marks : setSem2Marks;
+          setter(prev => ({
+            ...prev,
+            [studentId]: { ...(prev[studentId] || {}), [key]: rawVal === '' ? '' : v }
+          }));
+        };
+
+        // ── render a semester table ──────────────────────────────────────────
+        const renderSemTable = (sem) => {
+          const locked  = sem === 'sem1' ? sem1Locked  : sem2Locked;
+          const marks   = sem === 'sem1' ? sem1Marks   : sem2Marks;
+          const label   = sem === 'sem1' ? 'Semester 1' : 'Semester 2';
+          return (
+            <>
+              {locked && (
+                <div className="locked-banner">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  {label} marks saved — read-only
+                </div>
+              )}
+              {resultsLoading ? (
+                <div style={{textAlign:'center',padding:32,color:'#94a3b8'}}>
+                  <svg className="login-spin" viewBox="0 0 24 24" fill="none" stroke="#1a73e8" strokeWidth="2.5" strokeLinecap="round" width="28" height="28" style={{display:'block',margin:'0 auto 8px'}}>
+                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                  </svg>
+                  Loading marks from database…
+                </div>
+              ) : (
+                <div className="marks-table-wrap">
+                  <div className="marks-head">
+                    <div className="marks-col-name">Student</div>
+                    {MARK_COLS.map(c => (
+                      <div key={c.key} className="marks-col-input">
+                        {c.max}<span className="marks-col-sub">{c.label}</span>
+                      </div>
+                    ))}
+                    <div className="marks-col-total">Total</div>
+                    <div className="marks-col-grade">Grade</div>
+                  </div>
+                  {dbStudents.length === 0 && (
+                    <div style={{textAlign:'center',padding:24,color:'#94a3b8',fontSize:13}}>
+                      No students in database. Add students from Payment Status.
+                    </div>
+                  )}
+                  {dbStudents.map(stu => {
+                    const row   = marks[stu.id] || {};
+                    const total = semTotal(row);
+                    return (
+                      <div key={stu.id} className="marks-row">
+                        <div className="marks-col-name marks-student">
+                          <div>{stu.full_name}</div>
+                          <div style={{fontSize:11,color:'#94a3b8'}}>{stu.student_code} · {stu.grade}</div>
+                        </div>
+                        {MARK_COLS.map(c => (
+                          <div key={c.key} className="marks-col-input">
+                            {locked ? (
+                              <span style={{ color: row[c.key] !== '' ? gradeColor(Number(row[c.key]) / c.max * 100) : '#94a3b8', fontWeight: 600 }}>
+                                {row[c.key] !== '' && row[c.key] !== undefined ? row[c.key] : '—'}
+                              </span>
+                            ) : (
+                              <input
+                                type="number" min="0" max={c.max}
+                                placeholder="—"
+                                value={row[c.key] ?? ''}
+                                onChange={e => updateMark(sem, stu.id, c.key, e.target.value, c.max)}
+                                className="sem-input"
+                                style={row[c.key] !== '' && row[c.key] !== undefined
+                                  ? { color: gradeColor(Number(row[c.key]) / c.max * 100), fontWeight: 700 } : {}}
+                              />
+                            )}
+                          </div>
+                        ))}
+                        <div className="marks-col-total">
+                          <span style={{ color: gradeColor(total), fontWeight: 800 }}>{total ?? '—'}</span>
+                        </div>
+                        <div className="marks-col-grade">
+                          <span className="sem-grade-badge" style={{ background: gradeColor(total) + '18', color: gradeColor(total) }}>
+                            {gradeLabel(total)}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              {!locked && !resultsLoading && (
+                <div className="gr-submit-row">
+                  <div className="gr-submit-note">Once submitted, {label} marks cannot be edited.</div>
+                  <button className="submit-btn" onClick={() => handleSubmitSemester(sem)} disabled={submitSaving}>
+                    {submitSaving ? 'Saving…' : 'Submit ' + label + ' Marks'}
+                  </button>
+                </div>
+              )}
+            </>
+          );
+        };
+
         return (
           <div className="dash-content page-enter">
             <div className="gr-header">
@@ -628,158 +788,48 @@ export default function TeacherDashboard() {
               </div>
             </div>
 
+            {saveError && (
+              <div style={{background:'#fee2e2',border:'1px solid #fca5a5',borderRadius:8,padding:'10px 16px',marginBottom:16,fontSize:13,color:'#991b1b'}}>{saveError}</div>
+            )}
+            {savedMsg && (
+              <div style={{background:'#f0fdf4',border:'1px solid #86efac',borderRadius:8,padding:'10px 16px',marginBottom:16,fontSize:13,color:'#15803d',fontWeight:600}}>{savedMsg}</div>
+            )}
+            {!teacherSubjectObj && !resultsLoading && dbSubjects.length > 0 && (
+              <div style={{background:'#fff7ed',border:'1px solid #fdba74',borderRadius:8,padding:'10px 16px',marginBottom:16,fontSize:13,color:'#9a3412'}}>
+                Subject "{TEACHER_SUBJECT}" not found in DB. Contact admin.
+              </div>
+            )}
+
             {/* Semester tabs */}
             <div className="sem-tabs">
-              {[
-                { key: 'sem1', label: 'Semester 1' },
-                { key: 'sem2', label: 'Semester 2' },
-                { key: 'final', label: 'Final Result' },
-              ].map(tab => (
-                <button
-                  key={tab.key}
-                  className={`sem-tab ${activeSem === tab.key ? 'sem-tab-active' : ''}`}
-                  onClick={() => setActiveSem(tab.key)}
-                >
+              {[{ key:'sem1', label:'Semester 1' }, { key:'sem2', label:'Semester 2' }, { key:'final', label:'Final Result' }].map(tab => (
+                <button key={tab.key} className={`sem-tab ${activeSem === tab.key ? 'sem-tab-active' : ''}`} onClick={() => setActiveSem(tab.key)}>
                   {tab.label}
-                  {tab.key === 'sem1' && sem1Submitted && <span className="sem-tab-dot" />}
-                  {tab.key === 'sem2' && sem2Submitted && <span className="sem-tab-dot" />}
-                  {tab.key === 'final' && sem1Submitted && sem2Submitted && <span className="sem-tab-dot" />}
+                  {tab.key === 'sem1'  && sem1Locked && <span className="sem-tab-dot" />}
+                  {tab.key === 'sem2'  && sem2Locked && <span className="sem-tab-dot" />}
+                  {tab.key === 'final' && sem1Locked && sem2Locked && <span className="sem-tab-dot" />}
                 </button>
               ))}
             </div>
 
-            {/* ── Semester 1 & 2 entry ── */}
-            {(activeSem === 'sem1' || activeSem === 'sem2') && (() => {
-              const isSem1 = activeSem === 'sem1'
-              const data = isSem1 ? sem1Data : sem2Data
-              const setData = isSem1 ? setSem1Data : setSem2Data
-              const submitted = isSem1 ? sem1Submitted : sem2Submitted
-              const label = isSem1 ? 'Semester 1' : 'Semester 2'
-              return (
-                <>
-                  {submitted && (
-                    <div className="locked-banner">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="14" height="14"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                      {label} marks submitted — read-only
-                    </div>
-                  )}
+            {activeSem === 'sem1' && renderSemTable('sem1')}
+            {activeSem === 'sem2' && renderSemTable('sem2')}
 
-                  {/* Sem 1 read-only reference when on Sem 2 */}
-                  {!isSem1 && sem1Submitted && (
-                    <div className="sem-ref-block">
-                      <div className="sem-ref-title">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="13" height="13"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                        Semester 1 — {TEACHER_SUBJECT} (read-only)
-                      </div>
-                      <div className="marks-table-wrap">
-                        <div className="marks-head">
-                          <div className="marks-col-name">Student</div>
-                          {MARK_COLS.map(c => <div key={c.label} className="marks-col-input">{c.max}<span className="marks-col-sub">{c.label}</span></div>)}
-                          <div className="marks-col-total">Total</div>
-                          <div className="marks-col-grade">Grade</div>
-                        </div>
-                        {students.map(s => {
-                          const total = semTotal(sem1Data[s])
-                          return (
-                            <div key={s} className="marks-row">
-                              <div className="marks-col-name marks-student">{s}</div>
-                              {MARK_COLS.map((c, i) => (
-                                <div key={c.label} className="marks-col-input">
-                                  <span style={{ color: sem1Data[s][i] !== '' ? gradeColor(Number(sem1Data[s][i]) / c.max * 100) : '#94a3b8', fontWeight: 600 }}>
-                                    {sem1Data[s][i] !== '' ? sem1Data[s][i] : '—'}
-                                  </span>
-                                </div>
-                              ))}
-                              <div className="marks-col-total">
-                                <span style={{ color: gradeColor(total), fontWeight: 700 }}>{total ?? '—'}</span>
-                              </div>
-                              <div className="marks-col-grade">
-                                <span className="sem-grade-badge" style={{ background: gradeColor(total) + '18', color: gradeColor(total) }}>{gradeLabel(total)}</span>
-                              </div>
-                            </div>
-                          )
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Entry table */}
-                  <div className="marks-table-wrap">
-                    <div className="marks-head">
-                      <div className="marks-col-name">Student</div>
-                      {MARK_COLS.map(c => (
-                        <div key={c.label} className="marks-col-input">
-                          {c.max}<span className="marks-col-sub">{c.label}</span>
-                        </div>
-                      ))}
-                      <div className="marks-col-total">Total</div>
-                      <div className="marks-col-grade">Grade</div>
-                    </div>
-                    {students.map(s => {
-                      const marks = data[s]
-                      const total = semTotal(marks)
-                      return (
-                        <div key={s} className="marks-row">
-                          <div className="marks-col-name marks-student">{s}</div>
-                          {MARK_COLS.map((c, i) => (
-                            <div key={c.label} className="marks-col-input">
-                              <input
-                                type="number" min="0" max={c.max}
-                                placeholder="—"
-                                disabled={submitted}
-                                value={marks[i]}
-                                onChange={e => {
-                                  const v = e.target.value === '' ? '' : Math.min(c.max, Math.max(0, Number(e.target.value)))
-                                  setData(prev => ({
-                                    ...prev,
-                                    [s]: prev[s].map((m, idx) => idx === i ? (e.target.value === '' ? '' : v) : m)
-                                  }))
-                                }}
-                                className={`sem-input ${submitted ? 'sem-input-locked' : ''}`}
-                                style={marks[i] !== '' ? { color: gradeColor(Number(marks[i]) / c.max * 100), fontWeight: 700 } : {}}
-                              />
-                            </div>
-                          ))}
-                          <div className="marks-col-total">
-                            <span style={{ color: gradeColor(total), fontWeight: 800 }}>{total ?? '—'}</span>
-                          </div>
-                          <div className="marks-col-grade">
-                            <span className="sem-grade-badge" style={{ background: gradeColor(total) + '18', color: gradeColor(total) }}>{gradeLabel(total)}</span>
-                          </div>
-                        </div>
-                      )
-                    })}
-                  </div>
-
-                  {!submitted && (
-                    <div className="gr-submit-row">
-                      <div className="gr-submit-note">Once submitted, {label} marks cannot be edited.</div>
-                      <button className="submit-btn" onClick={() => isSem1 ? setSem1Submitted(true) : setSem2Submitted(true)}>
-                        Submit {label} Marks
-                      </button>
-                    </div>
-                  )}
-                </>
-              )
-            })()}
-
-            {/* ── Final Result ── */}
+            {/* Final Result */}
             {activeSem === 'final' && (
               <div className="sem-final-wrap">
-                {(!sem1Submitted || !sem2Submitted) && (
+                {(!sem1Locked || !sem2Locked) && (
                   <div className="sem-final-notice">
-                    {!sem1Submitted && !sem2Submitted
-                      ? 'Submit both semesters to see final results.'
-                      : !sem1Submitted
-                        ? 'Submit Semester 1 to see final results.'
-                        : 'Submit Semester 2 to see final results.'}
+                    {!sem1Locked && !sem2Locked ? 'Submit both semesters to see final results.'
+                      : !sem1Locked ? 'Submit Semester 1 to see final results.'
+                      : 'Submit Semester 2 to see final results.'}
                   </div>
                 )}
-                {sem1Submitted && sem2Submitted && (
+                {sem1Locked && sem2Locked && (
                   <>
                     <div className="final-summary-header">
                       <span>{TEACHER_SUBJECT} — Final Results</span>
-                      <span className="final-summary-sub">AVG = (Semester 1 Total + Semester 2 Total) ÷ 2</span>
+                      <span className="final-summary-sub">AVG = (Semester 1 + Semester 2) ÷ 2</span>
                     </div>
                     <div className="marks-table-wrap">
                       <div className="marks-head final-marks-head">
@@ -789,29 +839,24 @@ export default function TeacherDashboard() {
                         <div className="marks-col-total marks-col-avg">AVG<span className="marks-col-sub">/100</span></div>
                         <div className="marks-col-grade">Grade</div>
                       </div>
-                      {students.map(s => {
-                        const t1 = semTotal(sem1Data[s])
-                        const t2 = semTotal(sem2Data[s])
-                        const avg = finalAvg(s)
+                      {dbStudents.map(stu => {
+                        const t1  = semTotal(sem1Marks[stu.id]);
+                        const t2  = semTotal(sem2Marks[stu.id]);
+                        const avg = (t1 !== null && t2 !== null) ? Math.round((t1 + t2) / 2) : null;
                         return (
-                          <div key={s} className="marks-row final-marks-row">
-                            <div className="marks-col-name marks-student">{s}</div>
-                            <div className="marks-col-total">
-                              <span style={{ color: gradeColor(t1), fontWeight: 600 }}>{t1 ?? '—'}</span>
+                          <div key={stu.id} className="marks-row final-marks-row">
+                            <div className="marks-col-name marks-student">
+                              <div>{stu.full_name}</div>
+                              <div style={{fontSize:11,color:'#94a3b8'}}>{stu.student_code}</div>
                             </div>
-                            <div className="marks-col-total">
-                              <span style={{ color: gradeColor(t2), fontWeight: 600 }}>{t2 ?? '—'}</span>
-                            </div>
-                            <div className="marks-col-total marks-col-avg">
-                              <span style={{ color: gradeColor(avg), fontWeight: 800, fontSize: '1.05rem' }}>{avg ?? '—'}</span>
-                            </div>
+                            <div className="marks-col-total"><span style={{ color: gradeColor(t1), fontWeight: 600 }}>{t1 ?? '—'}</span></div>
+                            <div className="marks-col-total"><span style={{ color: gradeColor(t2), fontWeight: 600 }}>{t2 ?? '—'}</span></div>
+                            <div className="marks-col-total marks-col-avg"><span style={{ color: gradeColor(avg), fontWeight: 800, fontSize:'1.05rem' }}>{avg ?? '—'}</span></div>
                             <div className="marks-col-grade">
-                              <span className="sem-grade-badge" style={{ background: gradeColor(avg) + '22', color: gradeColor(avg), fontSize: '0.85rem' }}>
-                                {gradeLabel(avg)}
-                              </span>
+                              <span className="sem-grade-badge" style={{ background: gradeColor(avg) + '22', color: gradeColor(avg), fontSize:'0.85rem' }}>{gradeLabel(avg)}</span>
                             </div>
                           </div>
-                        )
+                        );
                       })}
                     </div>
                   </>
@@ -819,9 +864,10 @@ export default function TeacherDashboard() {
               </div>
             )}
           </div>
-        )
+        );
+      }
 
-      case 'view':
+            case 'view':
         return (
           <div className="dash-content page-enter">
             <h2 className="section-heading">{t('viewSubmitted')}</h2>

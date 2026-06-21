@@ -12,6 +12,7 @@ import AssistantDashboard from './pages/AssistantDashboard'
 import ManagerDashboard from './pages/ManagerDashboard'
 import OwnerDashboard from './pages/OwnerDashboard'
 import ParentPortal from './pages/ParentPortal'
+import NotFound from './pages/NotFound'
 
 export default function App() {
   return (
@@ -29,6 +30,8 @@ export default function App() {
               <Route path="/dashboard/manager" element={<ManagerDashboard />} />
               <Route path="/dashboard/owner" element={<OwnerDashboard />} />
               <Route path="/parent-portal" element={<ParentPortal />} />
+              {/* 404 — must be last */}
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
         </TeacherStoreProvider>
